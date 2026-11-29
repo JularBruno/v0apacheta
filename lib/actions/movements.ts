@@ -1,7 +1,7 @@
 'use server';
 
 import { getSession, getMethod, postMethod, deleteMethod } from './utils';
-import { Movement, Movements } from '../schemas/movement';
+import { Movement, Movements, MonthlyExpenses } from '../schemas/movement';
 import type { LastMovementImport, UndoMovementImportResult } from '../schemas/upload';
 
 const url = 'movement';
@@ -25,6 +25,11 @@ export async function getMovementsByUserAndFilter(
 	if (filters?.endDate) params.append('endDate', filters.endDate);
 
 	return await getMethod<Array<Movements>>(`movement?${params.toString()}`);
+}
+
+/** A year of the user's expenses summed per UTC month and category (Historial's monthly chart). */
+export async function getMonthlyExpenses(year: number): Promise<MonthlyExpenses> {
+	return await getMethod<MonthlyExpenses>(`movement/monthly?year=${encodeURIComponent(year)}`);
 }
 
 export async function deleteMovement(id: string) {

@@ -43,6 +43,31 @@ export function LargeDonutChartSkeleton({ categoryCount = 6 }: { categoryCount?:
 }
 
 /**
+ * Rose Chart Skeleton (circle + legend rows, side by side on wide screens)
+ * Use for the monthly flower chart
+ */
+export function RoseChartSkeleton({ legendItems = 5 }: { legendItems?: number }) {
+	return (
+		<div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start animate-pulse">
+			<div className="w-full max-w-[300px] aspect-square rounded-full bg-gray-200 shrink-0" />
+			<div className="flex-1 space-y-3 w-full">
+				<div className="h-3 bg-gray-300 rounded w-20" />
+				<div className="h-7 bg-gray-300 rounded w-32" />
+				{[...Array(legendItems)].map((_, i) => (
+					<div key={i} className="flex items-center justify-between">
+						<div className="flex items-center gap-2">
+							<div className="w-3 h-3 rounded-sm bg-gray-300" />
+							<div className="h-4 bg-gray-300 rounded w-20" />
+						</div>
+						<div className="h-4 bg-gray-300 rounded w-16" />
+					</div>
+				))}
+			</div>
+		</div>
+	)
+}
+
+/**
  * Category Budget Item Skeleton
  * Use for individual budget category rows
  */
