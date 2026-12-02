@@ -22,6 +22,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 				return "Mapa"
 			case "/dashboard/inicio":
 				return "Inicio"
+			case "/dashboard/fogon":
+				return "Fogón"
 			case "/dashboard/presupuesto":
 				return "Presupuesto"
 			case "/dashboard/historial":
