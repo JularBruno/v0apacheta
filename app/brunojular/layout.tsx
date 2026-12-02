@@ -26,8 +26,8 @@ export default function PortfolioLayout({
 					>
 						{profile.name}
 					</Link>
-					{/* Jumps to the hero's link row (LinkedIn/GitHub/Email/WhatsApp) instead of
-					    forcing straight into a mailto, let the visitor pick the channel. */}
+					{/* Jumps to the Contact section at the end of the page (availability,
+					    services, process and the channel buttons), so the visitor picks the channel. */}
 					<Link
 						href="/brunojular#contacto"
 						className="font-mono text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground"
