@@ -1,0 +1,978 @@
+/* The pizarrón: the refugio's chalkboard where the bank's movements arrive as paper slips.
+   Wood frame, slate, chalk headings (Caveat); everything read or typed sits on paper.
+   It takes the Mochila's palette (mochilaPalette on the root) for the shared parts: the watch,
+   the keypad and the gear stamps. Layout follows the board's own width (container query), since
+   the dashboard sidebar takes part of the screen:
+   wide: three columns (to log · the table · when, where and the ticket);
+   narrow: one column, in this order: slips as a sideways strip, watch, map, table, ticket. */
+
+.board {
+	--slate: #22302a;
+	--chalk: #f1ecd9;
+	--chalk-dim: rgba(241, 236, 217, .68);
+	--wood-hi: #a87447;
+	--paper-2: #efe3c4;
+	--trail: #b8452e;
+	--chalk-font: var(--font-chalk), "Segoe Print", cursive;
+
+	container-type: inline-size;
+	position: relative;
+	padding: 12px;
+	border-radius: 14px;
+	color: var(--chalk);
+	background: linear-gradient(135deg, #8a5a34, #7a4e2c 40%, #5e3a1f);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .08);
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+	line-height: 1.5;
+}
+.board button:focus-visible,
+.board input:focus-visible,
+.board [tabindex]:focus-visible {
+	outline: 3px solid var(--ember);
+	outline-offset: 2px;
+}
+.slate {
+	position: relative;
+	padding: 18px clamp(12px, 2vw, 24px) 0;
+	border-radius: 6px;
+	background:
+		radial-gradient(60% 40% at 20% 25%, rgba(241, 236, 217, .06), transparent 70%),
+		radial-gradient(50% 35% at 80% 70%, rgba(241, 236, 217, .05), transparent 70%),
+		radial-gradient(30% 22% at 55% 12%, rgba(241, 236, 217, .045), transparent 70%),
+		var(--slate);
+	box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .45), inset 0 12px 30px rgba(0, 0, 0, .4);
+}
+.chalk {
+	font-family: var(--chalk-font);
+	font-weight: 700;
+	color: var(--chalk);
+	line-height: 1.05;
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 8px 24px;
+	margin-bottom: 16px;
+}
+.title {
+	margin: 0;
+	font-size: clamp(1.6rem, 3cqi, 2.2rem);
+}
+.sub {
+	margin: 2px 0 0;
+	font-size: .9375rem;
+	color: var(--chalk-dim);
+}
+.tally {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.tally svg {
+	height: 34px;
+	overflow: visible;
+}
+.tally line {
+	stroke: var(--chalk);
+	stroke-width: 2.6;
+	stroke-linecap: round;
+}
+.tallyText {
+	font-size: 1.6rem;
+	white-space: nowrap;
+}
+
+.cols {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 22px;
+}
+.colHead {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 0 0 6px;
+	font-size: 1.7rem;
+}
+.colHead span {
+	font-size: 1.3rem;
+	color: var(--chalk-dim);
+}
+
+/* narrow: one column, slips first, then when and where, then the table */
+.side {
+	display: contents;
+}
+.queue {
+	order: 1;
+}
+.hang {
+	order: 2;
+}
+.mapPaper {
+	order: 3;
+}
+.work {
+	order: 4;
+}
+.ticket {
+	order: 5;
+}
+
+@container (min-width: 980px) {
+	.cols {
+		grid-template-columns: minmax(210px, 240px) minmax(0, 1fr) minmax(300px, 360px);
+		align-items: start;
+	}
+	.side {
+		display: flex;
+		flex-direction: column;
+		gap: 22px;
+	}
+	.queue,
+	.hang,
+	.mapPaper,
+	.work,
+	.ticket {
+		order: 0;
+	}
+}
+
+/* ---------- slips to log ---------- */
+.slips {
+	list-style: none;
+	margin: 0;
+	padding: 12px 4px 14px;
+	display: flex;
+	gap: 12px;
+	overflow-x: auto;
+	scroll-snap-type: x proximity;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(241, 236, 217, .3) transparent;
+}
+.slips > li {
+	flex: none;
+	width: 216px;
+	scroll-snap-align: start;
+}
+@container (min-width: 980px) {
+	.slips {
+		flex-direction: column;
+		overflow-x: visible;
+		overflow-y: auto;
+		max-height: min(72vh, 760px);
+		padding: 8px 6px 12px;
+	}
+	.slips > li {
+		width: auto;
+	}
+}
+.slip {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 1px 10px;
+	width: 100%;
+	padding: 12px 12px 10px;
+	border: 0;
+	border-radius: 3px;
+	background: var(--paper);
+	color: var(--ink);
+	text-align: left;
+	cursor: pointer;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, .4);
+	rotate: var(--r, 0deg);
+	transition: rotate .2s, translate .2s;
+}
+.slip:hover {
+	rotate: 0deg;
+	translate: 0 -2px;
+}
+.slip::before {
+	content: "";
+	position: absolute;
+	top: -5px;
+	left: 50%;
+	width: 12px;
+	height: 12px;
+	translate: -50% 0;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 35%, #f19a7c, var(--trail));
+	box-shadow: 0 2px 2px rgba(0, 0, 0, .45);
+}
+.slip > span {
+	display: block;
+}
+.slipWhen {
+	grid-column: 1 / -1;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--ink-soft);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.slipName {
+	font-weight: 800;
+	font-size: 14.5px;
+	line-height: 1.25;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.slipAmt {
+	font-weight: 800;
+	font-size: 14.5px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.in {
+	color: var(--teal-ink);
+}
+.slipRaw {
+	grid-column: 1 / -1;
+	font: 600 11.5px/1.3 var(--font-mono), ui-monospace, monospace;
+	color: var(--ink-soft);
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.slipFlag {
+	grid-column: 1 / -1;
+	justify-self: start;
+	margin-top: 4px;
+	padding: 1px 7px;
+	border-radius: 4px;
+	background: #f3d9cc;
+	color: #7a2e16;
+	font-size: 11.5px;
+	font-weight: 800;
+}
+.onTable {
+	opacity: .42;
+	rotate: 0deg;
+	outline: 2px dashed var(--chalk);
+	outline-offset: 4px;
+}
+.discarded {
+	margin: 6px 6px 0;
+	color: var(--chalk-dim);
+	font-size: .875rem;
+}
+.discarded summary {
+	cursor: pointer;
+	font-weight: 700;
+}
+.discarded ul {
+	list-style: none;
+	margin: 6px 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.discarded li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+.discarded li b {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--chalk);
+	font-weight: 600;
+	text-decoration: line-through;
+}
+.lnk {
+	border: 0;
+	background: none;
+	padding: 6px 8px;
+	border-radius: 8px;
+	color: var(--teal);
+	font-weight: 800;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.lnk:hover:not(:disabled) {
+	background: rgba(241, 236, 217, .08);
+}
+.lnk:disabled {
+	opacity: .6;
+	cursor: default;
+}
+
+/* ---------- the table: the slip being logged ---------- */
+.card {
+	position: relative;
+	padding: 20px 20px 16px;
+	border-radius: 4px;
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: 0 12px 28px rgba(0, 0, 0, .45);
+}
+.tack {
+	position: absolute;
+	top: -6px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 35%, #9fd0c9, #3f7d75);
+	box-shadow: 0 2px 3px rgba(0, 0, 0, .45);
+}
+.tackL {
+	left: 18px;
+}
+.tackR {
+	right: 18px;
+}
+.tackC {
+	left: 50%;
+	translate: -50% 0;
+}
+.cardTop {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 14px;
+}
+.rawBox {
+	flex: 1;
+}
+.raw {
+	font: 700 13px/1.35 var(--font-mono), ui-monospace, monospace;
+	overflow-wrap: anywhere;
+}
+.bank {
+	margin-top: 2px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--ink-soft);
+}
+.slot {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	width: 96px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+	text-align: center;
+}
+.slotRing {
+	display: grid;
+	place-items: center;
+	width: 62px;
+	height: 62px;
+	border-radius: 50%;
+	border: 2px dashed rgba(45, 26, 14, .35);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.15;
+	color: var(--ink-soft);
+}
+.slotStamp {
+	width: 62px !important;
+	height: 62px !important;
+	box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(45, 26, 14, .22), 0 0 0 3px #1c1a18, 0 6px 10px rgba(0, 0, 0, .35) !important;
+}
+.slotName {
+	font-size: 13px;
+	font-weight: 800;
+	line-height: 1.15;
+}
+.slotWhy {
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--ink-soft);
+}
+.flag {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 10px;
+	margin-top: 12px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: #f3d9cc;
+	color: #7a2e16;
+	font-size: .875rem;
+	font-weight: 700;
+}
+.flag button {
+	border: 1.5px solid #7a2e16;
+	background: transparent;
+	color: #7a2e16;
+	border-radius: 8px;
+	padding: 4px 10px;
+	font-weight: 800;
+	cursor: pointer;
+}
+.fieldLabel {
+	display: block;
+	margin-top: 14px;
+	font-size: .6875rem;
+	font-weight: 800;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.desc {
+	width: 100%;
+	padding: 2px 0 4px;
+	border: 0;
+	border-bottom: 2px solid rgba(45, 26, 14, .3);
+	border-radius: 0;
+	background: transparent;
+	color: var(--ink);
+	font-size: 1.25rem;
+	font-weight: 800;
+}
+.board .desc:focus-visible {
+	outline: none;
+	border-bottom-color: var(--teal-ink);
+}
+.desc::placeholder {
+	color: rgba(45, 26, 14, .45);
+	font-weight: 600;
+}
+.suggest {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+.sug {
+	padding: 5px 10px;
+	border-radius: 8px;
+	border: 1.5px dashed rgba(45, 26, 14, .55);
+	background: transparent;
+	color: var(--ink);
+	font-size: .8125rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+.sug:hover {
+	background: rgba(45, 26, 14, .06);
+}
+.amountRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin-top: 14px;
+}
+.typeToggle {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 12px;
+	background: rgba(45, 26, 14, .08);
+}
+.typeToggle button {
+	min-height: 38px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 9px;
+	background: transparent;
+	color: var(--ink-soft);
+	font-weight: 800;
+	cursor: pointer;
+}
+.typeToggle button[aria-pressed="true"] {
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: 0 1px 0 rgba(0, 0, 0, .2), 0 0 0 1.5px var(--ink);
+}
+.amount {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 10px;
+	padding: 0 2px;
+	border: 0;
+	border-bottom: 2px dashed rgba(45, 26, 14, .3);
+	background: none;
+	color: var(--ink);
+	font-size: clamp(2rem, 4cqi, 2.6rem);
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -.02em;
+	cursor: pointer;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.amount small {
+	font-size: .8125rem;
+	font-weight: 700;
+	letter-spacing: 0;
+	color: var(--teal-ink);
+}
+.cardKeys {
+	margin-top: 10px;
+}
+/* the Mochila's keypad, on paper here: a shade darker so the keys read */
+.cardKeys button:not(:disabled) {
+	background: var(--paper-2);
+}
+.budget {
+	margin-top: 4px;
+	min-height: 1.4em;
+	text-align: right;
+	font-size: .875rem;
+	font-weight: 600;
+	color: var(--ink-soft);
+	font-variant-numeric: tabular-nums;
+}
+.warn {
+	color: #a5502f;
+}
+.placeLine {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 12px;
+	padding-top: 10px;
+	border-top: 1.5px dashed rgba(45, 26, 14, .2);
+	font-size: .875rem;
+	font-weight: 600;
+	color: var(--ink-soft);
+}
+.placeLine svg {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	fill: var(--trail);
+}
+
+/* category magnets */
+.magnetsHead {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	margin: 22px 0 8px;
+	font-size: 1.6rem;
+}
+.magnetsHead span {
+	font-family: var(--font-sans), sans-serif;
+	font-size: .8125rem;
+	font-weight: 600;
+	color: var(--chalk-dim);
+}
+.magnets {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+	gap: 8px 6px;
+}
+.magnet {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 2px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--chalk);
+	cursor: pointer;
+}
+.magnet:hover {
+	background: rgba(241, 236, 217, .07);
+}
+.magnet:active {
+	scale: .95;
+}
+.magnetStamp {
+	width: 50px !important;
+	height: 50px !important;
+	box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(45, 26, 14, .22), 0 0 0 3px #1c1a18, 0 6px 10px rgba(0, 0, 0, .55) !important;
+}
+.magnetName {
+	font-size: 12.5px;
+	font-weight: 800;
+	line-height: 1.15;
+	text-align: center;
+	hyphens: auto;
+}
+.onCard .magnetStamp {
+	opacity: .22;
+	box-shadow: none !important;
+}
+.onCard .magnetName {
+	color: var(--chalk-dim);
+}
+.keyHint {
+	display: none;
+	position: absolute;
+	top: 2px;
+	right: 8px;
+	font-size: 10.5px;
+	font-weight: 800;
+	color: var(--chalk-dim);
+}
+@media (hover: hover) {
+	@container (min-width: 980px) {
+		.keyHint {
+			display: block;
+		}
+	}
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin-top: 20px;
+}
+.same {
+	flex-basis: 100%;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	border: 1.5px dashed rgba(241, 236, 217, .35);
+	font-size: .9375rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+.same input {
+	width: 20px;
+	height: 20px;
+	accent-color: var(--teal);
+	flex: none;
+}
+.btnChalk {
+	min-height: 46px;
+	padding: 0 16px;
+	border-radius: 12px;
+	border: 2px solid rgba(241, 236, 217, .45);
+	background: transparent;
+	color: var(--chalk);
+	font-weight: 800;
+	cursor: pointer;
+}
+.btnChalk:hover {
+	background: rgba(241, 236, 217, .08);
+}
+.saveBox {
+	margin-left: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+}
+.btnSave {
+	min-height: 50px;
+	padding: 0 28px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--teal);
+	color: #16100c;
+	font-size: 1.0625rem;
+	font-weight: 800;
+	cursor: pointer;
+	box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+}
+.btnSave:hover:not([aria-disabled="true"]):not(:disabled) {
+	background: var(--teal-hover);
+}
+.btnSave[aria-disabled="true"],
+.btnSave:disabled {
+	background: #6f7c74;
+	color: rgba(0, 0, 0, .6);
+	cursor: not-allowed;
+}
+.saveHint {
+	font-size: .8125rem;
+	font-weight: 600;
+	color: var(--chalk-dim);
+}
+.error {
+	margin: 12px 0 0;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: #f3d9cc;
+	color: #7a2e16;
+	font-size: .875rem;
+	font-weight: 700;
+}
+.finish {
+	padding: 24px 6px 10px;
+	text-align: center;
+}
+.finish h3 {
+	margin: 0;
+	font-size: 2.6rem;
+}
+.finish p {
+	margin: 8px auto 0;
+	max-width: 34em;
+	color: var(--chalk-dim);
+}
+.finish .btnSave {
+	margin-top: 16px;
+}
+@container (max-width: 560px) {
+	.card {
+		padding: 18px 14px 14px;
+	}
+	.saveBox {
+		margin-left: 0;
+		width: 100%;
+		align-items: stretch;
+	}
+	.btnSave {
+		width: 100%;
+	}
+}
+
+/* ---------- when and where: the watch on a nail, the pinned map ---------- */
+.hang {
+	position: relative;
+	width: 100%;
+	max-width: 480px;
+	margin: 30px auto 0;
+}
+.wire {
+	position: absolute;
+	left: 50%;
+	top: -30px;
+	width: 70%;
+	height: 36px;
+	translate: -50% 0;
+	overflow: visible;
+	pointer-events: none;
+}
+.hang :global(p) {
+	margin-top: 8px !important;
+	text-align: center;
+}
+/* in the Mochila the strap runs across a pocket edge to edge; here it hangs on its own */
+.hangStrap {
+	margin: 0 !important;
+	border-radius: 10px;
+	box-shadow: 0 8px 16px rgba(0, 0, 0, .45) !important;
+}
+.mapPaper {
+	position: relative;
+	margin: 0;
+	padding: 10px 10px 8px;
+	border-radius: 3px;
+	background: var(--paper-2);
+	color: var(--ink);
+	rotate: .6deg;
+	box-shadow: 0 10px 22px rgba(0, 0, 0, .45);
+}
+.mapSvg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.mapSvg text {
+	font-family: var(--chalk-font);
+	font-weight: 700;
+	fill: var(--ink);
+	paint-order: stroke;
+	stroke: var(--paper-2);
+	stroke-width: 4px;
+	stroke-linejoin: round;
+}
+.mapCap {
+	margin-top: 6px;
+	font-size: .8125rem;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--ink-soft);
+}
+.mapCap b {
+	color: var(--ink);
+}
+.grid {
+	stroke: rgba(45, 26, 14, .08);
+	stroke-width: 1;
+}
+.trail {
+	fill: none;
+	stroke: var(--trail);
+	stroke-width: 2.4;
+	stroke-dasharray: 5 4;
+	stroke-linecap: round;
+}
+.pin {
+	cursor: pointer;
+	outline: none;
+}
+.pin path {
+	fill: var(--paper);
+	stroke: var(--ink);
+	stroke-width: 1.6;
+}
+.pinDot {
+	fill: var(--ink);
+}
+.pinDone path {
+	fill: var(--teal);
+}
+.pinCur path {
+	fill: var(--trail);
+	stroke: #4a160c;
+}
+.pinCur .pinDot {
+	fill: var(--paper);
+}
+.pin:focus-visible path {
+	stroke: var(--ember);
+	stroke-width: 3;
+}
+.mapSvg .count {
+	font-family: var(--font-sans), sans-serif;
+	font-size: 9px;
+	font-weight: 800;
+	fill: var(--paper);
+	stroke: none;
+}
+.noPlace rect {
+	fill: var(--paper);
+	stroke: var(--ink);
+	stroke-width: 1.4;
+	stroke-dasharray: 3 2;
+}
+.noPlaceCur rect {
+	fill: #f3d9cc;
+	stroke: var(--trail);
+	stroke-dasharray: none;
+	stroke-width: 2;
+}
+
+.ticket {
+	position: relative;
+	padding: 12px 12px 8px;
+	rotate: -.6deg;
+	border-radius: 3px;
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+	border-top: 2px dashed rgba(45, 26, 14, .3);
+	border-bottom: 2px dashed rgba(45, 26, 14, .3);
+}
+.ticketTitle {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: .6875rem;
+	font-weight: 800;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.ticket ul {
+	list-style: none;
+	margin: 6px 0 0;
+	padding: 0;
+	max-height: 300px;
+	overflow-y: auto;
+}
+.ticket li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 2px 8px;
+	padding: 4px 0;
+	border-bottom: 1px dashed rgba(45, 26, 14, .15);
+	font-size: .875rem;
+}
+.ticket li:last-child {
+	border-bottom: 0;
+}
+.tName {
+	font-weight: 700;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.tName small {
+	display: block;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--ink-soft);
+}
+.tAmt {
+	font-weight: 800;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.ticket .lnk {
+	color: var(--teal-ink);
+	padding: 4px 6px;
+	font-size: .8125rem;
+}
+.ticket .lnk:hover:not(:disabled) {
+	background: rgba(45, 26, 14, .07);
+}
+.ticketEmpty {
+	margin: 6px 0 4px;
+	font-size: .875rem;
+	color: var(--ink-soft);
+}
+.fresh {
+	animation: fresh 1.8s ease-out;
+}
+@keyframes fresh {
+	0%, 35% { background: rgba(240, 162, 74, .3); }
+	100% { background: transparent; }
+}
+
+/* ---------- the chalk tray ---------- */
+.tray {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 24px calc(-1 * clamp(12px, 2vw, 24px)) 0;
+	padding: 0 clamp(12px, 2vw, 24px);
+	min-height: 46px;
+	border-top: 3px solid var(--wood-hi);
+	border-radius: 0 0 6px 6px;
+	background: linear-gradient(#8a5a34, #5e3a1f);
+}
+.chalkStick {
+	width: 48px;
+	height: 9px;
+	border-radius: 4px;
+	background: linear-gradient(#fffaf0, #d9d2bd);
+	box-shadow: 0 2px 2px rgba(0, 0, 0, .35);
+}
+.chalkStickB {
+	width: 30px;
+	rotate: -8deg;
+	background: linear-gradient(#f6d0b4, #d9a988);
+}
+.eraser {
+	width: 76px;
+	height: 24px;
+	border-radius: 4px;
+	background: linear-gradient(#3a3a3a 0 42%, #c9b48a 42%);
+	box-shadow: 0 3px 4px rgba(0, 0, 0, .4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fresh {
+		animation: none;
+	}
+	.slip {
+		transition: none;
+	}
+}
