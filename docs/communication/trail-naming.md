@@ -155,6 +155,20 @@ Detail and reasoning in [map-bifurcation.md](map-bifurcation.md).
 | Same, goals station | Growth goals as % (×2 revenue, +50 % reach) | OK for Apacheta's own channel metrics (internal); never as a promise to the user. |
 | `methods/README.md` | "Sources" are money methods | First non-money source. Kept in `methods/` for now; could move to a `docs/communication/marketing/` folder if more arrive. |
 
+## Conflicts found in the brand workbook (2026-10-31, not fixed)
+
+| Where | Says | Issue |
+|---|---|---|
+| [decisions.md](decisions.md) D16 vs. Córdoba's Código de Convivencia (Ord. 12468, Art. 269, 271) | Street-first: stickers, pasacalles | Advertising on public space or without a permit is fined, and the beneficiary answers too. The workbook now reads "the street" as places that say yes and stickers handed out by hand. See [brand-workbook.md](brand-workbook.md) Open item 6. |
+| `components/donations/public-donations.tsx` vs. D15 | "Cripto" card with a Binance QR | D15's effect says no crypto in current copy. Open item 10. |
+| `app/onboarding/page.tsx` | "Cuentanos sobre ti", "Cual sería tu logro ideal…" | Tú and missing accents, not vos. Open item 11. |
+| `components/camino/` landing | Never says "gratis" | The agreement in the workbook (1.6a) depends on it. Open item 11. |
+| `methods/ecodiem-marketing.md` vs. workbook 5.4 | "Not adopted" vs. honest versions of the biases | Workbook proposes true-only versions; Bruno to confirm. Open item 9. |
+| `brand-guideline.md` §1–3 vs. D21 | "Compilación de los mejores métodos", "El camino es el método" | D21: just a system, no claim of "best" or "the" method. Workbook Open item 21. |
+| `v0apacheta/CLAUDE.md` header rule vs. D20 | The header's third station is the donation button | D20 puts the portfolio where donations were. Workbook Open item 16. |
+| `lib/portfolio/profile.ts` vs. D20 | Portfolio profile is the English CV; header says "Contact" | The portfolio now sells to local business owners. Workbook Open item 14. |
+| `lib/portfolio/projects.ts` (Apacheta case) vs. D20–D21 | "Construir patrimonio"; "5 usuarios activos diarios"; "probando el modelo de monetización" | Wealth tagline (D21), an undated user count, a monetization line D20 replaced. Workbook Open item 15. |
+
 ## Naming rules
 
 1. Titles are human, in vos, max ~5 words, no jargon.
