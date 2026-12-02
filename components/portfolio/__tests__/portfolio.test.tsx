@@ -49,6 +49,14 @@ describe("portfolio contact section", () => {
 		// Channel buttons show up in the hero and again in the Contact section.
 		expect(screen.getAllByRole("link", { name: /WhatsApp/ })).toHaveLength(2)
 	})
+
+	test("comes first, right after the hero and before About", () => {
+		const { container } = render(<PortfolioPage />)
+		const firstSection = container.querySelector("main > section")
+		expect(firstSection?.id).toBe("contacto")
+		const about = screen.getByRole("heading", { name: "About" })
+		expect(firstSection!.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+	})
 })
 
 describe("portfolio case study", () => {

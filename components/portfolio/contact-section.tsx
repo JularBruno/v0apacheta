@@ -2,8 +2,8 @@ import ContactLinks from "@/components/portfolio/contact-links"
 import { profile } from "@/lib/portfolio/profile"
 
 /**
- * Closing section of /brunojular: availability, what I build, how I work,
- * and the contact channels. The header's "Contact" link jumps here (#contacto).
+ * First section of /brunojular, right after the hero: availability, what I build,
+ * how I work, and the contact channels. The header's "Contact" link jumps here (#contacto).
  */
 export default function ContactSection() {
 	const { contact } = profile
