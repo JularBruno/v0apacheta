@@ -1,0 +1,1088 @@
+/* The Mochila: a paper card holding an olive canvas backpack.
+   One committed look in light and dark (the pack is an object, not a themed surface), so the
+   palette lives here as custom properties on the root instead of the app's theme tokens.
+   Closed: the pack seen from above (.s1). Open: the clamshell pack (.s2), main compartment on
+   top, the fold in the middle, the front panel with the form below. */
+
+/* the shared palette: the Mochila's root and any host of its parts (the pizarrón) apply it */
+.palette {
+	--sheet: #ede2c4;
+	--paper: #f6ecd2;
+	--ink: #2d1a0e;
+	--ink-soft: #6b4a33;
+	--teal: #7aafa7;
+	--teal-hover: #93c2ba;
+	--teal-ink: #2f625b;
+	--peach: #cb7352;
+	--ember: #f0a24a;
+	--text: #f3e7cb;
+	--text-dim: #c4ae8a;
+	--shell: #5c6738;
+	--tape: #1b1a15;
+	--thread: rgba(239, 227, 196, .5);
+	--lining: #2a2c25;
+	--lining-2: #31342b;
+	--wall-top: #111210;
+	--wall-side: #1b1d17;
+	--wall-low: #3a3d33;
+	--brass: #c8b07a;
+	--brass-metal: linear-gradient(90deg, #8f7846, #e6d3a0 45%, #a98d56);
+	--webbing: repeating-linear-gradient(90deg, #2c2a25 0 2px, #1f1d1a 2px 4px);
+	--lcd-ink: #1d2316;
+}
+
+.root {
+	position: relative;
+	width: 100%;
+	max-width: 440px;
+	margin-inline: auto;
+	padding: 0 14px 22px;
+	border-radius: 24px;
+	color: var(--ink);
+	background: var(--sheet);
+	box-shadow: 0 10px 30px rgba(45, 26, 14, .18), 0 0 0 1px rgba(45, 26, 14, .08);
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+/* buttons and inputs already inherit the font from Tailwind's preflight; each class sets its own weight */
+.root button:focus-visible,
+.root input:focus-visible,
+.root :global(.focus-ring):focus-visible {
+	outline: 3px solid var(--ember);
+	outline-offset: 2px;
+}
+
+.head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	min-height: 52px;
+	margin: 0 -14px;
+	padding: 8px 16px;
+	border-bottom: 1px solid rgba(45, 26, 14, .1);
+}
+.title {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 800;
+}
+.link {
+	border: 0;
+	background: none;
+	padding: 8px 10px;
+	border-radius: 10px;
+	color: var(--teal-ink);
+	font-weight: 800;
+	cursor: pointer;
+}
+.link:hover:not(:disabled) {
+	background: rgba(45, 26, 14, .07);
+}
+.link:disabled {
+	opacity: .6;
+	cursor: default;
+}
+
+/* ---------- screen 1: the pack on the ground, seen from above ---------- */
+.s1 {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.hint {
+	margin: 14px 0 4px;
+	font-size: .875rem;
+	font-weight: 600;
+	color: var(--ink-soft);
+	text-align: center;
+}
+.packWrap {
+	position: relative;
+	width: min(100%, 330px);
+	aspect-ratio: 360 / 400;
+	margin: 6px auto 34px;
+}
+.packWrap > svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	overflow: visible;
+}
+.pocket1 {
+	position: absolute;
+	left: 16.7%;
+	top: 30%;
+	width: 66.7%;
+	height: 40%;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-template-rows: repeat(3, minmax(0, 1fr));
+	gap: 5px;
+	padding: 10px;
+}
+.patch {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	padding: 1px 8px;
+	border-radius: 8px;
+	border: 1.5px dashed rgba(45, 26, 14, .6);
+	background: var(--paper);
+	color: var(--ink);
+	line-height: 1.12;
+	text-align: left;
+	cursor: pointer;
+	box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.patchName {
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-weight: 800;
+	font-size: 13px;
+}
+.patchAmt {
+	font-weight: 600;
+	font-size: 11.5px;
+	color: var(--ink-soft);
+	font-variant-numeric: tabular-nums;
+}
+.patchIncome .patchAmt {
+	color: var(--teal-ink);
+}
+.emptyPocket {
+	grid-column: 1 / -1;
+	grid-row: 1 / -1;
+	align-self: center;
+	margin: 0;
+	font-size: .8125rem;
+	font-weight: 700;
+	color: var(--paper);
+	text-align: center;
+}
+.pull {
+	position: absolute;
+	top: 88%;
+	translate: -50% -6px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	min-width: 44px;
+	padding: 0 2px 4px;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+}
+.pull:disabled {
+	opacity: .55;
+	cursor: default;
+}
+.pullG {
+	left: 18.9%;
+}
+.pullI {
+	left: 81.1%;
+}
+.tab {
+	width: 14px;
+	height: 24px;
+	border-radius: 4px 4px 7px 7px;
+	background: linear-gradient(#e0cd9c, #b39762);
+	border: 1.6px solid var(--ink);
+	box-shadow: 0 2px 0 rgba(45, 26, 14, .35);
+}
+.lbl {
+	padding: 2px 8px;
+	border-radius: 6px;
+	border: 1.5px solid var(--ink);
+	background: var(--paper);
+	font-size: 12px;
+	font-weight: 800;
+	white-space: nowrap;
+	box-shadow: 0 2px 0 rgba(45, 26, 14, .3);
+}
+.patch:active,
+.gear:active,
+.sug:active,
+.catChip:active,
+.pull:active,
+.hpull:active {
+	scale: .96;
+}
+
+/* ---------- screen 2: the pack opened from the front ----------
+   Main body on top, a deep compartment with walls. The pack's bottom panel is the fold.
+   One two-way zipper runs around both rims (each half keeps one row of teeth); its two
+   sliders rest at the fold's corners, and those are the Gastos/Ingresos pulls. */
+.s2 {
+	padding-top: 28px;
+}
+.half {
+	position: relative;
+	border: 2.5px solid var(--ink);
+	color: var(--text);
+	background-color: var(--shell);
+	background-image: repeating-linear-gradient(35deg, rgba(45, 26, 14, .16) 0 1.2px, transparent 1.2px 6px);
+}
+.back {
+	border-radius: 46px 46px 8px 8px;
+	padding: 18px 18px 16px;
+}
+.front {
+	border-radius: 8px 8px 46px 46px;
+	padding: 16px 18px 18px;
+	transform-origin: 50% 0;
+}
+.zip {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+.zip path {
+	fill: none;
+}
+.zStitch {
+	stroke: var(--thread);
+	stroke-width: 1.3;
+	stroke-dasharray: 4 3;
+}
+.zTape {
+	stroke: var(--tape);
+	stroke-width: 9;
+}
+.zTeeth {
+	stroke: var(--brass);
+	stroke-width: 5;
+	stroke-dasharray: 1.8 2.2;
+}
+.zipFront .zTeeth {
+	stroke-dashoffset: 2;
+}
+/* the lining: top wall in shadow, bottom wall catching light, ripstop grid on the floor */
+.lining {
+	position: relative;
+	border: 8px solid;
+	border-color: var(--wall-top) var(--wall-side) var(--wall-low) var(--wall-side);
+	border-radius: 26px 26px 6px 6px;
+	padding: 8px 8px 14px;
+	background-color: var(--lining);
+	background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+	background-size: 9px 9px;
+	box-shadow: inset 0 12px 16px -8px rgba(0, 0, 0, .65), 0 0 0 1.5px rgba(0, 0, 0, .5);
+}
+.front .lining {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	border-width: 3px;
+	border-color: var(--wall-side) var(--wall-side) var(--wall-low);
+	border-radius: 6px 6px 26px 26px;
+	padding: 10px 8px 16px;
+	background-color: var(--lining-2);
+	box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .5);
+}
+
+.haul {
+	position: absolute;
+	left: 50%;
+	top: -27px;
+	width: 76px;
+	height: 30px;
+	translate: -50% 0;
+	overflow: visible;
+	pointer-events: none;
+}
+.sideStrap {
+	position: absolute;
+	top: 50px;
+	width: 11px;
+	height: 44px;
+	border: 1.5px solid var(--ink);
+	border-radius: 3px;
+	background: repeating-linear-gradient(0deg, #2c2a25 0 2px, #1f1d1a 2px 4px);
+	pointer-events: none;
+}
+.sideStrap::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 58%;
+	width: 17px;
+	height: 11px;
+	translate: -50% 0;
+	border-radius: 3px;
+	border: 1.5px solid #050505;
+	background: #1c1d19;
+}
+.sideL {
+	left: -9px;
+}
+.sideR {
+	right: -9px;
+}
+.front .sideStrap {
+	top: 22px;
+	height: 30px;
+}
+.front .sideStrap::after {
+	top: 30%;
+}
+
+/* the inner compression strap: the ticket of what you logged rides under it */
+.inStrap {
+	position: relative;
+	z-index: 2;
+	height: 15px;
+	margin: -2px -16px 12px;
+	border-block: 1.5px solid #080807;
+	background: var(--webbing);
+	box-shadow: 0 5px 8px rgba(0, 0, 0, .45);
+}
+.inStrap::before,
+.inStrap::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	bottom: 2px;
+	width: 9px;
+	background: repeating-linear-gradient(90deg, var(--thread) 0 1px, transparent 1px 2.5px);
+}
+.inStrap::before {
+	left: 2px;
+}
+.inStrap::after {
+	right: 2px;
+}
+.buckle {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 34px;
+	height: 22px;
+	translate: -50% -50%;
+	border-radius: 5px;
+	border: 2px solid #050505;
+	background: linear-gradient(#2c2d29, #121310);
+	box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .06);
+}
+
+/* the fold: the pack's bottom panel, sewn to both halves */
+.hinge {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	height: 36px;
+	margin: -2.5px 0;
+	padding: 0 1px;
+	border: 2.5px solid var(--ink);
+	border-radius: 6px;
+	background-color: #48502e;
+	background-image: linear-gradient(rgba(0, 0, 0, .38), transparent 32%, transparent 68%, rgba(0, 0, 0, .38)), repeating-linear-gradient(90deg, rgba(45, 26, 14, .2) 0 1px, transparent 1px 3px);
+	scroll-margin-top: 110px;
+}
+.hinge::before {
+	content: "";
+	position: absolute;
+	left: 22px;
+	right: 22px;
+	top: 5px;
+	bottom: 5px;
+	border-block: 1.3px dashed var(--thread);
+	pointer-events: none;
+}
+.brand {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	translate: -50% -50%;
+	padding: 2px 8px;
+	border-radius: 2px;
+	background: #1d1b19;
+	color: var(--peach);
+	font-size: 8px;
+	font-weight: 800;
+	line-height: 1.2;
+	letter-spacing: .28em;
+	box-shadow: -3px 0 0 -1px var(--thread), 3px 0 0 -1px var(--thread);
+	pointer-events: none;
+}
+.hpull {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+}
+.slider {
+	width: 15px;
+	height: 27px;
+	border-radius: 4px 4px 6px 6px;
+	border: 1.6px solid var(--ink);
+	background: var(--brass-metal);
+	box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.cord {
+	width: 8px;
+	height: 3px;
+	background: var(--ink);
+}
+.hpull[aria-pressed="true"] .lbl {
+	background: var(--teal);
+}
+
+.ticket {
+	position: relative;
+	z-index: 1;
+	margin: -21px 6px 14px;
+	padding: 18px 12px 8px;
+	rotate: -.6deg;
+	border-radius: 3px;
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+	border-top: 2px dashed rgba(45, 26, 14, .3);
+	border-bottom: 2px dashed rgba(45, 26, 14, .3);
+}
+.ticketTitle {
+	font-size: .6875rem;
+	font-weight: 800;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.ticket ul {
+	list-style: none;
+	margin: 4px 0 0;
+	padding: 0;
+}
+.ticket li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 2px 0;
+	font-size: .875rem;
+	font-variant-numeric: tabular-nums;
+}
+.ticket li b {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.ticket .link {
+	padding: 4px 6px;
+	font-size: .8125rem;
+}
+.fresh {
+	animation: fresh 1.6s ease-out;
+}
+@keyframes fresh {
+	0%, 35% { background: rgba(240, 162, 74, .26); }
+	100% { background: transparent; }
+}
+.error {
+	margin: 0 0 10px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: #f3d9cc;
+	color: #7a2e16;
+	font-size: .8125rem;
+	font-weight: 700;
+}
+.front .error {
+	margin: 0;
+}
+
+.interiorHead {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+.interiorHead h3 {
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 800;
+	color: var(--text);
+}
+.interiorHead span {
+	font-size: .8125rem;
+	font-weight: 600;
+	color: var(--text-dim);
+}
+.gearGrid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px 6px;
+}
+.gear {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 2px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--text);
+	text-align: center;
+	cursor: pointer;
+	transform-origin: 0 0;
+}
+.gear:hover {
+	background: rgba(239, 227, 196, .07);
+}
+.gear .stamp {
+	width: 54px;
+	height: 54px;
+	box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(45, 26, 14, .22), 0 5px 9px rgba(0, 0, 0, .5);
+}
+.gearName {
+	max-width: 100%;
+	font-size: .8125rem;
+	font-weight: 800;
+	line-height: 1.2;
+	hyphens: auto;
+	overflow-wrap: anywhere;
+}
+.gearMeta {
+	font-size: .75rem;
+	font-weight: 600;
+	line-height: 1.25;
+	color: var(--text-dim);
+	font-variant-numeric: tabular-nums;
+}
+.gearNew .stamp {
+	border-style: dashed;
+	background: transparent;
+	color: var(--text);
+	box-shadow: none;
+}
+.packed {
+	display: flex;
+	gap: 4px;
+	overflow-x: auto;
+	padding: 6px 2px 2px;
+	scrollbar-width: none;
+}
+.packed .gear {
+	flex: none;
+	width: 70px;
+}
+.packed .gear .stamp {
+	width: 42px;
+	height: 42px;
+}
+.packed .gearName {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: .75rem;
+	hyphens: none;
+}
+.packed .gearMeta,
+.packed .gearNew {
+	display: none;
+}
+.gearSel {
+	translate: 0 -5px;
+}
+.gearSel .stamp,
+.packed .gearSel .stamp {
+	box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(45, 26, 14, .22), 0 0 0 3px var(--teal), 0 10px 18px rgba(0, 0, 0, .55);
+}
+.emptyGear {
+	margin: 4px 0 0;
+	font-size: .875rem;
+	font-weight: 600;
+	color: var(--text-dim);
+}
+
+.stamp {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	border: 1.6px solid var(--ink);
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(45, 26, 14, .22);
+}
+.stamp svg {
+	width: 58%;
+	height: 58%;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.stamp .stampLucide {
+	width: 52%;
+	height: 52%;
+}
+
+/* ---------- the front panel: pockets sewn on its inside ---------- */
+.panelHead {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.catChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 4px 12px 4px 4px;
+	border-radius: 999px;
+	border: 1.5px solid var(--ink);
+	background: var(--paper);
+	color: var(--ink);
+	font-weight: 800;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.catChip .stamp {
+	width: 30px;
+	height: 30px;
+}
+.chipType {
+	font-size: .8125rem;
+	font-weight: 600;
+	color: var(--ink-soft);
+}
+.card {
+	border-radius: 12px;
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
+}
+.pocket {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border-radius: 12px;
+	box-shadow: 0 3px 0 rgba(0, 0, 0, .35), inset 0 0 0 1.5px rgba(0, 0, 0, .45);
+}
+.pocket::before {
+	content: "";
+	position: absolute;
+	inset: 4px;
+	border: 1.3px dashed var(--thread);
+	border-radius: 9px;
+	pointer-events: none;
+}
+.mesh {
+	padding-top: 16px;
+	background-color: #4c5434;
+	background-image: repeating-linear-gradient(45deg, rgba(12, 13, 8, .5) 0 1.2px, transparent 1.2px 5px), repeating-linear-gradient(-45deg, rgba(12, 13, 8, .5) 0 1.2px, transparent 1.2px 5px);
+}
+.pocketZip {
+	position: absolute;
+	left: 18px;
+	right: 18px;
+	top: -5px;
+	height: 10px;
+	border: 1px solid #000;
+	border-radius: 3px;
+	background: repeating-linear-gradient(90deg, var(--brass) 0 1.8px, transparent 1.8px 4px) 0 50% / 100% 5px no-repeat, var(--tape);
+}
+.pocketZip::after {
+	content: "";
+	position: absolute;
+	right: 8px;
+	top: -5px;
+	width: 11px;
+	height: 18px;
+	border-radius: 3px 3px 5px 5px;
+	border: 1.4px solid var(--ink);
+	background: var(--brass-metal);
+}
+.window {
+	background-color: #23251d;
+}
+.window .card {
+	position: relative;
+	overflow: hidden;
+	box-shadow: 0 3px 0 rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .5);
+}
+/* clear vinyl over the amount */
+.window .card::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(112deg, rgba(255, 255, 255, .55) 0 7%, transparent 7% 19%, rgba(255, 255, 255, .3) 19% 22%, transparent 22%);
+}
+.tagCard {
+	position: relative;
+	padding: 8px 12px 6px 34px;
+}
+/* the tag's grommet */
+.tagCard::before {
+	content: "";
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	width: 11px;
+	height: 11px;
+	translate: 0 -50%;
+	border-radius: 50%;
+	border: 2px solid var(--ink);
+	background: var(--lining-2);
+}
+.fieldLabel {
+	display: block;
+	font-size: .6875rem;
+	font-weight: 800;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.desc {
+	width: 100%;
+	padding: 2px 0 4px;
+	border: 0;
+	border-bottom: 2px solid rgba(45, 26, 14, .3);
+	border-radius: 0;
+	background: transparent;
+	color: var(--ink);
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+.root .desc:focus-visible {
+	outline: none;
+	border-bottom-color: var(--teal-ink);
+}
+.desc::placeholder {
+	color: rgba(45, 26, 14, .45);
+	font-weight: 600;
+}
+.suggest {
+	display: flex;
+	gap: 6px;
+	overflow-x: auto;
+	padding-bottom: 2px;
+	scrollbar-width: none;
+}
+.sug {
+	flex: none;
+	padding: 6px 10px;
+	border-radius: 8px;
+	border: 1.5px dashed rgba(45, 26, 14, .55);
+	background: var(--paper);
+	color: var(--ink);
+	font-size: .8125rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+	font-variant-numeric: tabular-nums;
+}
+.amountCard {
+	padding: 6px 12px 8px;
+}
+.amount {
+	display: block;
+	font-size: 2.375rem;
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -.02em;
+	text-align: center;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.amountEmpty {
+	color: rgba(45, 26, 14, .3);
+}
+.budget {
+	min-height: 1.3em;
+	text-align: center;
+	font-size: .875rem;
+	font-weight: 600;
+	color: var(--ink-soft);
+	font-variant-numeric: tabular-nums;
+}
+.budgetWarn {
+	color: #a5502f;
+}
+
+/* the watch rides on a strap of webbing sewn across the panel, bar-tacked at both ends */
+.strap {
+	position: relative;
+	margin: 0 -11px;
+	padding: 7px 15px;
+	border-block: 1.5px solid #000;
+	background: var(--webbing);
+	box-shadow: 0 4px 8px rgba(0, 0, 0, .4);
+}
+.strap::before,
+.strap::after {
+	content: "";
+	position: absolute;
+	top: 4px;
+	bottom: 4px;
+	width: 8px;
+	background: repeating-linear-gradient(0deg, var(--thread) 0 1px, transparent 1px 2.5px);
+}
+.strap::before {
+	left: 3px;
+}
+.strap::after {
+	right: 3px;
+}
+.watchRow {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+.watch {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+.watch > svg {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+.watchText {
+	font-family: var(--font-sans), sans-serif;
+	font-size: 7px;
+	font-weight: 800;
+}
+.watchSide {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.wbtn {
+	min-width: 58px;
+	min-height: 38px;
+	padding: 6px 10px;
+	border-radius: 10px;
+	border: 1px solid #000;
+	background: #3a3733;
+	color: var(--text);
+	font-size: .75rem;
+	font-weight: 800;
+	letter-spacing: .1em;
+	cursor: pointer;
+	box-shadow: 0 2px 0 #000;
+}
+.wbtn:active {
+	translate: 0 1px;
+	box-shadow: 0 1px 0 #000;
+}
+.lightHit {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 14%;
+	height: 52%;
+	border: 0;
+	border-radius: 12px;
+	background: transparent;
+	cursor: pointer;
+}
+.dialHit {
+	cursor: grab;
+	touch-action: none;
+	outline: none;
+}
+.dialHit:focus-visible {
+	stroke: var(--ember);
+	stroke-width: 3;
+}
+.lcd {
+	fill: #aab497;
+	transition: fill .3s;
+}
+.lcdLit {
+	fill: #8fd0c8;
+}
+.lcdDay {
+	font-family: var(--font-mono), ui-monospace, monospace;
+	font-size: 11px;
+	font-weight: 600;
+	fill: var(--lcd-ink);
+}
+.seg {
+	fill: var(--lcd-ink);
+	opacity: .08;
+}
+.segOn {
+	opacity: .9;
+}
+.colon {
+	animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+	50% { opacity: 0; }
+}
+.when {
+	margin: -2px 0 0;
+	font-size: .8125rem;
+	font-weight: 600;
+	color: var(--text-dim);
+}
+.whenBack {
+	border: 0;
+	background: none;
+	padding: 2px 6px;
+	border-radius: 6px;
+	color: var(--teal);
+	font-weight: 800;
+	cursor: pointer;
+}
+.whenBack:hover {
+	background: rgba(239, 227, 196, .08);
+}
+
+/* 1–9 in three columns; the fourth holds the erase keys, DEL on top and ⌫ at the bottom right */
+.keypad {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr) .85fr;
+	gap: 7px;
+}
+.key {
+	height: 44px;
+	border-radius: 12px;
+	border: 1px solid rgba(0, 0, 0, .35);
+	background: var(--paper);
+	color: var(--ink);
+	font-size: 1.3rem;
+	font-weight: 700;
+	cursor: pointer;
+	font-variant-numeric: tabular-nums;
+	box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+	transition: transform .08s;
+}
+.key:active:not(:disabled) {
+	transform: translateY(1px);
+	box-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+}
+.key.keyFn {
+	border-color: #000;
+	background: #3a3733;
+	color: var(--text);
+	font-size: .875rem;
+	font-weight: 800;
+	letter-spacing: .1em;
+}
+.key.keyFn:disabled {
+	opacity: .45;
+	cursor: default;
+}
+.key.keyDel {
+	grid-column: 4;
+	grid-row: 1 / span 2;
+	height: auto;
+}
+.key.keyBack {
+	grid-column: 4;
+	grid-row: 3 / span 2;
+	height: auto;
+	font-size: 1.3rem;
+	letter-spacing: 0;
+}
+.key.keyZero {
+	grid-column: span 2;
+}
+
+.saveWrap {
+	position: sticky;
+	bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+}
+.save {
+	width: 100%;
+	min-height: 52px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--teal);
+	color: #1b0e13;
+	font-size: 1.0625rem;
+	font-weight: 800;
+	cursor: pointer;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+}
+.save:hover:not(:disabled):not([aria-disabled="true"]) {
+	background: var(--teal-hover);
+}
+.save[aria-disabled="true"],
+.save:disabled {
+	background: #8d9a90;
+	color: rgba(27, 14, 19, .6);
+	cursor: not-allowed;
+}
+.saveHint {
+	margin: 0;
+	padding: 1px 10px;
+	border-radius: 999px;
+	background: var(--lining-2);
+	font-size: .75rem;
+	font-weight: 700;
+	color: var(--text-dim);
+}
+
+.ghost {
+	position: absolute;
+	inset: 0;
+	z-index: 9;
+	pointer-events: none;
+}
+.coin {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	margin: -14px 0 0 -14px;
+	border-radius: 50%;
+	border: 2px solid var(--ink);
+	background: radial-gradient(circle at 35% 30%, #f3dfa6, var(--brass));
+	color: var(--ink);
+	font-weight: 800;
+	font-size: 14px;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, .4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.colon,
+	.fresh {
+		animation: none;
+	}
+	.key,
+	.lcd {
+		transition: none;
+	}
+}
