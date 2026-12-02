@@ -26,7 +26,7 @@ export default function PortfolioLayout({
 					>
 						{profile.name}
 					</Link>
-					{/* Jumps to the Contact section at the end of the page (availability,
+					{/* Jumps to the Contact section right after the hero (availability,
 					    services, process and the channel buttons), so the visitor picks the channel. */}
 					<Link
 						href="/brunojular#contacto"
