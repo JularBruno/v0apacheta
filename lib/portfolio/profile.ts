@@ -66,7 +66,7 @@ export const profile = {
 				body: "I take care of deployment and hosting (AWS or Vercel, with CI/CD).",
 			},
 		],
-		closing: "Tell me about your project and I'll reply with a plan and an honest quote.",
+		closing: "Tell me about your project!",
 	},
 
 	/** CV "Skills", grouped by area (same items as the CV's flat list) */
@@ -113,8 +113,9 @@ export const profile = {
 			period: "Oct 2022 - Oct 2024",
 			bullets: [
 				"Delivered 3 of 5+ projects on a 3-person team in a regulated healthcare domain, including 2 full-stack builds (Angular, .NET).",
-				"Built and tested features across Angular frontends and .NET APIs; owned PL/SQL reporting logic for automated document generation.",
-				"Served as direct English-speaking point of contact for a Philadelphia-based lab client, weekly.",
+				"Worked on a medical studies management system for a US medical lab: Angular frontends, .NET APIs, and PL/SQL reporting logic for automated document generation.",
+				"Cut complex reports from about 30 minutes to about a minute on the production database by diagramming a legacy data model.",
+				"Served as the weekly English-speaking point of contact for the lab client in Philadelphia.",
 			],
 		},
 		{
@@ -132,7 +133,8 @@ export const profile = {
 			role: "Full-Stack Developer",
 			period: "Jul 2019 - Feb 2020",
 			bullets: [
-				"Owned full development cycle for web/mobile apps (Angular, Ionic): requirements, mockups, database/API design, frontend, deployment, while leadership focused on client acquisition.",
+				"Delivered 20+ web and mobile projects (Angular, Ionic), with up to 4 clients at a time.",
+				"Owned the full development cycle: requirements, mockups, database/API design, frontend, and deployment, while leadership focused on client acquisition.",
 			],
 		},
 	] satisfies ExperienceEntry[],
@@ -142,24 +144,31 @@ export const profile = {
 	founderWork: [
 		{
 			org: "CyberPsi",
-			role: "Partner & Tech Lead",
+			role: "Co-founder & Tech Lead",
 			period: "Feb 2021 - Feb 2026",
 			bullets: [
-				"Led backend architecture (Node.js, Express, Angular, MongoDB/Mongoose, Docker, AWS, Kubernetes) for a B2B platform digitizing psychological care; owned the 5-year technical roadmap and led the 2026 relaunch evaluation with an expanded dev team.",
+				"Grew it from a freelance project into a full team building a B2B platform for psychological certification, piloted with real psychologists and patients through the Colegio de Psicólogos.",
+				"Designed the architecture from the MVP (Node.js, Express, Angular, MongoDB/Mongoose) and scaled it on AWS with Docker and Kubernetes.",
+				"Admins approve professionals, patients find and book them, and payments run through Mercado Pago.",
+				"Led it as tech lead for 5 years, through to its merger with Retia.",
 			],
 		},
 		{
 			org: "Apacheta",
+			role: "Founder",
 			period: "Oct 2024 - Present",
 			bullets: [
-				"Built a personal finance app (Next.js, NestJS, PostgreSQL) from concept to near-launch; reached 5 daily active users, testing monetization strategies.",
+				"Built and led a personal finance app (Next.js, NestJS, PostgreSQL) from scratch with a small team of friends. It turns money management into a journey, with a cairn (\"apacheta\") at each milestone.",
+				"Added an AI agent that builds personalized notifications and charts.",
+				"Free, in production and used daily; now testing how to monetize it.",
 			],
 		},
 		{
 			org: "Freelance Development",
 			period: "Jan 2021 - Oct 2022",
 			bullets: [
-				"Delivered mobile (Ionic) and web (Angular, Node.js/Express) applications for 12+ clients end to end, including Arcoíris, a solo-built financial literacy app.",
+				"Delivered web (Angular, Node.js/Express) and mobile (Ionic) apps end to end for 15+ clients across very different industries: a radio station, an Apple-products marketplace, a real estate agency, an HVAC supply-and-repair business, and a tennis club in Mexico.",
+				"Built Arcoíris, a financial literacy app, on my own.",
 			],
 		},
 	] satisfies ExperienceEntry[],
