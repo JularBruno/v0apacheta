@@ -5,6 +5,7 @@ import SkillsSection from "@/components/portfolio/skills-section"
 import CoursesSection from "@/components/portfolio/courses-section"
 import ExperienceSection from "@/components/portfolio/experience-section"
 import EducationSection from "@/components/portfolio/education-section"
+import ContactSection from "@/components/portfolio/contact-section"
 import { projects } from "@/lib/portfolio/projects"
 
 export default function PortfolioPage() {
@@ -26,7 +27,7 @@ export default function PortfolioPage() {
 				<EducationSection />
 			</div>
 
-			<section className="mx-auto mt-16 max-w-3xl px-5 pb-16 sm:px-6">
+			<section className="mx-auto mt-16 max-w-3xl px-5 sm:px-6">
 				<h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
 					Proyectos ({projects.length})
 				</h2>
@@ -36,6 +37,10 @@ export default function PortfolioPage() {
 					))}
 				</div>
 			</section>
+
+			<div className="mt-16 pb-16">
+				<ContactSection />
+			</div>
 		</main>
 	)
 }

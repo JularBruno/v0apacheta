@@ -13,10 +13,10 @@ export interface ExperienceEntry {
 
 export const profile = {
 	name: "Bruno Jular",
-	role: "Sr. Full-Stack Engineer | React, TypeScript, Node.js, Cloud Architecture",
+	role: "Full-Stack Developer | Node.js, Express/NestJS, React/Angular | Emprendedor",
 	// Used as the page meta description (app/brunojular/layout.tsx)
 	tagline:
-		"Sr. Full-Stack Engineer with 7+ years designing and building production-scale systems and APIs across frontend and backend architecture, from design through deployment.",
+		"Full-stack developer with 7+ years across the entire software lifecycle: architecture, backend, frontend, and deployment. Node.js, NestJS, React, Angular.",
 	location: "Córdoba, Argentina",
 	links: [
 		{ label: "LinkedIn", href: "https://www.linkedin.com/in/brunojular" },
@@ -26,10 +26,48 @@ export const profile = {
 		{ label: "WhatsApp", href: "https://wa.me/5493512613917" },
 	],
 
-	/** CV "Summary" */
+	/** Short version of the LinkedIn "About" (2026-12) */
 	about: [
-		"Sr. Full-Stack Engineer with 7+ years designing and building production-scale systems and APIs across frontend and backend architecture, from design through deployment. Daily driver in TypeScript across React, Angular, Node.js, and NestJS, with strong SQL/NoSQL experience, CI/CD, and cloud infrastructure (AWS, GCP, Azure, Docker, Kubernetes) as standard practice. Led technical architecture and a 5-year product roadmap as Partner & Tech Lead at CyberPsi, and mentors developers through code review, working closely with product and design. Also completed Cyfrin Academy's Solidity, Foundry, and EVM curriculum, covering Web3, DeFi protocols, wallet integration, and tokenized assets (ERC-20/721). Fluent (C1) English communicator.",
+		"I'm a full-stack developer with 7+ years across the entire software lifecycle: architecture, backend, frontend, and deployment. I started on the MEAN stack (Angular, Express) and moved to React and NestJS as the ecosystem evolved. I design SQL and NoSQL databases that return results fast, and SOLID, unit and e2e testing, and CI/CD are standard practice for me.",
+		"I built Apacheta, a personal finance app used daily, with an AI agent that builds personalized notifications and charts. Before that I co-founded CyberPsi and was its tech lead for 5 years, from the MVP to its merger with Retia. I've also worked 2 years in regulated healthcare at CRAFTLabs, delivered for 15+ freelance clients, and trained in Web3 through Cyfrin Academy.",
+		"AI is built into how I work: Claude Code with my own skills, hooks, and guardrails that scope what each agent can and can't do, plus insight-generating agents built with the Anthropic SDK, with response validation and evals.",
 	],
+
+	/** Contact section: availability, services and process (from the Workana profile, 2026-12) */
+	contact: {
+		availability: "Available for new projects",
+		intro:
+			"I build web and mobile platforms for freelance clients and for companies with large, complex systems. With my own methodology and mockups I get to an MVP fast and adapt it to what your project needs. I speak fluent English (C1), so I also work with clients in the US.",
+		services: [
+			"Marketplaces, directories, and booking systems",
+			"Management systems and admin panels, with roles and permissions",
+			"Payments with Mercado Pago, Stripe, and PayPal",
+			"Third-party API integrations",
+			"AI for your business: agents, chat with your own data (RAG), and automations",
+			"Mobile apps and PWAs (progressive web apps)",
+			"Landing pages with SEO, AEO, and GEO, so you get found on Google and in AI search",
+			"Basic marketing: brand guidelines and target audiences",
+		],
+		process: [
+			{
+				title: "Discovery",
+				body: "I have a lot of experience gathering requirements and defining scope. I get to know your problem and design a mockup of the main screens.",
+			},
+			{
+				title: "MVP",
+				body: "We agree on the smallest version that solves it, with an estimate before we start.",
+			},
+			{
+				title: "Iterations",
+				body: "I work in short cycles of one or two weeks. At the end of each one I show you what's done, you try it, give me your feedback, and we use it to adjust what comes next.",
+			},
+			{
+				title: "Launch",
+				body: "I take care of deployment and hosting (AWS or Vercel, with CI/CD).",
+			},
+		],
+		closing: "Tell me about your project and I'll reply with a plan and an honest quote.",
+	},
 
 	/** CV "Skills", grouped by area (same items as the CV's flat list) */
 	skills: [
