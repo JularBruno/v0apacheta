@@ -1,0 +1,295 @@
+/* El fogón: the first page. A night band holds the month (what's left, a day's share, the
+   nights, the forecast), the fire (the habit) and the firewood (the money), with the two
+   quick actions. Below it, the Mochila to log, and "Junto al fuego" with the notes.
+   The band keeps a slot (.scene) for the illustrated fire and woodpile that will come later;
+   until then it shows them as two plain status lines.
+   It takes the Mochila's palette (mochilaPalette on the root): --text, --text-dim, --ember,
+   --peach, --teal, --paper, --ink. */
+
+.page {
+	--night: #110a0d;
+	--night-2: #1b0e13;
+	--line: rgba(239, 227, 196, .16);
+
+	display: grid;
+	gap: 20px;
+	padding-bottom: 32px;
+}
+
+/* ---------- the night band ---------- */
+.sky {
+	position: relative;
+	overflow: hidden;
+	display: grid;
+	gap: 18px;
+	padding: clamp(18px, 3vw, 28px);
+	border-radius: 20px;
+	color: var(--text);
+	background:
+		radial-gradient(70% 90% at 88% 100%, rgba(240, 162, 74, .2), transparent 70%),
+		radial-gradient(60% 60% at 10% 0%, rgba(122, 175, 167, .08), transparent 70%),
+		linear-gradient(var(--night), var(--night-2));
+	box-shadow: 0 18px 50px rgba(17, 10, 13, .25);
+}
+@container fogon (min-width: 760px) {
+	.sky {
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+		align-items: end;
+	}
+}
+
+.eyebrow {
+	font-size: .75rem;
+	font-weight: 700;
+	letter-spacing: .16em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+}
+.label {
+	margin-top: 10px;
+	font-weight: 600;
+	color: var(--text-dim);
+}
+.big {
+	font-size: clamp(2.6rem, 7vw, 4rem);
+	font-weight: 800;
+	line-height: 1.02;
+	letter-spacing: -.03em;
+	font-variant-numeric: tabular-nums;
+}
+.over {
+	color: var(--peach);
+}
+.per {
+	margin-top: 6px;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.per b {
+	color: var(--ember);
+	font-weight: 800;
+}
+
+/* the nights of the month: past ones dim, tonight lit */
+.nights {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+	margin-top: 14px;
+}
+.night {
+	width: 8px;
+	height: 8px;
+	flex: none;
+	background: var(--text);
+	clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+.past {
+	opacity: .2;
+}
+.tonight {
+	background: var(--ember);
+	scale: 1.5;
+}
+.nightsCap {
+	margin-top: 6px;
+	font-size: .8125rem;
+	color: var(--text-dim);
+}
+.forecast {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin-top: 14px;
+	padding: 9px 12px;
+	border-radius: 12px;
+	border: 1px solid var(--line);
+	background: rgba(17, 10, 13, .5);
+	font-size: .9375rem;
+	line-height: 1.4;
+}
+.dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	margin-top: 6px;
+	border-radius: 50%;
+	background: var(--teal);
+	box-shadow: 0 0 10px var(--teal);
+}
+.warn .dot {
+	background: var(--peach);
+	box-shadow: 0 0 10px var(--peach);
+}
+
+/* the slot for the illustrated fire and woodpile; for now, their two status lines */
+.scene {
+	display: grid;
+	gap: 10px;
+	align-content: end;
+}
+.status {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 12px;
+	align-items: center;
+	padding: 12px 14px;
+	border-radius: 14px;
+	border: 1px solid var(--line);
+	background: rgba(239, 227, 196, .05);
+}
+.status svg {
+	width: 40px;
+	height: 40px;
+}
+.statusTitle {
+	font-size: .75rem;
+	font-weight: 800;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+}
+.statusSub {
+	font-size: .875rem;
+	font-weight: 500;
+	color: var(--text-dim);
+}
+.fire[data-level="lit"] .statusTitle {
+	color: var(--ember);
+}
+.fire[data-level="embers"] svg {
+	opacity: .45;
+}
+.wood .statusTitle {
+	color: var(--ember);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	grid-column: 1 / -1;
+}
+.btn {
+	min-height: 48px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 12px;
+	font-weight: 800;
+	cursor: pointer;
+}
+.btn:focus-visible {
+	outline: 3px solid var(--ember);
+	outline-offset: 3px;
+}
+.primary {
+	background: var(--teal);
+	color: var(--night-2);
+}
+.primary:hover {
+	background: var(--teal-hover);
+}
+.ghost {
+	border: 1px solid rgba(239, 227, 196, .3);
+	background: rgba(239, 227, 196, .08);
+	color: var(--text);
+}
+.ghost:hover {
+	background: rgba(239, 227, 196, .15);
+}
+
+/* ---------- below the band: the Mochila and the notes ---------- */
+.below {
+	display: grid;
+	gap: 20px;
+	align-items: start;
+}
+@container fogon (min-width: 900px) {
+	.below {
+		grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+	}
+}
+.pack {
+	scroll-margin-top: 72px;
+}
+.notesHead {
+	margin: 0 0 10px;
+	font-size: .75rem;
+	font-weight: 800;
+	letter-spacing: .16em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.notes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+}
+.note {
+	padding: 16px;
+	border-radius: 16px;
+	background: var(--sheet);
+	color: var(--ink);
+	box-shadow: 0 6px 18px rgba(45, 26, 14, .12), 0 0 0 1px rgba(45, 26, 14, .06);
+}
+.noteKicker {
+	font-size: .75rem;
+	font-weight: 800;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.noteMain {
+	margin-top: 6px;
+	font-size: 1.125rem;
+	font-weight: 800;
+	line-height: 1.25;
+	font-variant-numeric: tabular-nums;
+}
+.noteDetail {
+	margin-top: 4px;
+	font-size: .9375rem;
+	color: #4b3322;
+	font-variant-numeric: tabular-nums;
+}
+.bar {
+	height: 8px;
+	margin-top: 12px;
+	border-radius: 4px;
+	background: rgba(45, 26, 14, .14);
+	overflow: hidden;
+}
+.bar i {
+	display: block;
+	height: 100%;
+	border-radius: 4px;
+	background: var(--peach);
+}
+
+.legend {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 14px;
+	margin-top: 18px;
+}
+.legendItem {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	font-size: .875rem;
+	color: var(--ink-soft);
+}
+.legendItem svg {
+	flex: none;
+	width: 30px;
+	height: 30px;
+}
+.legendItem b {
+	display: block;
+	font-size: .9375rem;
+	color: var(--ink);
+}
+
+.root {
+	container: fogon / inline-size;
+}

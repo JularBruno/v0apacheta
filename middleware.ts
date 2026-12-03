@@ -27,7 +27,7 @@ export const authConfig = {
 
 			// If logged in and on login/onboarding/root, redirect to dashboard
 			if ((isPublic || nextUrl.pathname === '/') && isLoggedIn) {
-				return Response.redirect(new URL('/dashboard/inicio', nextUrl));
+				return Response.redirect(new URL('/dashboard/fogon', nextUrl));
 			}
 
 			// Allow everything else

@@ -37,6 +37,7 @@ import IconComponent from "@/components/movements/icon-component"
 import { useDashboard } from "../dashboardContext"
 import CategoryBudgetList from "@/components/history/category-budget-list"
 import CategoryDonutChart from "@/components/dashboard/category-donut-chart"
+import MonthlyFlowerChart from "@/components/history/monthly-flower-chart"
 
 import {
 	DonutChartSkeleton,
@@ -223,6 +224,9 @@ export default function HistorialPage() {
 						<CategoryDonutChart budgetedCategories={scaledBudgetCats} label={periodLabel} />
 					)}
 				</div>
+
+				{/* Monthly flower: a year of expenses by category, one slice per month */}
+				<MonthlyFlowerChart className="lg:col-span-2" />
 
 				{/* 
 				* Movements List 
