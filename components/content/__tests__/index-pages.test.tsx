@@ -20,20 +20,19 @@ beforeEach(() => {
 })
 
 describe("Cuadernito index (/blog)", () => {
-	test("groups posts under a heading per category, with chip links to each group", () => {
+	test("lists the posts as a notebook index: numbered from the oldest, title link, short date", () => {
 		mockEntries = [
-			makeMeta({ slug: "eco-uno", title: "Post de economía", category: "economia" }),
-			makeMeta({ slug: "novedad", title: "Post de novedades", category: "apacheta" }),
+			makeMeta({ slug: "nuevo", title: "Post nuevo", publishedAt: "2026-12-05" }),
+			makeMeta({ slug: "medio", title: "Post del medio", publishedAt: "2026-10-13" }),
+			makeMeta({ slug: "viejo", title: "Post viejo", publishedAt: "2025-09-30" }),
 		]
 		render(<BlogIndexPage />)
 		expect(screen.getByRole("heading", { level: 1, name: "Cuadernito de Apacheta" })).toBeInTheDocument()
-		const chips = screen.getByRole("navigation", { name: "Categorías" })
-		expect(within(chips).getByRole("link", { name: /Economía/ })).toHaveAttribute("href", "#economia")
-		expect(within(chips).getByRole("link", { name: /Novedades de Apacheta/ })).toHaveAttribute("href", "#apacheta")
-		expect(within(chips).queryByRole("link", { name: /Varios/ })).not.toBeInTheDocument()
-		expect(screen.getByRole("heading", { level: 2, name: "Economía" })).toBeInTheDocument()
-		expect(screen.getByRole("link", { name: "Post de economía" })).toHaveAttribute("href", "/blog/eco-uno")
-		expect(screen.getByRole("link", { name: "Post de novedades" })).toHaveAttribute("href", "/blog/novedad")
+		expect(screen.getByRole("heading", { level: 2, name: "Índice" })).toBeInTheDocument()
+		const items = within(screen.getByRole("region", { name: "Índice" })).getAllByRole("listitem")
+		expect(items.map((item) => item.textContent)).toEqual(["03Post nuevo5 dic", "02Post del medio13 oct", "01Post viejo30 sept 2025"])
+		expect(screen.getByRole("link", { name: "Post nuevo" })).toHaveAttribute("href", "/blog/nuevo")
+		expect(screen.queryByRole("navigation", { name: "Categorías" })).not.toBeInTheDocument()
 	})
 
 	test("shows the community section with social links when they are configured", () => {

@@ -40,6 +40,8 @@ export function buildMetadata(meta: ContentMeta): Metadata {
 					}
 				: { type: "website", ...common },
 		twitter: { card: "summary_large_image", title: meta.title, description: meta.description, images },
+		// a hidden page still works by its URL, but search engines leave it out
+		...(meta.hidden ? { robots: { index: false, follow: true } } : {}),
 	}
 }
 

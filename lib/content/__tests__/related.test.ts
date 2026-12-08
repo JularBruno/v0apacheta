@@ -9,6 +9,12 @@ describe("getRelated", () => {
 		expect(posts.map((p) => p.slug)).toEqual(["otro"])
 	})
 
+	test("never suggests a hidden entry, even a pinned one", () => {
+		const pinnedCurrent = makeMeta({ slug: "actual", pinnedRelated: ["oculto"] })
+		const { posts } = getRelated([pinnedCurrent, makeMeta({ slug: "oculto", hidden: true }), makeMeta({ slug: "visible" })], "actual")
+		expect(posts.map((p) => p.slug)).toEqual(["visible"])
+	})
+
 	test("pinned slugs come first even when less relevant", () => {
 		const pinnedCurrent = makeMeta({ slug: "actual", tags: ["inflacion"], pinnedRelated: ["irrelevante"] })
 		const relevant = makeMeta({ slug: "relevante", tags: ["inflacion"] })

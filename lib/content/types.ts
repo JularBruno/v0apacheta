@@ -28,6 +28,11 @@ export interface ContentMeta {
 	applicationCategory?: string
 	/** path under /public, e.g. "/blog/inflacion.webp" */
 	cover?: string
+	/**
+	 * Hidden: kept out of the index pages, the sidebar's related links and the sitemap, and marked
+	 * noindex. Its URL still works, so it can be read or reviewed by whoever has the link.
+	 */
+	hidden?: boolean
 }
 
 export interface SeoSource {

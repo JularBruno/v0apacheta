@@ -1,4 +1,4 @@
-import { entries, findEntry, listByKind } from "../registry"
+import { entries, findEntry, listByKind, listedEntries } from "../registry"
 import { assertValidRegistry } from "../schema"
 
 describe("registry", () => {
@@ -8,6 +8,16 @@ describe("registry", () => {
 
 	test("findEntry returns undefined for unknown slugs", () => {
 		expect(findEntry("no-existe-seguro")).toBeUndefined()
+	})
+
+	test("hidden entries stay registered but aren't listed", () => {
+		const hidden = entries.filter((e) => e.hidden)
+		for (const entry of hidden) {
+			expect(findEntry(entry.slug)).toBe(entry)
+			expect(listedEntries).not.toContain(entry)
+			expect(listByKind(entry.kind)).not.toContain(entry)
+		}
+		expect(listedEntries).toHaveLength(entries.length - hidden.length)
 	})
 
 	test("listByKind returns only that kind, newest first", () => {

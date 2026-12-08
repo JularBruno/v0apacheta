@@ -16,6 +16,7 @@ export const metaSchema = z
 		pinnedRelated: z.array(z.string().min(1)).optional(),
 		cover: z.string().startsWith("/").optional(),
 		applicationCategory: z.string().min(1).optional(),
+		hidden: z.boolean().optional(),
 	})
 	.superRefine((meta, ctx) => {
 		if (meta.kind === "post" && !meta.category) {

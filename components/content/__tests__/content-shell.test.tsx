@@ -21,7 +21,7 @@ function jsonLdTypes(container: HTMLElement) {
 }
 
 describe("ContentShell", () => {
-	test("opens with the Apacheta trail header (name, hosting line, Comenzá tu camino, donation button) outside the article", () => {
+	test("a post opens with the Cuadernito bar, outside the article: back to the index from anywhere, plus Apacheta, the app and the donation", () => {
 		const { container } = render(
 			<ContentShell meta={makeMeta()} seo={seo}>
 				<p>Cuerpo</p>
@@ -29,13 +29,22 @@ describe("ContentShell", () => {
 		)
 		const header = container.querySelector('[data-variant="header"]') as HTMLElement
 		expect(header).not.toBeNull()
+		expect(header.className).toMatch(/sticky/)
 		expect(container.querySelector("article")).not.toContainElement(header)
 		expect(container.querySelector("aside")).not.toContainElement(header)
-		expect(within(header).getByText("Apacheta", { selector: "p" })).toBeInTheDocument()
-		expect(within(header).getByText(/Este artículo está publicado en/)).toBeInTheDocument()
+		expect(within(header).getByRole("link", { name: "Cuadernito" })).toHaveAttribute("href", "/blog")
+		expect(within(header).getByRole("link", { name: "Índice" })).toHaveAttribute("href", "/blog")
 		expect(within(header).getByRole("link", { name: "Apacheta" })).toHaveAttribute("href", "/")
 		expect(within(header).getByRole("link", { name: "Comenzá tu camino" })).toHaveAttribute("href", "/onboarding")
+		expect(within(header).getByRole("link", { name: "Doná" })).toHaveAttribute("href", "/donaciones")
+	})
+
+	test("a tool keeps the Apacheta trail header", () => {
+		const { container } = render(<ContentShell meta={makeMeta({ kind: "tool", category: undefined })} seo={seo}>x</ContentShell>)
+		const header = container.querySelector('[data-variant="header"]') as HTMLElement
+		expect(within(header).getByText("Apacheta", { selector: "p" })).toBeInTheDocument()
 		expect(within(header).getByRole("link", { name: "Doná a Apacheta" })).toHaveAttribute("href", "/donaciones")
+		expect(within(header).queryByRole("link", { name: "Cuadernito" })).toBeNull()
 	})
 
 	test("the header comes before the page content", () => {
@@ -87,15 +96,13 @@ describe("ContentShell", () => {
 		expect(container.querySelector("article")).not.toContainElement(aside)
 	})
 
-	test("donation CTAs: one in the header and one in the desktop sidebar, none at the bottom of the article", () => {
+	test("one donation CTA, in the header: none in the sidebar or at the bottom of the article", () => {
 		const { container } = render(<ContentShell meta={makeMeta()} seo={seo}>x</ContentShell>)
 		const donate = screen.getAllByRole("link", { name: /Doná/ })
-		expect(donate).toHaveLength(2)
-		donate.forEach((link) => expect(link).toHaveAttribute("href", "/donaciones"))
-		const header = container.querySelector('[data-variant="header"]') as HTMLElement
-		const aside = container.querySelector("aside") as HTMLElement
-		expect(donate.filter((link) => header.contains(link))).toHaveLength(1)
-		expect(donate.filter((link) => aside.contains(link))).toHaveLength(1)
+		expect(donate).toHaveLength(1)
+		expect(donate[0]).toHaveAttribute("href", "/donaciones")
+		expect(container.querySelector('[data-variant="header"]')).toContainElement(donate[0])
+		expect(screen.queryByText(/Te sirvió este contenido/)).toBeNull()
 		expect(within(container.querySelector("main") as HTMLElement).queryByRole("link", { name: /Doná/ })).toBeNull()
 	})
 

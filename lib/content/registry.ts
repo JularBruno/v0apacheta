@@ -24,6 +24,9 @@ export function findEntry(slug: string): ContentMeta | undefined {
 	return entries.find((entry) => entry.slug === slug)
 }
 
+/** Everything that's not hidden: what the index pages and the sitemap show. */
+export const listedEntries = entries.filter((entry) => !entry.hidden)
+
 export function listByKind(kind: ContentKind): ContentMeta[] {
-	return entries.filter((entry) => entry.kind === kind).sort(byNewest)
+	return listedEntries.filter((entry) => entry.kind === kind).sort(byNewest)
 }
