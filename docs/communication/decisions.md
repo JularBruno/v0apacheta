@@ -2,6 +2,19 @@
 
 Newest first. This file overrides every other file in `docs/communication/`.
 
+## 2026-12-05
+
+| # | Decision | Effect |
+|---|---|---|
+| D22 | **The corzuela post names the book it follows:** *Sociedades indígenas de las Sierras Centrales. Arqueología de Córdoba y San Luis* (Laguens y Bonnin, Editorial UNC). Only this post; the other Animalitos posts don't have to cite it (Bruno, 2026-12-05). Blog posts keep listing their sources in `seo.sources`, as they already do. | A one-off exception to rule 2 in `CLAUDE.md` (no source credits), which still holds for the money methods. Open: whether the other series credit their data sources in the social posts, e.g. the RIGI monitor. Plan: `posts/2026-12-08-corzuela.md`. |
+
+## 2026-11-11
+
+| # | Decision | Effect |
+|---|---|---|
+| D20 | **Apacheta's main purpose is Bruno's portfolio:** the flagship proof that he builds management systems ("sistemas de gestión"). The landing says so, and the portfolio (`/brunojular`, which already has Apacheta as a case study) is promoted where donations were. | Replaces D15's focus (academy, community, donations) as the reason the app exists; the map and the Cuadernito stay as what the system does. Landing and header changes are code, so they're proposals; the header rule in `v0apacheta/CLAUDE.md` names the donation button and would change too. Open: donations removed or kept as a secondary page. |
+| D21 | **Humble framing.** Apacheta is just a system: a set of coordinated information we try to build as a community. It doesn't claim to be *the* method, the best methods, or the road to wealth. | Tones down D17 and the "compilación de los mejores métodos" pillar in `brand-guideline.md`. The workbook's story, value proposition and "how we say wealth" table get rewritten in this register. |
+
 ## 2026-10-25
 
 | # | Decision | Effect |
