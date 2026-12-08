@@ -34,6 +34,12 @@ export interface Project {
 	screenshots: ProjectScreenshot[]
 }
 
+/**
+ * Projects still to upload. Each one needs an entry below (case-study text) and its
+ * images in public/portfolio/<slug>/ (see public/portfolio/README.md).
+ * - mueblesmueblesmuebles
+ * - pggomas: rubber auto parts catalog (bieletas, bujes, Mercado Libre listings); source in ~/projects/pggoma
+ */
 export const projects: Project[] = [
 	{
 		slug: "apacheta",
