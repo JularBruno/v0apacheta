@@ -2,6 +2,12 @@
 
 Newest first. This file overrides every other file in `docs/communication/`.
 
+## 2026-12-05
+
+| # | Decision | Effect |
+|---|---|---|
+| D22 | **The corzuela post names the book it follows:** *Sociedades indígenas de las Sierras Centrales. Arqueología de Córdoba y San Luis* (Laguens y Bonnin, Editorial UNC). Only this post; the other Animalitos posts don't have to cite it (Bruno, 2026-12-05). Blog posts keep listing their sources in `seo.sources`, as they already do. | A one-off exception to rule 2 in `CLAUDE.md` (no source credits), which still holds for the money methods. Open: whether the other series credit their data sources in the social posts, e.g. the RIGI monitor. Plan: `posts/2026-12-08-corzuela.md`. |
+
 ## 2026-11-11
 
 | # | Decision | Effect |
