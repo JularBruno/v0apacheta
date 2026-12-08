@@ -1,0 +1,183 @@
+/* The Globo: a school globe from Apacheta's map world, seen up close. Parchment land, inked
+   coasts, Argentina in warm ochre with its provinces, relief in brown tints on land and the sea
+   lighter over the continental shelf, lakes and rivers in a darker blue. One committed palette (it's an object, not a themed surface).
+   The map is painted on a canvas from these custom properties (see globo-scene.ts); names and
+   pins are SVG on top, styled by the classes below. */
+
+.figure {
+	margin: 0;
+}
+.root {
+	--sea-deep: #5f8b99;
+	--sea-4000: #6b95a2;
+	--sea-2000: #7ba2ae;
+	--sea-shelf: #a9c9d1;
+	--sea-ink: #2f5a68;
+	--land: #efe3c4;
+	--land-ar: #e6c07e;
+	--relief: rgba(116, 70, 30, 0.14);
+	--relief-shade: rgba(70, 38, 12, 0.24);
+	--relief-line: rgba(92, 56, 24, 0.42);
+	--lake: #8fb9c6;
+	--lake-shore: rgba(45, 26, 14, 0.6);
+	--river: #4e8799;
+	--coast: #2d1a0e;
+	--prov: rgba(45, 26, 14, 0.5);
+	--grat: rgba(45, 26, 14, 0.12);
+	--focus: #f0a24a;
+
+	position: relative;
+	width: min(100%, 600px);
+	margin-inline: auto;
+	aspect-ratio: 5 / 6;
+	border-radius: 28px;
+	overflow: hidden;
+	background: var(--sea-deep);
+	box-shadow: 0 18px 40px rgba(45, 26, 14, 0.18);
+}
+/* the inner shadow makes the surface read as curved */
+.root::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	box-shadow: inset 0 0 0 1.5px var(--coast), inset 0 0 70px rgba(13, 32, 43, 0.45);
+}
+.root:has(svg:focus-visible) {
+	outline: 3px solid var(--focus);
+	outline-offset: 3px;
+}
+.canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+.svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	touch-action: none;
+	cursor: grab;
+	outline: none;
+}
+.dragging {
+	cursor: grabbing;
+}
+.recenter {
+	position: absolute;
+	right: 14px;
+	bottom: 14px;
+	z-index: 1;
+	min-height: 40px;
+	padding: 0 14px;
+	border-radius: 999px;
+	border: 1.5px solid var(--coast);
+	background: #fbf6ea;
+	color: var(--coast);
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow: 0 2px 0 rgba(45, 26, 14, 0.25);
+}
+.recenter:hover {
+	background: #fff;
+}
+.recenter:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+.caption {
+	width: min(100%, 600px);
+	margin: 12px auto 0;
+	font-size: 12px;
+	line-height: 1.4;
+	text-align: center;
+	color: hsl(var(--muted-foreground));
+}
+.loading {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: #fbf6ea;
+	font-weight: 700;
+}
+
+
+.label {
+	pointer-events: none;
+	paint-order: stroke;
+	stroke-linejoin: round;
+	text-anchor: middle;
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.pname {
+	font-size: 11px;
+	font-weight: 700;
+	fill: var(--coast);
+	fill-opacity: 0.75;
+	stroke: var(--land-ar);
+	stroke-width: 3px;
+}
+.cname {
+	font-size: 13px;
+	font-weight: 800;
+	fill: var(--coast);
+	stroke: var(--land);
+	stroke-width: 3px;
+	letter-spacing: 0.04em;
+}
+.seaName {
+	font-size: 13px;
+	font-weight: 700;
+	font-style: italic;
+	fill: var(--sea-ink);
+	stroke: var(--sea-2000);
+	stroke-width: 3px;
+	letter-spacing: 0.12em;
+}
+.lake {
+	font-size: 10px;
+	font-weight: 700;
+	font-style: italic;
+	fill: var(--sea-ink);
+	stroke: rgba(245, 232, 200, 0.9);
+	stroke-width: 3px;
+}
+.island {
+	font-size: 11px;
+	font-weight: 700;
+	fill: var(--coast);
+	stroke: var(--sea-shelf);
+	stroke-width: 3px;
+}
+.pin {
+	cursor: pointer;
+}
+.pin path {
+	stroke: #1b0e0a;
+	stroke-width: 1.2;
+}
+.pin circle {
+	fill: #fbf6ea;
+}
+.pinMark {
+	fill: #fbf6ea;
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+	font-size: 9.5px;
+	font-weight: 800;
+	text-anchor: middle;
+	pointer-events: none;
+}
+.pinShadow {
+	fill: rgba(27, 14, 10, 0.3);
+}
+.pin:focus-visible path {
+	stroke: var(--focus);
+	stroke-width: 3;
+}
