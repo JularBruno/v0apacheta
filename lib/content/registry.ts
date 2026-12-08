@@ -6,6 +6,7 @@ import { meta as queEsUnaPwa } from "@/app/blog/que-es-una-pwa-y-como-crear-una-
 import { meta as solYLuna } from "@/app/blog/el-sol-y-la-luna-en-el-cielo/meta"
 import { meta as pensarComoArgentino } from "@/app/blog/el-problema-de-pensar-como-argentino/meta"
 import { meta as wimHofPost } from "@/app/blog/respiracion-wim-hof-iceman/meta"
+import { meta as mapa } from "@/app/blog/mapa/meta"
 // [registry:imports] one import line per post/tool, appended by the generator
 
 export const entries: ContentMeta[] = [
@@ -14,6 +15,7 @@ export const entries: ContentMeta[] = [
 	solYLuna,
 	pensarComoArgentino,
 	wimHofPost,
+	mapa,
 	// [registry:entries]
 ]
 
