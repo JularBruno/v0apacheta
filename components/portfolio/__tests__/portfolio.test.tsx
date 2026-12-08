@@ -35,6 +35,30 @@ describe("portfolio index", () => {
 	})
 })
 
+describe("portfolio contact section", () => {
+	test("is the #contacto anchor and lists services, process and channels", () => {
+		const { container } = render(<PortfolioPage />)
+		const section = container.querySelector("#contacto")
+		expect(section).not.toBeNull()
+		expect(screen.getByRole("region", { name: "Contact" })).toBe(section)
+		expect(screen.getByRole("heading", { name: "What I build" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "How I work" })).toBeInTheDocument()
+		for (const step of ["Discovery", "MVP", "Iterations", "Launch"]) {
+			expect(section).toHaveTextContent(step)
+		}
+		// Channel buttons show up in the hero and again in the Contact section.
+		expect(screen.getAllByRole("link", { name: /WhatsApp/ })).toHaveLength(2)
+	})
+
+	test("comes first, right after the hero and before About", () => {
+		const { container } = render(<PortfolioPage />)
+		const firstSection = container.querySelector("main > section")
+		expect(firstSection?.id).toBe("contacto")
+		const about = screen.getByRole("heading", { name: "About" })
+		expect(firstSection!.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+	})
+})
+
 describe("portfolio case study", () => {
 	test("renders the narrative blocks for a known slug", async () => {
 		render(await ProjectPage({ params: Promise.resolve({ slug: "disfren" }) }))

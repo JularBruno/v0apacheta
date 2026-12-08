@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import ApachetaHeader from "@/components/content/apacheta-header"
+import CuadernitoHeader from "@/components/content/cuadernito-header"
 import Breadcrumbs from "@/components/content/breadcrumbs"
 import CommunitySection from "@/components/content/community-section"
-import DonationCard from "@/components/content/donation-card"
 import JsonLd from "@/components/content/json-ld"
 import RelatedSidebar from "@/components/content/related-sidebar"
 import { formatDate } from "@/lib/content/format"
@@ -23,8 +23,9 @@ interface ContentShellProps {
 }
 
 /**
- * Mandatory wrapper for every blog/tool page. Owns the trail header, the only <h1>, the sidebar,
- * the donation CTAs (header + desktop sidebar), sources, disclaimer and JSON-LD. The page body (children) is free-form.
+ * Mandatory wrapper for every blog/tool page. Owns the header (the Cuadernito bar on posts, the trail on
+ * tools), the only <h1>, the sidebar,
+ * the donation CTA (in the header only), sources, disclaimer and JSON-LD. The page body (children) is free-form.
  * Invalid meta/seo throws, which fails the static build.
  */
 export default function ContentShell({ meta, seo, children }: ContentShellProps) {
@@ -35,7 +36,8 @@ export default function ContentShell({ meta, seo, children }: ContentShellProps)
 
 	return (
 		<div className="min-h-screen bg-background">
-			<ApachetaHeader variant={meta.kind} />
+			{/* posts get the Cuadernito's own bar (back to the index from anywhere); tools keep the trail */}
+			{meta.kind === "post" ? <CuadernitoHeader /> : <ApachetaHeader variant={meta.kind} />}
 			<div className="mx-auto max-w-5xl gap-10 px-5 pb-8 pt-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
 				<main>
 					<Breadcrumbs crumbs={breadcrumbsFor(meta)} />
@@ -73,9 +75,8 @@ export default function ContentShell({ meta, seo, children }: ContentShellProps)
 						<CommunitySection />
 					</div>
 				</main>
-				<aside aria-label="Recomendaciones" className="mt-10 space-y-8 lg:sticky lg:top-6 lg:mt-0 lg:self-start">
+				<aside aria-label="Recomendaciones" className="mt-10 space-y-8 lg:sticky lg:top-20 lg:mt-0 lg:self-start">
 					<RelatedSidebar related={related} />
-					<DonationCard className="hidden lg:block" />
 				</aside>
 			</div>
 			<JsonLd data={buildJsonLd(meta, seo)} />

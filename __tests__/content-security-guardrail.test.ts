@@ -13,6 +13,7 @@ const SURFACE = [
 	"components/donations/public-donations.tsx",
 	"components/breathing",
 	"components/sky",
+	"components/globo",
 	"lib/astro",
 	"lib/breathing",
 	"lib/content",

@@ -112,6 +112,17 @@ describe("Figure", () => {
 		expect(container.querySelector("figcaption")).toHaveTextContent("Ilustración: Bruno")
 	})
 
+	test("links the credit to the image's source when creditUrl is given, and refuses one that isn't https", () => {
+		const { container } = render(
+			<Figure src="/blog/x.webp" alt="Algo" width={10} height={10} credit="Foto: Ana (CC BY)" creditUrl="https://www.inaturalist.org/observations/1" />,
+		)
+		const link = container.querySelector("figcaption a") as HTMLAnchorElement
+		expect(link).toHaveTextContent("Foto: Ana (CC BY)")
+		expect(link.getAttribute("href")).toBe("https://www.inaturalist.org/observations/1")
+		expect(link.getAttribute("rel")).toBe("noopener noreferrer")
+		expect(() => Figure({ src: "/blog/x.webp", alt: "Algo", width: 10, height: 10, credit: "x", creditUrl: "http://example.com" })).toThrow(/https/)
+	})
+
 	test("loads lazily by default and with priority when asked (the image at the top of a page)", () => {
 		const lazy = render(<Figure src="/blog/x.webp" alt="Algo" width={10} height={10} />)
 		expect(lazy.container.querySelector("img")?.getAttribute("loading")).toBe("lazy")

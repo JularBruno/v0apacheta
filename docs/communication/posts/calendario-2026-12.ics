@@ -1,0 +1,186 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Apacheta//Calendario de posts//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Posts de diciembre
+X-WR-TIMEZONE:America/Argentina/Cordoba
+BEGIN:VEVENT
+UID:post-2026-12-08@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:Post: La corzuela
+DESCRIPTION:Martes · Animalitos (con mapa).\nQué cuenta la arqueología d
+ e las sierras\, qué come\, sus costumbres\, su monte y dónde encontrarla
+  hoy. Feriado.\nFalta: los textos de LinkedIn y X\, y las imágenes.\nLink
+ edIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: La corzuela
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-09@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:Post: Los proyectos del RIGI
+DESCRIPTION:Miércoles · Industria argentina (con mapa).\nLos 31 proyectos
+  aprobados\, ubicados en el mapa\, y qué industrias nuevas se le abren a
+  una pyme\, sobre todo autopartista.\nFalta: revisar el post del blog y 
+ los textos de LinkedIn y X (base al 01/12/2026).\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Los proyectos del RIGI
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-10@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:Post: Voto electrónico y blockchain
+DESCRIPTION:Jueves · Software aplicado.\nLos sistemas que existen\, los qu
+ e usan blockchain y qué pasó con el voto digital en Perú.\nFalta: confi
+ rmar el caso de Perú y redactar.\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Voto electrónico y blockchain
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-11@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Post: Presidentes con causas judiciales
+DESCRIPTION:Viernes · Justicia.\nEn Latinoamérica y en el resto del mundo
+ .\nFalta: investigar caso por caso si está condenado\, procesado o invest
+ igado.\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Presidentes con causas judiciales
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-15@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Post: El cuis
+DESCRIPTION:Martes · Animalitos (con mapa).\nQuién es y dónde vive.\nFal
+ ta: investigar y armar los puntos del mapa.\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: El cuis
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-16@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:Post: Dónde se concentran las pymes
+DESCRIPTION:Miércoles · Industria argentina (con mapa).\nCuántas pymes h
+ ay en Argentina y en qué provincias se juntan.\nFalta: conseguir los dato
+ s oficiales por provincia.\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Dónde se concentran las pymes
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-17@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:Post: Cámaras trampa con IA
+DESCRIPTION:Jueves · Software aplicado.\nSoftware que reconoce fauna en mi
+ les de fotos del monte.\nFalta: investigar casos reales en Argentina.\nLin
+ kedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Cámaras trampa con IA
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-18@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Post: Comunidades que denuncian crímenes de lesa humanidad
+DESCRIPTION:Viernes · Justicia.\nAfrodescendientes esclavizados en Uruguay
+  y pueblos originarios de Latinoamérica.\nFalta: investigar las causas y 
+ en qué estado están.\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Comunidades que denuncian crímenes de lesa human
+ idad
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-22@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20261223
+SUMMARY:Post: La algarroba
+DESCRIPTION:Martes · Animalitos (con mapa).\nEl fruto del algarrobo: dónd
+ e crece y para qué se usa.\nFalta: investigar y armar los puntos del mapa
+ .\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: La algarroba
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-23@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261223
+DTEND;VALUE=DATE:20261224
+SUMMARY:Post: Glaciares: la ley y lo que hoy está protegido
+DESCRIPTION:Miércoles · Industria argentina (con mapa).\nQué protege la 
+ ley de glaciares hoy y qué proyectos la desafían.\nFalta: ver en qué qu
+ edó la reforma de la ley y el inventario de glaciares.\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Glaciares: la ley y lo que hoy está protegido
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:post-2026-12-24@apacheta-posts
+DTSTAMP:20261205T120000Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+SUMMARY:Post: Por dónde pasa la Luna en Nochebuena
+DESCRIPTION:Nochebuena · Cielo.\nSu recorrido por el cielo esa noche\, con
+  la carta del cielo del Cuadernito.\nFalta: elegir qué contar y escribirl
+ o\; la carta del cielo ya está en el blog.\nLinkedIn y X.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana sale: Por dónde pasa la Luna en Nochebuena
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

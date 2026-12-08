@@ -11,11 +11,11 @@ const LIMIT: Record<ContentKind, number> = { tool: 2, post: 3 }
 /**
  * Pinned slugs first, then tag overlap, then same category, then recency.
  * With no matches the ordering degrades to newest-first, so a group is only
- * empty when that kind has no other entries at all.
+ * empty when that kind has no other entries at all. Hidden entries are never suggested.
  */
 export function getRelated(entries: ContentMeta[], currentSlug: string): Related {
 	const current = entries.find((entry) => entry.slug === currentSlug)
-	const others = entries.filter((entry) => entry.slug !== currentSlug)
+	const others = entries.filter((entry) => entry.slug !== currentSlug && !entry.hidden)
 	const pinned = current?.pinnedRelated ?? []
 
 	const relevance = (entry: ContentMeta) => ({
