@@ -11,5 +11,4 @@ export const meta: ContentMeta = {
 	cover: "/blog/proyectos-del-rigi/portada-rigi.jpg",
 	category: "economia",
 	tags: ["rigi", "inversiones", "pymes", "autopartistas", "vaca-muerta", "mineria", "mapa"],
-	hidden: true,
 }
