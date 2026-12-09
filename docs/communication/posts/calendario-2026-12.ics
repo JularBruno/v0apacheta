@@ -30,8 +30,8 @@ DTEND;VALUE=DATE:20261210
 SUMMARY:Post: Los proyectos del RIGI
 DESCRIPTION:Miércoles · Industria argentina (con mapa).\nLos 31 proyectos
   aprobados\, ubicados en el mapa\, y qué industrias nuevas se le abren a
-  una pyme\, sobre todo autopartista.\nFalta: revisar el post del blog y 
- los textos de LinkedIn y X (base al 01/12/2026).\nLinkedIn y X.
+  una pyme\, sobre todo autopartista.\nFalta: mergear el PR a producti
+ on y publicar en LinkedIn y X.\nLinkedIn y X.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

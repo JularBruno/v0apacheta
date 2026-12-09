@@ -26,7 +26,7 @@ them invent copy on their own.
 | 7 | [BRANDING-KICKOFF.md](BRANDING-KICKOFF.md) | Hand-off prompt to start a **branding and publications chat** (map model, decisions, voice, rules) | ready to use; update when decisions change |
 | 8 | [posts/calendario-2026-12.html](posts/calendario-2026-12.html) (+ `.ics`) | What goes out on LinkedIn and X in December 2026, and what each post still needs. Published as the artifact "Publicaciones de diciembre" | v2, 2026-12-08: 11 posts (8–24 Dec); corzuela blog ready |
 | 8b | [posts/2026-12-08-corzuela.md](posts/2026-12-08-corzuela.md) | Content plan for the corzuela post: story beats with sources, the map's layers, image ideas, what's missing | blog post done 2026-12-08 (map with corzuela pins by species, 11 credited photos); LinkedIn/X copy pending |
-| 8c | [posts/2026-12-09-rigi.md](posts/2026-12-09-rigi.md) | Plan for the RIGI post: the 31 approved projects on the map, what opens for pymes and autopartistas, figures with their status, LinkedIn and X drafts | blog post drafted 2026-12-08 (`app/blog/proyectos-del-rigi`); pyme figures are press-sourced (◐), Bruno to review |
+| 8c | [posts/2026-12-09-rigi.md](posts/2026-12-09-rigi.md) | Plan for the RIGI post: the 31 approved projects on the map, what opens for pymes and autopartistas, figures with their status, LinkedIn and X drafts | 2026-12-09: post shortened, share image, unhidden, on a branch for production; final LinkedIn and X texts in the file; pyme figures are press-sourced (◐) |
 
 ## How this relates to `docs/design/`
 
