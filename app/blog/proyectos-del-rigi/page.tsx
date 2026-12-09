@@ -18,12 +18,12 @@ const MONITOR: SeoSource = { name: "Monitor de Proyectos RIGI (DESIP · IIEP), a
 
 const seo: ContentSeo = {
 	summary:
-		"Al 1 de diciembre de 2026, el RIGI aprobó 31 proyectos por US$ 130.399 millones: petróleo y gas de Vaca Muerta, cobre y oro en San Juan y Catamarca, litio en la Puna, parques eólicos y solares, un puerto, una acería y una planta de Toyota. Cada proyecto se compromete a comprarles a proveedores locales, y ahí hay lugar para pymes metalmecánicas y autopartistas.",
+		"Al 1 de diciembre de 2026, el RIGI aprobó 31 proyectos por US$ 130.399 millones, casi todos de petróleo, gas y minería. Cada uno se compromete a comprarles a proveedores locales, y ahí hay lugar para pymes metalmecánicas y autopartistas.",
 	faq: [
 		{
 			question: "¿Qué es el RIGI?",
 			answer:
-				"El Régimen de Incentivo para Grandes Inversiones, creado por la Ley Bases (Ley 27.742) en 2024. Es para proyectos de más de US$ 200 millones: pagan 25 % de Ganancias en lugar de 35 % y tienen reglas impositivas, aduaneras y cambiarias fijas por 30 años. Se puede entrar hasta el 8 de julio de 2027.",
+				"El Régimen de Incentivo para Grandes Inversiones, de la Ley Bases (2024). Es para proyectos de más de US$ 200 millones: pagan 25 % de Ganancias en lugar de 35 % y tienen reglas fijas por 30 años. Se puede entrar hasta el 8 de julio de 2027.",
 		},
 		{
 			question: "¿Cuántos proyectos aprobó el RIGI?",
@@ -33,17 +33,17 @@ const seo: ContentSeo = {
 		{
 			question: "¿Cuál es el proyecto más grande del RIGI?",
 			answer:
-				"Argentina LNG, de YPF, Eni y XRG: US$ 50.750 millones para sacar gas de Vaca Muerta, llevarlo al Golfo San Matías, licuarlo y exportarlo. Se aprobó con la Resolución 2027/2026, publicada el 26 de noviembre de 2026.",
+				"Argentina LNG, de YPF, Eni y XRG: US$ 50.750 millones para llevar gas de Vaca Muerta al Golfo San Matías, licuarlo y exportarlo. Se aprobó el 26 de noviembre de 2026.",
 		},
 		{
 			question: "¿Una pyme puede venderle a un proyecto del RIGI?",
 			answer:
-				"Sí. Cada proyecto se compromete a contratar proveedores locales por al menos el 20 % de lo que destina a pagar proveedores, si hay oferta local en condiciones de mercado. Desde noviembre de 2026 alcanza con ser una empresa constituida y con domicilio en Argentina.",
+				"Sí. Cada proyecto se compromete a contratar proveedores locales por al menos el 20 % de lo que paga a proveedores, si hay oferta local a precio y calidad de mercado. Alcanza con ser una empresa constituida y con domicilio en Argentina.",
 		},
 		{
 			question: "¿Qué puede venderle una autopartista a Vaca Muerta o a la minería?",
 			answer:
-				"Lo que más se parece a lo que ya fabrica: piezas mecanizadas, válvulas y bombas con sus repuestos, conexiones, calibres y estructuras, además de repuestos y mantenimiento para las flotas de camionetas y camiones. En Córdoba, muchas autopartistas ya lo hacen sin dejar sus clientes de siempre.",
+				"Lo que más se parece a lo que ya fabrica: piezas mecanizadas, válvulas, bombas y sus repuestos, conexiones y calibres, más repuestos y mantenimiento para las flotas de los yacimientos y las minas.",
 		},
 	],
 	sources: [
@@ -67,12 +67,12 @@ const seo: ContentSeo = {
 
 type Sector = "gas" | "metales" | "litio" | "energia" | "industria"
 
-const SECTORS: Record<Sector, { name: string; color: string; where: string }> = {
-	gas: { name: "Petróleo y gas", color: "#2a201b", where: "Neuquén, Río Negro y Bahía Blanca" },
-	metales: { name: "Cobre, oro y plata", color: "#a3542c", where: "San Juan, Catamarca, Mendoza y la Puna" },
-	litio: { name: "Litio", color: "#2f6f86", where: "los salares de la Puna" },
-	energia: { name: "Energía eólica y solar", color: "#4d6b26", where: "Olavarría y Mendoza" },
-	industria: { name: "Industria y puertos", color: "#6d3f6b", where: "el corredor Zárate–Rosario" },
+const SECTORS: Record<Sector, { name: string; color: string }> = {
+	gas: { name: "Petróleo y gas", color: "#2a201b" },
+	metales: { name: "Cobre, oro y plata", color: "#a3542c" },
+	litio: { name: "Litio", color: "#2f6f86" },
+	energia: { name: "Energía eólica y solar", color: "#4d6b26" },
+	industria: { name: "Industria y puertos", color: "#6d3f6b" },
 }
 
 type Project = {
@@ -155,10 +155,9 @@ function Drop({ color }: { color: string }) {
 const sections = [
 	{ id: "mapa", label: "Dónde están" },
 	{ id: "que-es", label: "Qué es el RIGI" },
-	{ id: "los-proyectos", label: "Los 31 proyectos, uno por uno" },
-	{ id: "en-evaluacion", label: "Los que esperan" },
 	{ id: "pymes", label: "Qué se le abre a una pyme" },
 	{ id: "autopartistas", label: "Si tu pyme es autopartista" },
+	{ id: "los-proyectos", label: "Los 31 proyectos" },
 	{ id: "como-lo-arme", label: "Cómo armé el mapa" },
 ]
 
@@ -170,14 +169,16 @@ export default function ProyectosDelRigiPage() {
 
 			<Section id="mapa" heading="Dónde están">
 				<p>
-					Cada gota es un proyecto aprobado: el color dice el sector y el número es el de las tablas de más abajo. Arrastrá el globo
-					para recorrerlo y pasá el mouse por una gota para ver cuál es. Donde hay varios juntos, como en Vaca Muerta, el Golfo San
-					Matías o el Salar del Hombre Muerto, separé un poco las gotas para que se lean.
+					Cada gota es un proyecto aprobado: el color dice el sector y el número lleva a{" "}
+					<a href="#los-proyectos" className="underline underline-offset-2">
+						la lista del final
+					</a>
+					. Pasá el mouse por una gota para ver cuál es.
 				</p>
 				<Globo
 					pins={PINS}
-					label="Globo centrado en Argentina con una gota numerada por cada proyecto aprobado en el RIGI, de color según el sector. Las flechas del teclado lo giran; la lista completa está en las tablas de Los 31 proyectos, uno por uno."
-					caption="Proyectos aprobados al 1 de diciembre de 2026. Cada gota marca la zona, no la instalación exacta"
+					label="Globo centrado en Argentina con una gota numerada por cada proyecto aprobado en el RIGI, de color según el sector. Las flechas del teclado lo giran; la lista completa está en Los 31 proyectos."
+					caption="Proyectos aprobados al 1 de diciembre de 2026. Cada gota marca la zona; donde había varias juntas, las separé un poco"
 				/>
 				<ul className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Referencias del mapa">
 					{SECTOR_ORDER.map((key) => (
@@ -185,9 +186,7 @@ export default function ProyectosDelRigiPage() {
 							<Drop color={SECTORS[key].color} />
 							<span>
 								<strong>{SECTORS[key].name}</strong>{" "}
-								<span className="text-muted-foreground">
-									({NUMBERED.filter((p) => p.sector === key).length} en {SECTORS[key].where})
-								</span>
+								<span className="text-muted-foreground">({NUMBERED.filter((p) => p.sector === key).length})</span>
 							</span>
 						</li>
 					))}
@@ -196,14 +195,9 @@ export default function ProyectosDelRigiPage() {
 
 			<Section id="que-es" heading="Qué es el RIGI">
 				<p>
-					El Régimen de Incentivo para Grandes Inversiones lo creó la Ley Bases (Ley 27.742) en 2024. Es para proyectos de más de
-					US$ 200 millones. A cambio de invertir, pagan 25 % de Ganancias en lugar de 35 % y tienen reglas impositivas, aduaneras y
-					cambiarias fijas por 30 años. Se puede entrar hasta el 8 de julio de 2027: el Decreto 105/2026 usó la única prórroga que
-					permite la ley.
-				</p>
-				<p>
-					Cada proyecto arma su propia empresa para el régimen, el «vehículo de proyecto único». Por eso en el Boletín Oficial
-					aparecen nombres como «Sucursal Dedicada» o «Southern Energy S.A.» en lugar de la empresa madre.
+					El Régimen de Incentivo para Grandes Inversiones salió con la Ley Bases (2024) y es para proyectos de más de US$ 200
+					millones. A cambio, pagan 25 % de Ganancias en lugar de 35 % y tienen reglas fijas por 30 años. Se puede entrar hasta el 8
+					de julio de 2027.
 				</p>
 				<KeyFigures
 					figures={[
@@ -215,10 +209,68 @@ export default function ProyectosDelRigiPage() {
 				/>
 			</Section>
 
-			<Section id="los-proyectos" heading="Los 31 proyectos, uno por uno">
+			<Section id="pymes" heading="Qué se le abre a una pyme">
 				<p>
-					Van por sector y, dentro de cada uno, del más nuevo al más viejo. La inversión es la total prevista, en millones de
-					dólares, y la fecha es la de la edición del Boletín Oficial que publicó la aprobación.
+					Estos proyectos compran caños, válvulas, bombas, estructuras, campamentos, transporte y mantenimiento. Cada uno se
+					compromete a contratar proveedores locales por al menos el 20 % de lo que paga a proveedores, si hay oferta local a precio
+					y calidad de mercado. Y desde noviembre de 2026, «local» es cualquier empresa constituida y con domicilio en Argentina.
+				</p>
+				<ul className="list-disc space-y-2 pl-5">
+					<li>
+						<strong>Petróleo y gas</strong> (Neuquén, Río Negro y Bahía Blanca): ductos, plantas, válvulas, bombas, estructuras y
+						mantenimiento.
+					</li>
+					<li>
+						<strong>Cobre, oro y litio</strong> (San Juan, Catamarca, Mendoza y la Puna): estructuras, plantas, campamentos y equipos
+						que trabajan en altura.
+					</li>
+					<li>
+						<strong>Energía, industria y puertos</strong> (Olavarría, Mendoza, Zárate, San Nicolás y Timbúes): obra civil, montaje y
+						obra eléctrica.
+					</li>
+				</ul>
+				<p>
+					Un estudio de Fundar calcula que Vaca Muerta y la minería van a demandar más de US$ 45.000 millones en productos
+					metalmecánicos en los próximos diez años, y que la industria argentina podría fabricar unos US$ 32.000 millones de eso. Es
+					demanda posible, no contratos firmados. Lo que más frena a las pymes es el capital de trabajo: hay que comprar material y
+					pagar sueldos antes de cobrar.
+				</p>
+			</Section>
+
+			<Section id="autopartistas" heading="Si tu pyme es autopartista">
+				<p>
+					El sector viene golpeado: la actividad cayó 3,9 % en 2025 y las importaciones de China crecieron 81 % en dólares. Pero
+					estos proyectos compran lo que una autopartista ya sabe hacer: piezas en serie, con tolerancias finas y control de
+					calidad. En Córdoba, la mayoría de las empresas del clúster de petróleo, gas y minería viene de la industria autopartista.
+				</p>
+				<ol className="list-decimal space-y-2 pl-5">
+					<li>
+						<strong>Lo que se parece a lo que ya hacés:</strong> piezas mecanizadas, válvulas, bombas y sus repuestos, conexiones y
+						calibres.
+					</li>
+					<li>
+						<strong>Las flotas:</strong> camionetas, camiones y equipos de yacimientos y minas, que necesitan repuestos y
+						mantenimiento lejos de todo.
+					</li>
+					<li>
+						<strong>El cliente más cercano:</strong> Vaca Muerta y Bahía Blanca desde Córdoba, Santa Fe o el sur de Buenos Aires; la
+						minería desde Cuyo y el NOA.
+					</li>
+					<li>
+						<strong>Toyota, con paciencia:</strong> es el único proyecto automotor, pero hoy su plata para proveedores locales (US$
+						669,6 millones) va a la obra y a los equipos de la planta, no a las piezas de la pick-up.
+					</li>
+					<li>
+						<strong>La mesa de tu provincia:</strong> Santa Fe, Córdoba y Rafaela arman mesas de proveedores, con rondas de negocios y
+						crédito.
+					</li>
+				</ol>
+			</Section>
+
+			<Section id="los-proyectos" heading="Los 31 proyectos">
+				<p>
+					Por sector y del más nuevo al más viejo. La inversión es la total prevista, en millones de dólares; la fecha es la del
+					Boletín Oficial que publicó la aprobación.
 				</p>
 				{SECTOR_ORDER.map((key) => (
 					<div key={key} className="space-y-3">
@@ -238,129 +290,16 @@ export default function ProyectosDelRigiPage() {
 						/>
 					</div>
 				))}
-			</Section>
-
-			<Section id="en-evaluacion" heading="Los que esperan">
 				<p>
-					Hay 16 proyectos más en evaluación, por US$ 86.906 millones. Los más grandes son de petróleo en Vaca Muerta: LLL Oil, de
-					YPF (US$ 25.000 millones); El Trapial, de Chevron (US$ 13.800 millones), y Narambuena, de YPF con Chevron (US$ 11.688
-					millones). También esperan El Pachón, una mina de cobre de Glencore en San Juan (US$ 9.500 millones), y el cobre de
-					Lunahuasi, en la misma provincia.
+					Además hay 16 proyectos en evaluación por US$ 86.906 millones, la mayoría de petróleo en Vaca Muerta (el más grande, LLL
+					Oil de YPF, por US$ 25.000 millones), y uno rechazado: Mariana, de litio, en Salta.
 				</p>
-				<p>
-					Completan la lista otros tres desarrollos de petróleo y un oleoducto en Neuquén, cuatro proyectos de litio en la Puna,
-					arena para fractura en Río Negro, el tren de carga Nuevo Central Argentino y la recuperación de petróleo en Cerro Dragón,
-					Chubut. Un solo proyecto fue rechazado: Mariana, de litio, en Salta.
-				</p>
-			</Section>
-
-			<Section id="pymes" heading="Qué se le abre a una pyme">
-				<p>
-					Estos proyectos no se hacen solos: compran caños, válvulas, bombas, estructuras, campamentos, transporte, mantenimiento y
-					obra. Y el RIGI les pide comprar acá.
-				</p>
-				<h3 className="text-lg font-bold text-foreground">La regla del 20 %</h3>
-				<p>
-					Cada proyecto se compromete a contratar proveedores locales por al menos el 20 % de lo que destina a pagar proveedores,
-					siempre que haya oferta local en condiciones de mercado: precio, calidad y plazos comparables con importar.
-				</p>
-				<p>
-					Desde noviembre de 2026 (Decreto 1366/2026), para ser «proveedor local» alcanza con ser una empresa constituida y con
-					domicilio en Argentina, sin importar de dónde viene el capital. Tu pyme entra, pero también la filial local de una empresa
-					extranjera.
-				</p>
-				<p>
-					Un ejemplo: en el proyecto de Toyota, US$ 669,6 millones van a proveedores locales, el 53 % de su inversión en activos que
-					cuentan para el régimen. Esa plata es para la obra y el equipamiento de la planta.
-				</p>
-				<h3 className="text-lg font-bold text-foreground">Las industrias que se abren</h3>
-				<ul className="list-disc space-y-2 pl-5">
-					<li>
-						<strong>Petróleo y gas</strong> (Neuquén, Río Negro y Bahía Blanca): ductos, plantas de tratamiento, válvulas, bombas,
-						estructuras, campamentos, transporte y mantenimiento.
-					</li>
-					<li>
-						<strong>Cobre, oro y plata</strong> (San Juan, Catamarca y Mendoza): estructuras metálicas, plantas, piezas que se
-						gastan con el uso, campamentos y el mantenimiento de equipos en la montaña.
-					</li>
-					<li>
-						<strong>Litio</strong> (la Puna de Salta, Catamarca y Jujuy): plantas químicas, cañerías, piletas, energía y logística en
-						altura.
-					</li>
-					<li>
-						<strong>Energía eólica y solar</strong> (Olavarría y Mendoza): obra civil, montaje, estructuras y obra eléctrica.
-					</li>
-					<li>
-						<strong>Industria y puertos</strong> (Zárate, San Nicolás y Timbúes): obra, equipamiento de planta y servicios.
-					</li>
-				</ul>
-				<p>
-					Un estudio de Fundar, hecho con ProPymes y el Consejo Federal de Inversiones, calcula que Vaca Muerta y la minería van a
-					demandar más de US$ 45.000 millones en productos metalmecánicos en los próximos diez años, y que la industria argentina
-					podría fabricar unos US$ 32.000 millones de eso, mitad para cada sector. Ve buenas chances en válvulas, bombas,
-					estructuras metálicas y campamentos, y pocas en los camiones mineros grandes. Es demanda posible, no contratos firmados.
-				</p>
-				<h3 className="text-lg font-bold text-foreground">Lo que frena</h3>
-				<p>
-					Lo que más se repite es el capital de trabajo: la pyme tiene que comprar material y pagar sueldos antes de cobrar el
-					contrato, y las grandes operadoras se financian mucho más fácil. Después vienen la escala, porque Vaca Muerta pide más de
-					lo que la cadena de proveedores da hoy, y la logística hasta los yacimientos.
-				</p>
-				<p>
-					Varias provincias arman mesas para que sus pymes lleguen. En Santa Fe, la Mesa de Gas, Minería y Petróleo reúne unas 800
-					empresas; Córdoba cuenta más de 650 vinculadas a Vaca Muerta, y Rafaela creó por decreto su propia mesa para sumar
-					proveedores.
-				</p>
-			</Section>
-
-			<Section id="autopartistas" heading="Si tu pyme es autopartista">
-				<p>
-					El sector viene golpeado: según la cámara de fabricantes de autopartes (AFAC), la actividad cayó 3,9 % en 2025 y las
-					importaciones de China crecieron 81 % en dólares. Mientras tanto, estos proyectos compran justo lo que una autopartista
-					sabe hacer: piezas en serie, con tolerancias finas, control de calidad y entregas a tiempo.
-				</p>
-				<p>
-					No es teoría. En Córdoba, la mayoría de las empresas del clúster de petróleo, gas y minería viene de la industria
-					autopartista: diversificaron hacia insumos para Vaca Muerta y la minería del NOA sin dejar a sus clientes de siempre, y
-					algunas ya exportan calibres metalúrgicos.
-				</p>
-				<h3 className="text-lg font-bold text-foreground">Dónde enfocarte</h3>
-				<ol className="list-decimal space-y-2 pl-5">
-					<li>
-						<strong>Lo que más se parece a lo que ya hacés.</strong> Piezas mecanizadas, válvulas y bombas con sus repuestos,
-						conexiones, calibres y estructuras livianas. El torno que hace ejes para autos también hace piezas para una bomba.
-					</li>
-					<li>
-						<strong>Las flotas.</strong> Cada yacimiento y cada mina mueve camionetas, camiones y equipos que se rompen lejos de
-						todo: repuestos, mantenimiento y reacondicionamiento.
-					</li>
-					<li>
-						<strong>El cliente más cercano.</strong> Desde Córdoba, Santa Fe o el sur de Buenos Aires, Vaca Muerta y Bahía Blanca
-						quedan a mano. En Cuyo y el NOA, la minería. En el corredor Zárate–Rosario están Toyota, Sidersa y la terminal de
-						Timbúes.
-					</li>
-					<li>
-						<strong>Toyota, con paciencia.</strong> Es el único proyecto automotor del RIGI. Hoy la plata para proveedores locales es
-						para la obra y el equipamiento de la planta, no para las piezas de la pick-up, y todavía no hay fecha de inicio de
-						producción. Conviene estar en su radar, sin apostar todo ahí.
-					</li>
-					<li>
-						<strong>La mesa de tu provincia.</strong> Las mesas y los clústeres organizan rondas de negocios con las operadoras,
-						capacitaciones y líneas de crédito.
-					</li>
-					<li>
-						<strong>La plata para arrancar.</strong> Antes de cotizar, mirá cómo vas a financiar el capital de trabajo del primer
-						contrato: es lo que más frena a los proveedores chicos.
-					</li>
-				</ol>
 			</Section>
 
 			<Section id="como-lo-arme" heading="Cómo armé el mapa">
 				<p>
-					Partí de una base de datos pública con los 48 proyectos (está en las fuentes): empresas, montos, estado y la resolución de
-					cada uno. No trae coordenadas, así que ubiqué cada proyecto leyendo su descripción (la mina, el salar, la localidad o el
-					puerto) y buscando el lugar en OpenStreetMap. Las gotas marcan la zona; donde había varias juntas, las separé un poco
-					para que se lean. Los ductos van en uno de sus extremos.
+					Partí de una base pública con los 48 proyectos (está en las fuentes), que no trae coordenadas. Ubiqué cada uno por su
+					descripción (la mina, el salar, la localidad o el puerto) con OpenStreetMap. Los ductos van en uno de sus extremos.
 				</p>
 			</Section>
 
