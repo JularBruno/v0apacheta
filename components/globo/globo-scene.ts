@@ -11,7 +11,7 @@
 import { geoArea, geoDistance, geoGraticule, geoOrthographic, geoPath } from "d3-geo"
 import type { Feature, MultiLineString, MultiPolygon } from "geojson"
 
-import { CORZUELA_PATH, clampCenter, decodeLine, decodeRing, ease, pinBox, placeLabel, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
+import { CORZUELA_PATH, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
 
 /** The globe's radius, in heights of the window: bigger is closer. */
 const ZOOM = 1.85
@@ -107,6 +107,8 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 		.sort((a, b) => b.area - a.area)
 	svg.replaceChildren()
 	const labelG = el("g", { "aria-hidden": "true" }, svg)
+	// lines from a symbol that had to move back to its spot, under the pins
+	const leaderG = el("g", { "aria-hidden": "true" }, svg)
 	const pinG = el("g", {}, svg)
 
 	function paintMap() {
@@ -191,10 +193,15 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 
 		// pins take their spots first; names go where they fit, the rest stay hidden
 		const pins = getPins().filter((p) => facing(p.lng, p.lat))
-		const taken: Box[] = pins.map((p) => {
-			const [x, y] = at(p.lng, p.lat)
-			return pinBox(p, x, y)
-		})
+		const spots = pins.map((p) => at(p.lng, p.lat))
+		// symbols that would touch move apart (more on a small screen), so each one and its number show whole
+		const symbolAt = pins.flatMap((p, i) => (isSymbol(p.icon) ? [i] : []))
+		const places = spots.slice()
+		spreadMarks(
+			symbolAt.map((i) => spots[i]),
+			SYMBOL_RADIUS,
+		).forEach((xy, k) => (places[symbolAt[k]] = xy))
+		const taken: Box[] = pins.map((p, i) => pinBox(p, places[i][0], places[i][1]))
 		// the "Volver al centro" button sits in the lower right corner
 		taken.push([W - 170, H - 62, W, H])
 		const win = { w: W, h: H }
@@ -221,8 +228,9 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 			if (top !== null) el("text", { class: `${css.label} ${css.lake}`, x, y: top }, labelG).textContent = l.name
 		}
 		pinG.replaceChildren()
-		for (const p of pins) {
-			const [x, y] = at(p.lng, p.lat)
+		leaderG.replaceChildren()
+		for (const [i, p] of pins.entries()) {
+			const [x, y] = places[i]
 			const g = el("g", { class: css.pin, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, tabindex: 0, role: "img", "aria-label": p.label }, pinG)
 			// hovering a pin shows its label
 			el("title", {}, g).textContent = p.label
@@ -231,6 +239,19 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 				const s = p.size ?? 1
 				el("ellipse", { class: css.pinShadow, rx: (9 * s).toFixed(1), ry: 1.8 }, g)
 				el("path", { d: CORZUELA_PATH, fill: p.color ?? "#7c6650", transform: `scale(${s})`, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }, g)
+				continue
+			}
+			if (isSymbol(p.icon)) {
+				const [sx, sy] = spots[i]
+				if (Math.hypot(x - sx, y - sy) > 4) {
+					el("line", { class: css.leaderHalo, x1: sx.toFixed(1), y1: sy.toFixed(1), x2: x.toFixed(1), y2: y.toFixed(1) }, leaderG)
+					el("line", { class: css.leader, x1: sx.toFixed(1), y1: sy.toFixed(1), x2: x.toFixed(1), y2: y.toFixed(1) }, leaderG)
+					el("circle", { class: css.spot, cx: sx.toFixed(1), cy: sy.toFixed(1), r: 2.4, fill: p.color ?? "#8b3a2a" }, leaderG)
+				}
+				const shape = SYMBOLS[p.icon]
+				el("path", { d: shape.d, fill: p.color ?? "#8b3a2a", "stroke-linejoin": "round" }, g)
+				if (shape.detail) el("path", { class: css.pinDetail, d: shape.detail }, g)
+				if (p.mark) el("text", { class: `${css.pinMark} ${css.symbolMark}`, x: shape.mark[0], y: shape.mark[1] }, g).textContent = p.mark.slice(0, 2)
 				continue
 			}
 			el("path", { d: "M0 0 C-4 -6 -8 -10 -8 -15 A8 8 0 1 1 8 -15 C8 -10 4 -6 0 0Z", fill: p.color ?? "#8b3a2a" }, g)

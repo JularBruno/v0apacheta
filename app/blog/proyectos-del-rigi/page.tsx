@@ -1,7 +1,7 @@
 import ContentShell from "@/components/content/content-shell"
 import { DataTable, Faq, KeyFigures, Section, Summary, Toc } from "@/components/content/blocks"
 import Globo from "@/components/globo/globo"
-import type { GloboPin } from "@/components/globo/globo-model"
+import { SYMBOLS, type GloboPin, type GloboSymbol } from "@/components/globo/globo-model"
 import { buildMetadata } from "@/lib/content/seo"
 import type { ContentSeo, SeoSource } from "@/lib/content/types"
 import { meta } from "./meta"
@@ -67,12 +67,13 @@ const seo: ContentSeo = {
 
 type Sector = "gas" | "metales" | "litio" | "energia" | "industria"
 
-const SECTORS: Record<Sector, { name: string; color: string }> = {
-	gas: { name: "Petróleo y gas", color: "#2a201b" },
-	metales: { name: "Cobre, oro y plata", color: "#a3542c" },
-	litio: { name: "Litio", color: "#2f6f86" },
-	energia: { name: "Energía eólica y solar", color: "#4d6b26" },
-	industria: { name: "Industria y puertos", color: "#6d3f6b" },
+// each sector has its symbol on the map: a drop of oil, a mountain, a battery, a sun and a gear
+const SECTORS: Record<Sector, { name: string; color: string; symbol: GloboSymbol }> = {
+	gas: { name: "Petróleo y gas", color: "#2a201b", symbol: "oil" },
+	metales: { name: "Cobre, oro y plata", color: "#a3542c", symbol: "mine" },
+	litio: { name: "Litio", color: "#2f6f86", symbol: "battery" },
+	energia: { name: "Energía eólica y solar", color: "#4d6b26", symbol: "sun" },
+	industria: { name: "Industria y puertos", color: "#6d3f6b", symbol: "gear" },
 }
 
 type Project = {
@@ -93,37 +94,37 @@ type Project = {
 
 const PROJECTS: Project[] = [
 	// petróleo y gas, newest first
-	{ sector: "gas", name: "Argentina LNG", who: "YPF, Eni y XRG", where: "Vaca Muerta (Neuquén) y Golfo San Matías (Río Negro)", what: "Gas de Vaca Muerta tratado en Neuquén y llevado por ductos propios al Golfo San Matías, para licuarlo y exportarlo.", usd: 50750, res: "2027/2026", bo: "26/11/2026", lat: -41.75, lng: -64.3 },
-	{ sector: "gas", name: "Planta de procesamiento de TGS", who: "TGS", where: "Tratayén, Neuquén", what: "Gasoductos que juntan el gas rico de la cuenca y una planta que le separa los líquidos.", usd: 1395, res: "1977/2026", bo: "13/11/2026", lat: -38.55, lng: -67.95 },
-	{ sector: "gas", name: "Poliducto y fraccionamiento de TGS", who: "TGS", where: "De Tratayén a General Daniel Cerri, Bahía Blanca", what: "Un poliducto de 577 km, una planta de fraccionamiento y el despacho por el puerto de Bahía Blanca.", usd: 1850, res: "1976/2026", bo: "13/11/2026", lat: -38.45, lng: -62.75 },
-	{ sector: "gas", name: "Bajo del Choique–La Invernada", who: "Pluspetrol y Gas y Petróleo del Neuquén", where: "Unos 40 km al sur de Rincón de los Sauces, Neuquén", what: "Petróleo y gas en unos 400 km² del norte de Vaca Muerta: 620 pozos, plantas y ductos.", usd: 12240, res: "1808/2026", bo: "19/10/2026", lat: -37.3, lng: -69.0 },
-	{ sector: "gas", name: "Los Toldos II Este", who: "Tecpetrol y Gas y Petróleo del Neuquén", where: "Vaca Muerta, Neuquén", what: "380 pozos y una planta para tratar hasta 70.000 barriles de petróleo por día.", usd: 6432, res: "1771/2026", bo: "09/10/2026", lat: -37.75, lng: -68.0 },
-	{ sector: "gas", name: "Fertilizantes", who: "Pampa Energía", where: "Ingeniero White, Bahía Blanca", what: "Dos plantas de urea y una de amoníaco, hechas a partir de gas natural.", usd: 2693, res: "1468/2026", bo: "07/09/2026", lat: -39.05, lng: -62.0 },
-	{ sector: "gas", name: "Ampliación de Mega", who: "YPF, Petrobras y Dow", where: "Loma La Lata, Neuquén, hasta Bahía Blanca", what: "Más capacidad para separar los líquidos del gas y para llevarlos por poliducto hasta Bahía Blanca.", usd: 365, res: "1381/2026", bo: "26/08/2026", lat: -39.05, lng: -68.75 },
-	{ sector: "gas", name: "Rincón de Aranda", who: "Pampa Energía", where: "Vaca Muerta, Neuquén", what: "Pozos nuevos y la planta y los ductos para tratar y llevar lo que salga del área.", usd: 4522, res: "1025/2026", bo: "21/07/2026", lat: -38.25, lng: -69.65 },
-	{ sector: "gas", name: "Gasoducto dedicado a la exportación", who: "Pan American Energy", where: "De Tratayén, Neuquén, a San Antonio Oeste, Río Negro", what: "Un gasoducto solo para exportar, que lleva el gas hasta el Golfo San Matías para licuarlo.", usd: 1300, res: "873/2026", bo: "26/06/2026", lat: -40.6, lng: -65.2 },
+	{ sector: "gas", name: "Argentina LNG", who: "YPF, Eni y XRG", where: "Vaca Muerta (Neuquén) y Golfo San Matías (Río Negro)", what: "Gas de Vaca Muerta tratado en Neuquén y llevado por ductos propios al Golfo San Matías, para licuarlo y exportarlo.", usd: 50750, res: "2027/2026", bo: "26/11/2026", lat: -41.4, lng: -64.5 },
+	{ sector: "gas", name: "Planta de procesamiento de TGS", who: "TGS", where: "Tratayén, Neuquén", what: "Gasoductos que juntan el gas rico de la cuenca y una planta que le separa los líquidos.", usd: 1395, res: "1977/2026", bo: "13/11/2026", lat: -38.42, lng: -68.45 },
+	{ sector: "gas", name: "Poliducto y fraccionamiento de TGS", who: "TGS", where: "De Tratayén a General Daniel Cerri, Bahía Blanca", what: "Un poliducto de 577 km, una planta de fraccionamiento y el despacho por el puerto de Bahía Blanca.", usd: 1850, res: "1976/2026", bo: "13/11/2026", lat: -38.55, lng: -62.6 },
+	{ sector: "gas", name: "Bajo del Choique–La Invernada", who: "Pluspetrol y Gas y Petróleo del Neuquén", where: "Unos 40 km al sur de Rincón de los Sauces, Neuquén", what: "Petróleo y gas en unos 400 km² del norte de Vaca Muerta: 620 pozos, plantas y ductos.", usd: 12240, res: "1808/2026", bo: "19/10/2026", lat: -37.6, lng: -69.1 },
+	{ sector: "gas", name: "Los Toldos II Este", who: "Tecpetrol y Gas y Petróleo del Neuquén", where: "Vaca Muerta, Neuquén", what: "380 pozos y una planta para tratar hasta 70.000 barriles de petróleo por día.", usd: 6432, res: "1771/2026", bo: "09/10/2026", lat: -37.9, lng: -68.6 },
+	{ sector: "gas", name: "Fertilizantes", who: "Pampa Energía", where: "Ingeniero White, Bahía Blanca", what: "Dos plantas de urea y una de amoníaco, hechas a partir de gas natural.", usd: 2693, res: "1468/2026", bo: "07/09/2026", lat: -38.95, lng: -62.15 },
+	{ sector: "gas", name: "Ampliación de Mega", who: "YPF, Petrobras y Dow", where: "Loma La Lata, Neuquén, hasta Bahía Blanca", what: "Más capacidad para separar los líquidos del gas y para llevarlos por poliducto hasta Bahía Blanca.", usd: 365, res: "1381/2026", bo: "26/08/2026", lat: -38.95, lng: -68.35 },
+	{ sector: "gas", name: "Rincón de Aranda", who: "Pampa Energía", where: "Vaca Muerta, Neuquén", what: "Pozos nuevos y la planta y los ductos para tratar y llevar lo que salga del área.", usd: 4522, res: "1025/2026", bo: "21/07/2026", lat: -38.3, lng: -69.25 },
+	{ sector: "gas", name: "Gasoducto dedicado a la exportación", who: "Pan American Energy", where: "De Tratayén, Neuquén, a San Antonio Oeste, Río Negro", what: "Un gasoducto solo para exportar, que lleva el gas hasta el Golfo San Matías para licuarlo.", usd: 1300, res: "873/2026", bo: "26/06/2026", lat: -40.73, lng: -64.94 },
 	{ sector: "gas", name: "Ampliación del Gasoducto Perito Moreno", who: "TGS", where: "De Tratayén, Neuquén, a Salliqueló, Buenos Aires", what: "Catorce millones de metros cúbicos diarios más de capacidad en el primer tramo del gasoducto.", usd: 550, res: "676/2026", bo: "13/05/2026", lat: -36.75, lng: -62.95 },
-	{ sector: "gas", name: "Southern Energy (GNL flotante)", who: "Pan American Energy, YPF, Pampa Energía, Harbour Energy y Golar LNG", where: "Golfo San Matías, Río Negro", what: "Una planta flotante que licúa gas para exportarlo.", usd: 15156, res: "559/2025", bo: "05/05/2025", lat: -40.95, lng: -64.2 },
-	{ sector: "gas", name: "Vaca Muerta Oleoducto Sur (VMOS)", who: "YPF, Pan American Energy, Vista, Pampa Energía, Pluspetrol, Chevron, Tecpetrol, Shell y Gas y Petróleo del Neuquén", where: "De Allen a Punta Colorada, Río Negro", what: "Un oleoducto y una terminal en la costa para exportar petróleo de Vaca Muerta.", usd: 2900, res: "302/2025", bo: "21/03/2025", lat: -41.85, lng: -65.25 },
+	{ sector: "gas", name: "Southern Energy (GNL flotante)", who: "Pan American Energy, YPF, Pampa Energía, Harbour Energy y Golar LNG", where: "Golfo San Matías, Río Negro", what: "Una planta flotante que licúa gas para exportarlo.", usd: 15156, res: "559/2025", bo: "05/05/2025", lat: -40.95, lng: -64.4 },
+	{ sector: "gas", name: "Vaca Muerta Oleoducto Sur (VMOS)", who: "YPF, Pan American Energy, Vista, Pampa Energía, Pluspetrol, Chevron, Tecpetrol, Shell y Gas y Petróleo del Neuquén", where: "De Allen a Punta Colorada, Río Negro", what: "Un oleoducto y una terminal en la costa para exportar petróleo de Vaca Muerta.", usd: 2900, res: "302/2025", bo: "21/03/2025", lat: -41.85, lng: -65.15 },
 	// cobre, oro y plata
 	{ sector: "metales", name: "Agua Rica", who: "Glencore", where: "Andalgalá, Catamarca", what: "Mina de cobre, oro, plata y molibdeno que usa las instalaciones de Bajo de la Alumbrera, a unos 35 km.", usd: 6394, res: "1854/2026", bo: "27/10/2026", lat: -27.37, lng: -66.28 },
 	{ sector: "metales", name: "Vicuña", who: "BHP y Lundin Mining", where: "Iglesia, San Juan", what: "Cobre, oro y plata de los yacimientos Josemaría y Filo del Sol.", usd: 9737, res: "1154/2026", bo: "30/07/2026", lat: -28.45, lng: -69.55 },
-	{ sector: "metales", name: "PSJ Cobre Mendocino", who: "Zonda Metals y Alberdi Energy", where: "Cerca de Uspallata, Mendoza", what: "Mina de cobre a cielo abierto, con oro como subproducto, y una planta concentradora.", usd: 891, res: "801/2026", bo: "28/05/2026", lat: -32.3, lng: -69.55 },
-	{ sector: "metales", name: "Diablillos", who: "AbraSilver", where: "La Puna, en el límite de Salta y Catamarca", what: "Mina de oro y plata.", usd: 764, res: "562/2026", bo: "11/05/2026", lat: -25.4, lng: -66.15 },
+	{ sector: "metales", name: "PSJ Cobre Mendocino", who: "Zonda Metals y Alberdi Energy", where: "Cerca de Uspallata, Mendoza", what: "Mina de cobre a cielo abierto, con oro como subproducto, y una planta concentradora.", usd: 891, res: "801/2026", bo: "28/05/2026", lat: -32.4, lng: -69.35 },
+	{ sector: "metales", name: "Diablillos", who: "AbraSilver", where: "La Puna, en el límite de Salta y Catamarca", what: "Mina de oro y plata.", usd: 764, res: "562/2026", bo: "11/05/2026", lat: -25.3, lng: -66.55 },
 	{ sector: "metales", name: "Veladero, fases 8 y 9", who: "Barrick y Shandong Gold", where: "Iglesia, San Juan", what: "Nuevas plataformas de lixiviación en la mina de oro y plata.", usd: 436, res: "413/2026", bo: "01/04/2026", lat: -29.37, lng: -69.95 },
 	{ sector: "metales", name: "Carbonatos Profundos (Gualcamayo)", who: "Aisa Group", where: "Jáchal, San Juan", what: "Oro y plata en las concesiones de Gualcamayo, con una planta nueva.", usd: 665, res: "6/2026", bo: "15/01/2026", lat: -29.75, lng: -68.76 },
 	{ sector: "metales", name: "Los Azules", who: "McEwen Copper", where: "Calingasta, San Juan", what: "Mina y planta para producir cátodos de cobre.", usd: 2672, res: "1553/2025", bo: "14/10/2025", lat: -31.08, lng: -70.22 },
 	// litio
-	{ sector: "litio", name: "Sal de Oro II", who: "Posco", where: "Salar del Hombre Muerto, Salta y Catamarca", what: "Planta de carbonato de litio de unas 23.000 toneladas por año.", usd: 547, res: "1157/2026", bo: "31/07/2026", lat: -24.85, lng: -66.65 },
+	{ sector: "litio", name: "Sal de Oro II", who: "Posco", where: "Salar del Hombre Muerto, Salta y Catamarca", what: "Planta de carbonato de litio de unas 23.000 toneladas por año.", usd: 547, res: "1157/2026", bo: "31/07/2026", lat: -25.0, lng: -66.95 },
 	{ sector: "litio", name: "Tres Quebradas", who: "Zijin Mining (Liex)", where: "Fiambalá, Catamarca", what: "Planta de 40.000 toneladas anuales de carbonato de litio por extracción directa.", usd: 710, res: "1153/2026", bo: "29/07/2026", lat: -27.39, lng: -68.69 },
-	{ sector: "litio", name: "Ampliación de Caucharí-Olaroz", who: "Ganfeng, Lithium Argentina y JEMSE", where: "Susques, Jujuy", what: "Ampliación de una operación que hoy produce 40.000 toneladas anuales de carbonato de litio.", usd: 1241, res: "825/2026", bo: "05/06/2026", lat: -23.4, lng: -66.6 },
-	{ sector: "litio", name: "Fénix, fase 1B", who: "Rio Tinto", where: "Salar del Hombre Muerto, Catamarca", what: "Nuevas plantas, pozos de salmuera y piletas para producir más carbonato de litio.", usd: 531, res: "431/2026", bo: "06/04/2026", lat: -25.95, lng: -66.95 },
-	{ sector: "litio", name: "Hombre Muerto Oeste", who: "Galan Lithium", where: "Salar del Hombre Muerto, Catamarca", what: "Una operación de 12.000 toneladas anuales de carbonato de litio.", usd: 292, res: "1271/2025", bo: "28/08/2025", lat: -25.35, lng: -67.55 },
-	{ sector: "litio", name: "Rincón", who: "Rio Tinto", where: "Salar del Rincón, Salta", what: "Litio por extracción directa, sin piletas de evaporación.", usd: 2744, res: "735/2025", bo: "03/06/2025", lat: -24.1, lng: -67.3 },
+	{ sector: "litio", name: "Ampliación de Caucharí-Olaroz", who: "Ganfeng, Lithium Argentina y JEMSE", where: "Susques, Jujuy", what: "Ampliación de una operación que hoy produce 40.000 toneladas anuales de carbonato de litio.", usd: 1241, res: "825/2026", bo: "05/06/2026", lat: -23.55, lng: -66.72 },
+	{ sector: "litio", name: "Fénix, fase 1B", who: "Rio Tinto", where: "Salar del Hombre Muerto, Catamarca", what: "Nuevas plantas, pozos de salmuera y piletas para producir más carbonato de litio.", usd: 531, res: "431/2026", bo: "06/04/2026", lat: -25.6, lng: -67.0 },
+	{ sector: "litio", name: "Hombre Muerto Oeste", who: "Galan Lithium", where: "Salar del Hombre Muerto, Catamarca", what: "Una operación de 12.000 toneladas anuales de carbonato de litio.", usd: 292, res: "1271/2025", bo: "28/08/2025", lat: -25.3, lng: -67.45 },
+	{ sector: "litio", name: "Rincón", who: "Rio Tinto", where: "Salar del Rincón, Salta", what: "Litio por extracción directa, sin piletas de evaporación.", usd: 2744, res: "735/2025", bo: "03/06/2025", lat: -24.07, lng: -67.09 },
 	// energía eólica y solar
-	{ sector: "energia", name: "Parque Eólico La Rinconada", who: "Tenaris", where: "A unos 40 km de Olavarría, Buenos Aires", what: "21 molinos (94,5 MW) para abastecer a la planta de Siderca en Campana.", usd: 231, res: "1983/2026", bo: "16/11/2026", lat: -37.35, lng: -60.85 },
-	{ sector: "energia", name: "Parque Eólico Olavarría", who: "PCR y Acindar", where: "Olavarría, Buenos Aires", what: "Parque eólico de 180 MW, con su estación transformadora.", usd: 276, res: "1254/2025", bo: "27/08/2025", lat: -36.7, lng: -60.05 },
-	{ sector: "energia", name: "Parque Solar El Quemado", who: "YPF Luz", where: "Jocolí, Las Heras, Mendoza", what: "Parque solar de 305 MW, en dos etapas.", usd: 211, res: "1/2025", bo: "08/01/2025", lat: -32.75, lng: -68.6 },
+	{ sector: "energia", name: "Parque Eólico La Rinconada", who: "Tenaris", where: "A unos 40 km de Olavarría, Buenos Aires", what: "21 molinos (94,5 MW) para abastecer a la planta de Siderca en Campana.", usd: 231, res: "1983/2026", bo: "16/11/2026", lat: -37.25, lng: -60.75 },
+	{ sector: "energia", name: "Parque Eólico Olavarría", who: "PCR y Acindar", where: "Olavarría, Buenos Aires", what: "Parque eólico de 180 MW, con su estación transformadora.", usd: 276, res: "1254/2025", bo: "27/08/2025", lat: -36.85, lng: -60.25 },
+	{ sector: "energia", name: "Parque Solar El Quemado", who: "YPF Luz", where: "Jocolí, Las Heras, Mendoza", what: "Parque solar de 305 MW, en dos etapas.", usd: 211, res: "1/2025", bo: "08/01/2025", lat: -32.585, lng: -68.668 },
 	// industria y puertos
 	{ sector: "industria", name: "Toyota, tercera planta", who: "Toyota Argentina", where: "Zárate, Buenos Aires", what: "Una planta nueva para fabricar una pick-up híbrida no enchufable, con una posible versión SUV.", usd: 1341, res: "1848/2026", bo: "22/10/2026", lat: -34.1, lng: -59.03 },
 	{ sector: "industria", name: "Terminal Multipropósito Timbúes", who: "Terminales y Servicios", where: "Timbúes, Santa Fe", what: "Una terminal portuaria sobre la Hidrovía Paraná–Paraguay.", usd: 277, res: "1842/2025", bo: "20/11/2025", lat: -32.67, lng: -60.8 },
@@ -139,15 +140,18 @@ const PINS: GloboPin[] = NUMBERED.map((p) => ({
 	lng: p.lng,
 	label: `${p.n}. ${p.name} (${SECTORS[p.sector].name}): ${p.where}. US$ ${usd.format(p.usd)} millones.`,
 	color: SECTORS[p.sector].color,
+	icon: SECTORS[p.sector].symbol,
 	mark: String(p.n),
 }))
 
 const SECTOR_ORDER: Sector[] = ["gas", "metales", "litio", "energia", "industria"]
 
-function Drop({ color }: { color: string }) {
+function SectorSymbol({ sector }: { sector: Sector }) {
+	const shape = SYMBOLS[SECTORS[sector].symbol]
 	return (
-		<svg viewBox="-9 -25 18 26" width={16} height={23} aria-hidden="true" className="shrink-0">
-			<path d="M0 0 C-4 -6 -8 -10 -8 -15 A8 8 0 1 1 8 -15 C8 -10 4 -6 0 0Z" fill={color} stroke="#1b0e0a" strokeWidth={1.2} />
+		<svg viewBox="-15 -15 30 30" width={24} height={24} aria-hidden="true" className="shrink-0">
+			<path d={shape.d} fill={SECTORS[sector].color} stroke="#1b0e0a" strokeWidth={1.2} strokeLinejoin="round" />
+			{shape.detail && <path d={shape.detail} fill="#fbf6ea" />}
 		</svg>
 	)
 }
@@ -169,21 +173,21 @@ export default function ProyectosDelRigiPage() {
 
 			<Section id="mapa" heading="Dónde están">
 				<p>
-					Cada gota es un proyecto aprobado: el color dice el sector y el número lleva a{" "}
+					Cada símbolo es un proyecto aprobado: la forma y el color dicen el sector, y el número lleva a{" "}
 					<a href="#los-proyectos" className="underline underline-offset-2">
 						la lista del final
 					</a>
-					. Pasá el mouse por una gota para ver cuál es.
+					. Pasá el mouse por uno para ver cuál es.
 				</p>
 				<Globo
 					pins={PINS}
-					label="Globo centrado en Argentina con una gota numerada por cada proyecto aprobado en el RIGI, de color según el sector. Las flechas del teclado lo giran; la lista completa está en Los 31 proyectos."
-					caption="Proyectos aprobados al 1 de diciembre de 2026. Cada gota marca la zona; donde había varias juntas, las separé un poco"
+					label="Globo centrado en Argentina con un símbolo numerado por cada proyecto aprobado en el RIGI: una gota para petróleo y gas, una montaña para cobre, oro y plata, una batería para litio, un sol para energía eólica y solar y un engranaje para industria y puertos. Las flechas del teclado lo giran; la lista completa está en Los 31 proyectos."
+					caption="Proyectos aprobados al 1 de diciembre de 2026. Cada símbolo marca la zona; donde hay varios juntos, se abren y una línea lleva al lugar"
 				/>
 				<ul className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Referencias del mapa">
 					{SECTOR_ORDER.map((key) => (
-						<li key={key} className="flex items-end gap-2 text-sm">
-							<Drop color={SECTORS[key].color} />
+						<li key={key} className="flex items-center gap-2 text-sm">
+							<SectorSymbol sector={key} />
 							<span>
 								<strong>{SECTORS[key].name}</strong>{" "}
 								<span className="text-muted-foreground">({NUMBERED.filter((p) => p.sector === key).length})</span>
