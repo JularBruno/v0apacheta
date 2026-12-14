@@ -11,7 +11,7 @@
 import { geoArea, geoDistance, geoGraticule, geoOrthographic, geoPath } from "d3-geo"
 import type { Feature, MultiLineString, MultiPolygon } from "geojson"
 
-import { CORZUELA_PATH, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
+import { CORZUELA_PATH, CUIS_EYE, CUIS_PATH, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
 
 /** The globe's radius, in heights of the window: bigger is closer. */
 const ZOOM = 1.85
@@ -241,6 +241,14 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 				const s = p.size ?? 1
 				el("ellipse", { class: css.pinShadow, rx: (9 * s).toFixed(1), ry: 1.8 }, g)
 				el("path", { d: CORZUELA_PATH, fill: p.color ?? "#7c6650", transform: `scale(${s})`, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }, g)
+				continue
+			}
+			if (p.icon === "cuis") {
+				// the cuis sits on the spot, on its own small shadow, with the light ring around its eye
+				const s = p.size ?? 1
+				el("ellipse", { class: css.pinShadow, rx: (9 * s).toFixed(1), ry: 1.6 }, g)
+				el("path", { d: CUIS_PATH, fill: p.color ?? "#7c6650", transform: `scale(${s})`, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }, g)
+				el("path", { class: css.pinDetail, d: CUIS_EYE, transform: `scale(${s})` }, g)
 				continue
 			}
 			if (isSymbol(p.icon)) {

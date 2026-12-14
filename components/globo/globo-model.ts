@@ -25,10 +25,10 @@ export type GloboPin = {
 	label: string
 	color?: string
 	/**
-	 * "corzuela" draws a little deer standing on the spot instead of the drop. A symbol (see SYMBOLS) sits
-	 * centred on the spot; symbols that would touch move apart, with a line back to their spot.
+	 * "corzuela" draws a little deer standing on the spot instead of the drop, "cuis" a little cavy. A symbol
+	 * (see SYMBOLS) sits centred on the spot; symbols that would touch move apart, with a line back to their spot.
 	 */
-	icon?: "corzuela" | GloboSymbol
+	icon?: "corzuela" | "cuis" | GloboSymbol
 	/** scale of the icon, 1 by default (the corzuela pins use it for each species' real size) */
 	size?: number
 	/** up to two characters (a number) written in the drop's head or inside the symbol, so a list under the map can point to each pin */
@@ -89,7 +89,7 @@ export const SYMBOLS: Record<GloboSymbol, SymbolShape> = {
 	gear: { d: `M${range8.flatMap((c) => [polar(10.6, c - 14), polar(13.6, c - 8), polar(13.6, c + 8), polar(10.6, c + 14)]).join("L")}Z`, mark: [0, 3.8] },
 }
 
-export const isSymbol = (icon: GloboPin["icon"]): icon is GloboSymbol => icon !== undefined && icon !== "corzuela"
+export const isSymbol = (icon: GloboPin["icon"]): icon is GloboSymbol => icon !== undefined && icon !== "corzuela" && icon !== "cuis"
 
 /**
  * Moves symbols apart until none touches another. Each pair closer than two radii plus the gap moves
@@ -159,9 +159,22 @@ export function fitView(
 	return { center: { lon: (lon0 + lon1) / 2, lat: midLat - up }, radius }
 }
 
+/**
+ * A rough cuis seen from the side, facing right: a round body with no tail, a small round ear and a
+ * blunt snout, about 23 × 12 units, with its feet on (0, 0) so the spot on the map is where it stands.
+ */
+export const CUIS_PATH =
+	"M-9.2 -1.4C-11.4 -3.4 -11.2 -8.6 -7 -10.6C-3 -12.4 3 -12 6 -9.8C6.4 -11.6 8.4 -12.2 9 -10.6C9.2 -10 9 -9.4 8.6 -9C10.4 -8.2 11.8 -6.6 12.2 -5C12.4 -4.2 11.8 -3.6 11 -3.6C10 -3.2 8.6 -2.4 7.8 -1.8L7.9 -0.2L6.2 -0.2L6 -1.4C2.5 -0.9 -2 -0.9 -5.2 -1.2L-5.5 -0.2L-7.6 -0.2L-7.8 -1.2Z"
+/** the light ring around the cuis's eye, drawn over CUIS_PATH: the inner circle runs the other way, so the eye shows through */
+export const CUIS_EYE = "M10.65 -6.3A1.15 1.15 0 1 1 8.35 -6.3A1.15 1.15 0 1 1 10.65 -6.3ZM10 -6.3A0.5 0.5 0 1 0 9 -6.3A0.5 0.5 0 1 0 10 -6.3Z"
+
 /** The box a pin covers around its spot, so names keep clear of it. */
 export function pinBox(p: Pick<GloboPin, "icon" | "size">, x: number, y: number): Box {
 	if (isSymbol(p.icon)) return [x - SYMBOL_RADIUS, y - SYMBOL_RADIUS, x + SYMBOL_RADIUS, y + SYMBOL_RADIUS]
+	if (p.icon === "cuis") {
+		const s = p.size ?? 1
+		return [x - 12 * s, y - 13 * s, x + 13 * s, y + 3]
+	}
 	if (p.icon === "corzuela") {
 		const s = p.size ?? 1
 		return [x - 12 * s, y - 21 * s, x + 14 * s, y + 3]
