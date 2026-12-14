@@ -127,6 +127,38 @@ export function spreadMarks(spots: ReadonlyArray<readonly [number, number]>, rad
 	return pos
 }
 
+export type View = { center: Center; radius: number }
+
+/**
+ * On a narrow screen (a phone) the globe comes closer, so the pins don't crowd: the view centres on
+ * the pins and the radius grows until they fill it, inside the padding, up to maxBoost times the base
+ * radius. The bottom keeps more room, for the "Volver al centro" button. On a wide screen, or with
+ * fewer than two pins, the base view stays.
+ */
+export function fitView(
+	pins: ReadonlyArray<{ lat: number; lng: number }>,
+	width: number,
+	height: number,
+	base: View,
+	{ narrow = 480, pad = 32, padBottom = 72, maxBoost = 1.6 } = {},
+): View {
+	if (width >= narrow || pins.length < 2) return base
+	const lons = pins.map((p) => p.lng)
+	const lats = pins.map((p) => p.lat)
+	const [lon0, lon1, lat0, lat1] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+	const midLat = (lat0 + lat1) / 2
+	const rad = Math.PI / 180
+	// the pins' extent in radians on the globe's face; a pin row or column of zero span doesn't limit
+	const spanX = (lon1 - lon0) * Math.cos(midLat * rad) * rad
+	const spanY = (lat1 - lat0) * rad
+	const fit = Math.min(spanX > 0 ? (width - 2 * pad) / spanX : Infinity, spanY > 0 ? (height - pad - padBottom) / spanY : Infinity)
+	if (fit <= base.radius) return base
+	const radius = Math.min(fit, base.radius * maxBoost)
+	// the pins sit in the middle of the room left between the paddings, a little above the window's middle
+	const up = (padBottom - pad) / 2 / radius / rad
+	return { center: { lon: (lon0 + lon1) / 2, lat: midLat - up }, radius }
+}
+
 /** The box a pin covers around its spot, so names keep clear of it. */
 export function pinBox(p: Pick<GloboPin, "icon" | "size">, x: number, y: number): Box {
 	if (isSymbol(p.icon)) return [x - SYMBOL_RADIUS, y - SYMBOL_RADIUS, x + SYMBOL_RADIUS, y + SYMBOL_RADIUS]
