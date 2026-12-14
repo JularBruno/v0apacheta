@@ -96,6 +96,13 @@ describe("pinBox", () => {
 		expect(big[3]).toBe(53)
 	})
 
+	it("covers a cuis standing on its spot, and grows with its size", () => {
+		expect(pinBox({ icon: "cuis" }, 100, 50)).toEqual([88, 37, 113, 53])
+		const big = pinBox({ icon: "cuis", size: 2 }, 100, 50)
+		expect(big[2] - big[0]).toBe(50)
+		expect(big[3]).toBe(53)
+	})
+
 	it("covers a symbol centred on its spot", () => {
 		expect(pinBox({ icon: "gear" }, 100, 50)).toEqual([100 - SYMBOL_RADIUS, 50 - SYMBOL_RADIUS, 100 + SYMBOL_RADIUS, 50 + SYMBOL_RADIUS])
 	})
@@ -105,6 +112,7 @@ describe("symbols", () => {
 	it("tells a symbol from the drop and the corzuela", () => {
 		expect(isSymbol("oil")).toBe(true)
 		expect(isSymbol("corzuela")).toBe(false)
+		expect(isSymbol("cuis")).toBe(false)
 		expect(isSymbol(undefined)).toBe(false)
 	})
 
