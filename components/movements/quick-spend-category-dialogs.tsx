@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import type { ReactNode } from "react"
 import { useState } from "react"
 import { useForm } from 'react-hook-form';
 
@@ -40,6 +41,10 @@ type Props = {
 	showManageCategories: boolean,
 	setShowManageCategories: (open: boolean) => void,
 	deleteCategory: (id: string) => void,
+	/** runs with the new category once it's created (not after an edit) */
+	onCreated?: (category: Category) => void,
+	/** draws each icon in the picker (the Mochila shows its gear); lucide icons by default */
+	renderIcon?: (iconId: string) => ReactNode,
 	//
 	// onSubmit: (data: Category) => void,
 }
@@ -54,6 +59,8 @@ type Props = {
  * @param showManageCategories Boolean to control the visibility of the manage categories dialog
  * @param setShowManageCategories Function to set the visibility of the manage categories dialog
  * @param deleteCategory Function to delete a category
+ * @param onCreated Called with the new category after it's created
+ * @param renderIcon Draws an icon in the picker instead of its lucide icon
  * @param onSubmit Function to handle the submission of a new or edited category
  */
 export function QuickSpendCategoryDialogs({
@@ -65,6 +72,8 @@ export function QuickSpendCategoryDialogs({
 	showManageCategories,
 	setShowManageCategories,
 	deleteCategory,
+	onCreated,
+	renderIcon,
 	// onSubmit,
 }: Props) {
 	const { toast } = useToast();
@@ -123,6 +132,7 @@ export function QuickSpendCategoryDialogs({
 	const onSubmitHandler = async (data: CategoryFormData) => {
 
 		try {
+			let created: Category | undefined;
 			data.color = newCatColorId;
 			data.icon = newCatIconId;
 			data.type = newCatType;
@@ -132,7 +142,7 @@ export function QuickSpendCategoryDialogs({
 				setShowManageCategories(false);
 
 			} else {
-				await createCategory.mutateAsync(data);
+				created = await createCategory.mutateAsync(data);
 			}
 
 			toast({
@@ -154,6 +164,7 @@ export function QuickSpendCategoryDialogs({
 				type: newCatType,
 			});
 
+			if (created) onCreated?.(created);
 
 		} catch (error) {
 			console.error('Submit error:', error);
@@ -230,8 +241,10 @@ export function QuickSpendCategoryDialogs({
 													active ? "border-primary-600 bg-primary-50 ring-2 ring-primary-200" : "border-gray-200 hover:bg-gray-50",
 												)}
 												title={i.name}
+												aria-label={i.name}
+												aria-pressed={active}
 											>
-												<Icon className="w-6 h-6 md:w-5 md:h-5" />
+												{renderIcon ? renderIcon(i.id) : <Icon className="w-6 h-6 md:w-5 md:h-5" />}
 											</button>
 										)
 									})}

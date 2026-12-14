@@ -24,6 +24,7 @@ import {
 } from "./mochila-model"
 import { anim, instant, springs, wait } from "./motion"
 import { PackClosed, type PackClosedHandle } from "./pack-closed"
+import { TypeSign } from "./type-sign"
 import { Watch } from "./watch"
 import { Zipper } from "./zipper"
 import styles from "./mochila.module.css"
@@ -42,7 +43,7 @@ export type MochilaViewProps = {
 	onUndo?: (saved: { id: string }, entry: MochilaEntry) => Promise<void>
 	/** shows "Cerrar" on the closed pack, and runs after "Cerrar mochila" zips it up */
 	onClose?: () => void
-	/** adds a "Nueva" piece of gear that asks the host to create a category of that type */
+	/** adds "Nueva categoría" (and a "Nueva" piece of gear) that ask the host to create a category of that type */
 	onCreateCategory?: (type: TxType) => void
 	/** lets the host open the pack on Gastos or Ingresos (e.g. the fogón's "+ Anotar gasto") */
 	ref?: Ref<MochilaHandle>
@@ -51,6 +52,11 @@ export type MochilaViewProps = {
 export type MochilaHandle = {
 	/** opens the pack on that type, or switches to it if the pack is already open */
 	open: (type: TxType) => void
+	/**
+	 * Picks a category in the open pack (switching to its type) as soon as it's among
+	 * `categories`: the host calls it with a category it just created, so you can log in it.
+	 */
+	pick: (categoryId: string) => void
 }
 
 type Line = { key: string; saved: SavedMovement; entry: MochilaEntry; fresh: boolean; undoing: boolean }
@@ -63,10 +69,11 @@ const ROTATE = (deg: number) => `perspective(900px) rotateX(${deg}deg)`
  * The Mochila: a backpack for logging movements.
  *
  * Closed, it lies on the ground seen from above: the lid pocket holds the usual tags (a tap
- * goes straight to the form, prefilled) and the big zipper's pulls open it for Gastos or
- * Ingresos. Open, it's a clamshell pack: pick a piece of gear (a category) inside the main
- * compartment, then the front panel folds down with its pockets: description, amount, the
- * watch for the date, the keypad and "Anotar". After saving you stay inside, and what you
+ * goes straight to the form, prefilled) and two big buttons under it open it on Gastos or
+ * Ingresos. Open, it's a clamshell pack: a switch on top changes between Gastos and
+ * Ingresos; pick a piece of gear (a category) inside the main compartment, then the front
+ * panel folds down with its pockets: description, amount, the watch for the date, the keypad
+ * and "Anotar". After saving you stay inside, and what you
  * logged rides on a ticket under the inner strap, each with "Deshacer". "Cerrar mochila"
  * zips it up again.
  *
@@ -85,6 +92,7 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 	const [error, setError] = useState<string | null>(null)
 	const [said, setSaid] = useState("")
 	const [popKey, setPopKey] = useState(0)
+	const [pendingPick, setPendingPick] = useState<string | null>(null)
 
 	const rootRef = useRef<HTMLElement>(null)
 	const closedRef = useRef<PackClosedHandle>(null)
@@ -276,7 +284,24 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 			if (view === "closed") openPack(t)
 			else switchType(t)
 		},
+		pick(categoryId: string) {
+			setPendingPick(categoryId)
+		},
 	}))
+
+	// the category the host asked for (one just created) is picked once it arrives in `categories`
+	useEffect(() => {
+		if (!pendingPick || view !== "open" || busy.current) return
+		const cat = byId.get(pendingPick)
+		if (!cat) return
+		setPendingPick(null)
+		if (cat.type !== type) {
+			setType(cat.type)
+			popDelay.current = 0
+			setPopKey((k) => k + 1)
+		}
+		selectCat(cat)
+	})
 
 	function onKey(k: string) {
 		setAmount((a) => pressKey(a, k))
@@ -473,9 +498,27 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 								</div>
 							)}
 							{!panelOpen && errorLine}
+							<div className={styles.typeSwitch} role="group" aria-label="Qué vas a anotar">
+								{([TxType.EXPENSE, TxType.INCOME] as const).map((t) => (
+									<button
+										key={t}
+										type="button"
+										aria-pressed={type === t}
+										className={`${styles.typeBtn} ${t === TxType.EXPENSE ? styles.typeG : styles.typeI}`}
+										onClick={() => switchType(t)}
+									>
+										<TypeSign type={t} />
+										{TYPE_WORD[t]}
+									</button>
+								))}
+							</div>
 							<div className={styles.interiorHead}>
-								<h3>{TYPE_WORD[type]}</h3>
-								<span>{packed ? "Tocá otro para cambiar" : "Elegí qué vas a anotar"}</span>
+								<span>{packed ? "Tocá otra para cambiar" : "Elegí la categoría"}</span>
+								{onCreateCategory && !packed && (
+									<button type="button" className={styles.newCat} onClick={() => onCreateCategory(type)}>
+										+ Nueva categoría
+									</button>
+								)}
 							</div>
 							<div ref={gridRef} className={packed ? `${styles.gearGrid} ${styles.packed}` : styles.gearGrid}>
 								{shown.map((cat) => {
@@ -513,19 +556,17 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 						</div>
 					</div>
 
-					{/* the fold: the pack's bottom panel, with the zipper's two sliders at its corners */}
-					<div ref={hingeRef} className={styles.hinge}>
-						<button type="button" className={styles.hpull} aria-pressed={type === TxType.EXPENSE} onClick={() => switchType(TxType.EXPENSE)}>
-							<span className={styles.slider} aria-hidden="true" />
-							<span className={styles.cord} aria-hidden="true" />
-							<span className={styles.lbl}>Gastos</span>
-						</button>
-						<span className={styles.brand} aria-hidden="true">APACHETA</span>
-						<button type="button" className={styles.hpull} aria-pressed={type === TxType.INCOME} onClick={() => switchType(TxType.INCOME)}>
-							<span className={styles.lbl}>Ingresos</span>
-							<span className={styles.cord} aria-hidden="true" />
-							<span className={styles.slider} aria-hidden="true" />
-						</button>
+					{/* the fold: the pack's bottom panel, with the zipper's two sliders at its corners (drawn: the switch on top changes the type) */}
+					<div ref={hingeRef} className={styles.hinge} aria-hidden="true">
+						<span className={styles.hpull}>
+							<span className={styles.slider} />
+							<span className={styles.cord} />
+						</span>
+						<span className={styles.brand}>APACHETA</span>
+						<span className={styles.hpull}>
+							<span className={styles.cord} />
+							<span className={styles.slider} />
+						</span>
 					</div>
 
 					{/* the front panel, folded down, with the form in its pockets */}

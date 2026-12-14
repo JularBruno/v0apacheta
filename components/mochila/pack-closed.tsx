@@ -6,12 +6,13 @@ import { TxType } from "@/lib/schemas/definitions"
 
 import { fmt, type MochilaCategory, type MochilaTag } from "./mochila-model"
 import { anim, springs, wait } from "./motion"
+import { TypeSign } from "./type-sign"
 import styles from "./mochila.module.css"
 
 export type PackClosedHandle = {
-	/** the lid lifts off and the two zipper pulls run up the sides; resolves as the pack is about to open */
+	/** the lid lifts off, the two zipper pulls run up the sides and the buttons step aside; resolves as the pack is about to open */
 	lift: () => Promise<void>
-	/** the lid drops back on and the pulls slide down to the bottom corners */
+	/** the lid drops back on, the pulls slide down to the bottom corners and the buttons come back */
 	drop: () => void
 }
 
@@ -26,15 +27,17 @@ type Props = {
 
 /**
  * Screen 1: the backpack on the ground, seen from above. The lid (where the sleeping bag
- * rides) covers the big zipper; its quick pocket is open and holds the most-used tags. Only
- * the big zipper's two pulls show, at the bottom corners: Gastos and Ingresos.
+ * rides) covers the big zipper; its quick pocket is open and holds the most-used tags. The big
+ * zipper's two pulls show at the bottom corners, and right under them the two ways in, as
+ * large buttons: Gastos and Ingresos.
  */
 export function PackClosed({ ref, tags, categoriesById, loading, onTag, onPull }: Props) {
 	const lidRef = useRef<SVGGElement>(null)
 	const strapsRef = useRef<SVGGElement>(null)
 	const pocketRef = useRef<HTMLDivElement>(null)
-	const pullGRef = useRef<HTMLButtonElement>(null)
-	const pullIRef = useRef<HTMLButtonElement>(null)
+	const pullGRef = useRef<HTMLSpanElement>(null)
+	const pullIRef = useRef<HTMLSpanElement>(null)
+	const openRowRef = useRef<HTMLDivElement>(null)
 	const hatch = `hatch-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
 
 	useImperativeHandle(ref, () => ({
@@ -45,6 +48,7 @@ export function PackClosed({ ref, tags, categoriesById, loading, onTag, onPull }
 			for (const p of [pullGRef.current, pullIRef.current]) {
 				anim(p, [{ top: "88%" }, { top: "34%" }], { duration: 260, easing: "cubic-bezier(.4, 0, .2, 1)" })
 			}
+			anim(openRowRef.current, [{ transform: "none", opacity: 1 }, { transform: "translateY(12px)", opacity: 0 }], { duration: 200, easing: "ease-in" })
 			return wait(240)
 		},
 		drop() {
@@ -53,6 +57,7 @@ export function PackClosed({ ref, tags, categoriesById, loading, onTag, onPull }
 				anim(n, [{ transform: "translateY(-46px)", opacity: 0 }, { transform: "none", opacity: 1 }], SOFT)
 			}
 			for (const p of [pullGRef.current, pullIRef.current]) anim(p, [{ top: "34%" }, { top: "88%" }], SPRING)
+			anim(openRowRef.current, [{ transform: "translateY(12px)", opacity: 0 }, { transform: "none", opacity: 1 }], { ...SOFT, delay: 120 })
 			Array.from(pocketRef.current?.children ?? []).forEach((p, i) =>
 				anim(p, [{ transform: "scale(.6)", opacity: 0 }, { transform: "none", opacity: 1 }], { ...SPRING, delay: 180 + i * 40 }),
 			)
@@ -61,7 +66,7 @@ export function PackClosed({ ref, tags, categoriesById, loading, onTag, onPull }
 
 	return (
 		<div className={styles.s1}>
-			<p className={styles.hint}>Lo de siempre va en el bolsillo de la tapa. Para lo demás, abrí el cierre grande.</p>
+			<p className={styles.hint}>Lo de siempre está en el bolsillo de la tapa. Para lo demás, abrí la mochila con Gastos o Ingresos.</p>
 			<div className={styles.packWrap}>
 				<svg viewBox="0 0 360 400" aria-hidden="true">
 					<defs>
@@ -125,13 +130,23 @@ export function PackClosed({ ref, tags, categoriesById, loading, onTag, onPull }
 					)}
 				</div>
 
-				<button ref={pullGRef} type="button" className={`${styles.pull} ${styles.pullG}`} disabled={loading} onClick={() => onPull(TxType.EXPENSE)}>
-					<span className={styles.tab} aria-hidden="true" />
-					<span className={styles.lbl}>Gastos</span>
+				{/* the zipper's pulls, drawn: the buttons below are the way in */}
+				<span ref={pullGRef} className={`${styles.pull} ${styles.pullG}`} aria-hidden="true">
+					<span className={styles.tab} />
+				</span>
+				<span ref={pullIRef} className={`${styles.pull} ${styles.pullI}`} aria-hidden="true">
+					<span className={styles.tab} />
+				</span>
+			</div>
+
+			<div ref={openRowRef} className={styles.openRow}>
+				<button type="button" className={`${styles.openBtn} ${styles.openG}`} disabled={loading} onClick={() => onPull(TxType.EXPENSE)}>
+					<TypeSign type={TxType.EXPENSE} />
+					Gastos
 				</button>
-				<button ref={pullIRef} type="button" className={`${styles.pull} ${styles.pullI}`} disabled={loading} onClick={() => onPull(TxType.INCOME)}>
-					<span className={styles.tab} aria-hidden="true" />
-					<span className={styles.lbl}>Ingresos</span>
+				<button type="button" className={`${styles.openBtn} ${styles.openI}`} disabled={loading} onClick={() => onPull(TxType.INCOME)}>
+					<TypeSign type={TxType.INCOME} />
+					Ingresos
 				</button>
 			</div>
 		</div>
