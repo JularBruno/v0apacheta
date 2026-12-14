@@ -1,4 +1,4 @@
-import { clampCenter, decodeLine, decodeRing, ease, pinBox, placeLabel, twoLines, type Box } from "../globo-model"
+import { SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box } from "../globo-model"
 
 describe("decodeRing", () => {
 	it("reads the first point as absolute and the rest as differences, and closes the ring", () => {
@@ -94,5 +94,59 @@ describe("pinBox", () => {
 		const big = pinBox({ icon: "corzuela", size: 2 }, 100, 50)
 		expect(big[2] - big[0]).toBe(52)
 		expect(big[3]).toBe(53)
+	})
+
+	it("covers a symbol centred on its spot", () => {
+		expect(pinBox({ icon: "gear" }, 100, 50)).toEqual([100 - SYMBOL_RADIUS, 50 - SYMBOL_RADIUS, 100 + SYMBOL_RADIUS, 50 + SYMBOL_RADIUS])
+	})
+})
+
+describe("symbols", () => {
+	it("tells a symbol from the drop and the corzuela", () => {
+		expect(isSymbol("oil")).toBe(true)
+		expect(isSymbol("corzuela")).toBe(false)
+		expect(isSymbol(undefined)).toBe(false)
+	})
+
+	it("gives every symbol a closed outline with only numbers in it and a mark inside its radius", () => {
+		for (const shape of Object.values(SYMBOLS)) {
+			expect(shape.d).toMatch(/^M[-\d. MLCQAZ]+Z$/)
+			expect(shape.d).not.toMatch(/NaN|Infinity/)
+			expect(Math.hypot(shape.mark[0], shape.mark[1])).toBeLessThan(SYMBOL_RADIUS)
+		}
+	})
+})
+
+describe("spreadMarks", () => {
+	const gap = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+	it("leaves symbols with room on their spots", () => {
+		expect(spreadMarks([[0, 0], [100, 0]], 14)).toEqual([[0, 0], [100, 0]])
+	})
+
+	it("pushes two touching symbols apart, half each, along the line between them", () => {
+		const [a, b] = spreadMarks([[0, 0], [10, 0]], 14, 2)
+		expect(gap(a, b)).toBeCloseTo(30)
+		expect(a[1]).toBe(0)
+		expect(a[0] + b[0]).toBeCloseTo(10)
+	})
+
+	it("splits symbols on the very same spot, the same way every time", () => {
+		const once = spreadMarks([[5, 5], [5, 5], [5, 5]], 14)
+		expect(spreadMarks([[5, 5], [5, 5], [5, 5]], 14)).toEqual(once)
+		expect(gap(once[0], once[1])).toBeGreaterThan(29)
+		expect(gap(once[1], once[2])).toBeGreaterThan(29)
+	})
+
+	it("opens a tight cluster until no two overlap", () => {
+		const spots: Array<[number, number]> = Array.from({ length: 7 }, (_, i) => [i * 4, (i % 3) * 5])
+		const out = spreadMarks(spots, 14)
+		for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) expect(gap(out[i], out[j])).toBeGreaterThan(28)
+	})
+
+	it("doesn't change the spots it's given", () => {
+		const spots: Array<[number, number]> = [[0, 0], [1, 1]]
+		spreadMarks(spots, 14)
+		expect(spots).toEqual([[0, 0], [1, 1]])
 	})
 })
