@@ -4,6 +4,7 @@ import CuadernitoHeader from "@/components/content/cuadernito-header"
 import Breadcrumbs from "@/components/content/breadcrumbs"
 import CommunitySection from "@/components/content/community-section"
 import JsonLd from "@/components/content/json-ld"
+import PortfolioCard from "@/components/content/portfolio-card"
 import RelatedSidebar from "@/components/content/related-sidebar"
 import { formatDate } from "@/lib/content/format"
 import { entries } from "@/lib/content/registry"
@@ -24,8 +25,9 @@ interface ContentShellProps {
 
 /**
  * Mandatory wrapper for every blog/tool page. Owns the header (the Cuadernito bar on posts, the trail on
- * tools), the only <h1>, the sidebar,
- * the donation CTA (in the header only), sources, disclaimer and JSON-LD. The page body (children) is free-form.
+ * tools), the only <h1>, the sidebar, the call to action (posts: Bruno's portfolio in the bar and at
+ * the end of the post; tools: the donation, in the header only), sources, disclaimer and JSON-LD.
+ * The page body (children) is free-form.
  * Invalid meta/seo throws, which fails the static build.
  */
 export default function ContentShell({ meta, seo, children }: ContentShellProps) {
@@ -57,6 +59,7 @@ export default function ContentShell({ meta, seo, children }: ContentShellProps)
 							</p>
 						</header>
 						<div className="mt-8 space-y-8 leading-relaxed text-foreground/90">{children}</div>
+						{meta.kind === "post" && <PortfolioCard />}
 						<footer className="mt-12 border-t border-border pt-6">
 							<h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Fuentes</h2>
 							<ul className="mt-3 list-disc space-y-1 pl-5 text-sm">

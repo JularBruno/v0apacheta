@@ -8,6 +8,5 @@ export const meta: ContentMeta = {
 		"Practicá la respiración Wim Hof con una burbuja guiada: elegís rondas y respiraciones, medís tu retención y ves tus tiempos. Con tutorial y explicación.",
 	publishedAt: "2026-10-13",
 	updatedAt: "2026-10-15",
-	category: "random",
 	tags: ["wim-hof", "iceman", "respiracion", "meditacion", "bienestar", "herramienta"],
 }

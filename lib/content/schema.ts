@@ -19,9 +19,6 @@ export const metaSchema = z
 		hidden: z.boolean().optional(),
 	})
 	.superRefine((meta, ctx) => {
-		if (meta.kind === "post" && !meta.category) {
-			ctx.addIssue({ code: "custom", path: ["category"], message: "category is required for posts" })
-		}
 		if (meta.kind === "tool" && meta.category) {
 			ctx.addIssue({ code: "custom", path: ["category"], message: "tools have no category" })
 		}
