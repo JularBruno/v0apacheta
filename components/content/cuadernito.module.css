@@ -1,0 +1,42 @@
+/* The Cuadernito's pieces: the landing's parchment ground (the /blog header) and the notebook's
+   squared paper with its red margin (the portfolio card at the end of each post). */
+
+.ground {
+	/* the same light parchment as the posts' bar, so the header's small text stays readable */
+	background-color: var(--map-parchment-light);
+	background-image:
+		linear-gradient(180deg, color-mix(in srgb, var(--map-parchment-light) 55%, transparent), color-mix(in srgb, var(--map-parchment-light) 55%, transparent)),
+		url("/scenery/ground.webp");
+	background-size: 100% 100%, 680px auto;
+	background-blend-mode: normal, normal;
+	box-shadow: inset 0 -1px 0 rgba(45, 26, 14, 0.18);
+}
+
+/* squared paper, like a Rivadavia, with the red margin line at --margin */
+.paper {
+	position: relative;
+	background-color: #fbf6ea;
+	background-image: linear-gradient(rgba(78, 135, 153, 0.17) 1px, transparent 1px), linear-gradient(90deg, rgba(78, 135, 153, 0.17) 1px, transparent 1px);
+	background-size: 24px 24px;
+}
+.paper::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: var(--margin, 36px);
+	width: 2px;
+	background: rgba(196, 72, 56, 0.45);
+}
+
+.tab {
+	transition: transform 0.15s;
+}
+.tab:hover {
+	transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+	.tab {
+		transition: none;
+	}
+}

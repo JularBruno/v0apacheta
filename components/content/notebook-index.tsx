@@ -1,20 +1,22 @@
 import Link from "next/link"
 import { formatDate, formatShortDate } from "@/lib/content/format"
-import type { ContentMeta } from "@/lib/content/types"
+import type { BlogCategory, ContentMeta } from "@/lib/content/types"
 import { contentPath } from "@/lib/content/urls"
 
 /**
  * The Cuadernito's posts as the index of a notebook: number, title, dot leaders, date. Newest
  * first, numbered from the oldest (01), so a post keeps its number as new ones arrive. The year
  * only shows on posts from an earlier year than the newest one. The whole line is clickable;
- * the link itself is the title.
+ * the link itself is the title. With a `category`, only that category's lines show, each keeping
+ * its number. No hooks, so it renders on the server and inside the client category tabs.
  */
-export default function NotebookIndex({ posts }: { posts: ContentMeta[] }) {
+export default function NotebookIndex({ posts, category }: { posts: ContentMeta[]; category?: BlogCategory }) {
 	const newestYear = posts.length ? new Date(posts[0].publishedAt).getUTCFullYear() : 0
 	const width = Math.max(2, String(posts.length).length)
 	return (
 		<ol className="border-t border-border">
 			{posts.map((post, i) => {
+				if (category && post.category !== category) return null
 				const number = String(posts.length - i).padStart(width, "0")
 				const withYear = new Date(post.publishedAt).getUTCFullYear() !== newestYear
 				return (

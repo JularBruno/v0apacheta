@@ -12,10 +12,10 @@ const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) 
 const h2 = (name: string | RegExp) => screen.getByRole("heading", { level: 2, name })
 
 describe("the Wim Hof post (the tool inside a short, explanatory post)", () => {
-	test("is one registered post in Varios, titled with the method, the Iceman and the forge breathing, and no separate tool or explainer", () => {
+	test("is one registered post with no category (only under Todas), titled with the method, the Iceman and the forge breathing, and no separate tool or explainer", () => {
 		expect(entries).toContain(meta)
 		expect(meta.kind).toBe("post")
-		expect(meta.category).toBe("random")
+		expect(meta.category).toBeUndefined()
 		expect(meta.title).toBe("Método Wim Hof, el Iceman: respiración de fragua y potencial")
 		expect(meta.title.length).toBeLessThanOrEqual(60)
 		expect(meta.description.length).toBeLessThanOrEqual(155)

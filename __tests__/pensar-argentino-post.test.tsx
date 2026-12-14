@@ -5,10 +5,10 @@ import { entries } from "@/lib/content/registry"
 import { CATEGORY_LABELS } from "@/lib/content/types"
 
 describe("the 'El problema de pensar como Argentino' post", () => {
-	test("is registered in the new category, with the video's title", () => {
+	test("is registered in Economía, with the video's title", () => {
 		expect(entries).toContain(meta)
-		expect(meta.category).toBe("pensar-argentino")
-		expect(CATEGORY_LABELS[meta.category!]).toBe("El problema de pensar como Argentino")
+		expect(meta.category).toBe("economia")
+		expect(CATEGORY_LABELS[meta.category!]).toBe("Economía")
 		expect(meta.title).toBe("El problema de pensar como Argentino")
 	})
 
