@@ -11,7 +11,7 @@
 import { geoArea, geoDistance, geoGraticule, geoOrthographic, geoPath } from "d3-geo"
 import type { Feature, MultiLineString, MultiPolygon } from "geojson"
 
-import { CORZUELA_PATH, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
+import { CORZUELA_PATH, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
 
 /** The globe's radius, in heights of the window: bigger is closer. */
 const ZOOM = 1.85
@@ -78,6 +78,8 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 	let W = 0
 	let H = 0
 	let R = 0
+	// where the view rests: HOME, or on a phone the middle of the pins (see resize)
+	let home: Center = { ...HOME }
 	let center: Center = reduce ? { ...HOME } : { lon: -44, lat: -22 }
 
 	/* ---------- the map, decoded once ---------- */
@@ -263,7 +265,12 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 	function resize() {
 		W = root.clientWidth
 		H = root.clientHeight
-		R = H * ZOOM
+		// on a phone the globe comes closer to the pins; a view resting at home follows the new home
+		const atHome = center.lon === home.lon && center.lat === home.lat
+		const view = fitView(getPins(), W, H, { center: HOME, radius: H * ZOOM })
+		R = view.radius
+		home = clampCenter(view.center, BOUNDS)
+		if (atHome) center = { ...home }
 		projection.translate([W / 2, H / 2]).scale(R)
 		svg.setAttribute("viewBox", `0 0 ${W} ${H}`)
 		dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -314,8 +321,10 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 		} else if (!dragging && !reduce && t - lastInput > 6000) {
 			// left alone, the globe sways slowly from the Andes to the Atlantic
 			const lon = center.lon + swayDir * dt * 0.0016
-			if (lon <= HOME.lon - 4 || lon >= HOME.lon + 4) swayDir *= -1
-			center = clampCenter({ lon, lat: center.lat + (HOME.lat - center.lat) * dt * 0.0006 }, BOUNDS)
+			// the same sway in pixels when the globe is closer
+			const reach = (4 * H * ZOOM) / R
+			if (lon <= home.lon - reach || lon >= home.lon + reach) swayDir *= -1
+			center = clampCenter({ lon, lat: center.lat + (home.lat - center.lat) * dt * 0.0006 }, BOUNDS)
 			moving = true
 			swaying = true
 		}
@@ -405,12 +414,14 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 		: null
 	io?.observe(root)
 	resize()
-	if (reduce) draw()
-	else glideTo(HOME.lon, HOME.lat, 1600)
+	if (reduce) {
+		center = { ...home }
+		draw()
+	} else glideTo(home.lon, home.lat, 1600)
 
 	return {
 		redraw: () => draw(),
-		recenter: () => glideTo(HOME.lon, HOME.lat),
+		recenter: () => glideTo(home.lon, home.lat),
 		destroy() {
 			cancelAnimationFrame(raf)
 			ro?.disconnect()

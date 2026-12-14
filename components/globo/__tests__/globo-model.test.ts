@@ -1,4 +1,4 @@
-import { SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box } from "../globo-model"
+import { SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box } from "../globo-model"
 
 describe("decodeRing", () => {
 	it("reads the first point as absolute and the rest as differences, and closes the ring", () => {
@@ -148,5 +148,49 @@ describe("spreadMarks", () => {
 		const spots: Array<[number, number]> = [[0, 0], [1, 1]]
 		spreadMarks(spots, 14)
 		expect(spots).toEqual([[0, 0], [1, 1]])
+	})
+})
+
+describe("fitView", () => {
+	const base = { center: { lon: -64, lat: -35.5 }, radius: 800 }
+	// the RIGI projects' corners: the Puna, the Andes in San Juan, Toyota in Zárate, the oil pipeline in Río Negro
+	const pins = [
+		{ lat: -23.4, lng: -66.6 },
+		{ lat: -31.08, lng: -70.22 },
+		{ lat: -34.1, lng: -59.03 },
+		{ lat: -41.85, lng: -65.15 },
+	]
+
+	it("keeps the base view on a wide screen", () => {
+		expect(fitView(pins, 600, 720, base)).toBe(base)
+	})
+
+	it("keeps the base view with fewer than two pins", () => {
+		expect(fitView(pins.slice(0, 1), 350, 466, base)).toBe(base)
+	})
+
+	it("comes closer on a phone and centres on the pins, a little south so they clear the button", () => {
+		const v = fitView(pins, 350, 466, base)
+		expect(v.radius).toBeGreaterThan(base.radius)
+		expect(v.radius).toBeLessThanOrEqual(base.radius * 1.6)
+		expect(v.center.lon).toBeCloseTo((-70.22 + -59.03) / 2)
+		expect(v.center.lat).toBeLessThan((-23.4 + -41.85) / 2)
+		expect(v.center.lat).toBeGreaterThan(-34)
+	})
+
+	it("doesn't come closer than maxBoost, however tight the pins", () => {
+		const tight = [
+			{ lat: -38, lng: -68 },
+			{ lat: -38.2, lng: -68.1 },
+		]
+		expect(fitView(tight, 350, 466, base).radius).toBe(base.radius * 1.6)
+	})
+
+	it("keeps the base view when the pins already need more than it shows", () => {
+		const wide = [
+			{ lat: -22, lng: -73 },
+			{ lat: -55, lng: -54 },
+		]
+		expect(fitView(wide, 350, 466, base)).toBe(base)
 	})
 })

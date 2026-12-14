@@ -35,6 +35,12 @@
 	background: var(--sea-deep);
 	box-shadow: 0 18px 40px rgba(45, 26, 14, 0.18);
 }
+/* on a phone the globe is a little taller, so it can come closer to the pins (see fitView) */
+@media (max-width: 479px) {
+	.root {
+		aspect-ratio: 3 / 4;
+	}
+}
 /* the inner shadow makes the surface read as curved */
 .root::after {
 	content: "";
