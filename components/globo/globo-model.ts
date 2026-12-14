@@ -24,11 +24,14 @@ export type GloboPin = {
 	lng: number
 	label: string
 	color?: string
-	/** "corzuela" draws a little deer standing on the spot instead of the drop */
-	icon?: "corzuela"
+	/**
+	 * "corzuela" draws a little deer standing on the spot instead of the drop. A symbol (see SYMBOLS) sits
+	 * centred on the spot; symbols that would touch move apart, with a line back to their spot.
+	 */
+	icon?: "corzuela" | GloboSymbol
 	/** scale of the icon, 1 by default (the corzuela pins use it for each species' real size) */
 	size?: number
-	/** up to two characters (a number) written in the drop's head, so a list under the map can point to each pin */
+	/** up to two characters (a number) written in the drop's head or inside the symbol, so a list under the map can point to each pin */
 	mark?: string
 }
 
@@ -41,8 +44,92 @@ export const CORZUELA_PATH =
 	"M3 -7.2L3.9 -7.2L3.6 -0.2L2.7 -0.2Z" +
 	"M-3.6 -7L-2.7 -7L-3 -0.2L-3.9 -0.2Z"
 
+/** A symbol for the kind of place a pin marks, big enough to hold a two-digit mark. */
+export type GloboSymbol = "oil" | "mine" | "battery" | "sun" | "gear"
+
+export type SymbolShape = {
+	/** the outline, centred on (0, 0), about 28 units across */
+	d: string
+	/** a light detail drawn over the outline (the mountain's snow) */
+	detail?: string
+	/** where the mark's baseline starts (the text is centred on x) */
+	mark: [number, number]
+}
+
+/** half the width every symbol fits in, so they're spaced and kept clear of names as circles */
+export const SYMBOL_RADIUS = 14
+
+// a point at radius r, deg degrees clockwise from straight up
+const polar = (r: number, deg: number) => {
+	const a = ((deg - 90) * Math.PI) / 180
+	return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`
+}
+const range8 = Array.from({ length: 8 }, (_, k) => k * 45)
+
+export const SYMBOLS: Record<GloboSymbol, SymbolShape> = {
+	// a drop of oil, tip up
+	oil: { d: "M0 -13.5C3.5 -8.5 9.5 -4.5 9.5 2.5A9.5 9.5 0 0 1 -9.5 2.5C-9.5 -4.5 -3.5 -8.5 0 -13.5Z", mark: [0, 6.3] },
+	// a mountain with snow on top, for mines
+	mine: {
+		d: "M-13.8 9.4L-1.6 -10.6Q0 -13 1.6 -10.6L13.8 9.4Q14.8 11 13 11L-13 11Q-14.8 11 -13.8 9.4Z",
+		detail: "M-4.3 -5.3L-1.2 -10.2Q0 -11.9 1.2 -10.2L4.3 -5.3L2.2 -6.5L0 -4.6L-2.2 -6.5Z",
+		mark: [0, 8.6],
+	},
+	// a battery lying down, for lithium
+	battery: {
+		d: "M-10.5 -8L7.5 -8Q10 -8 10 -5.5L10 5.5Q10 8 7.5 8L-10.5 8Q-13 8 -13 5.5L-13 -5.5Q-13 -8 -10.5 -8Z" + "M10 -3.5L12 -3.5Q13.5 -3.5 13.5 -2L13.5 2Q13.5 3.5 12 3.5L10 3.5Z",
+		mark: [-1.5, 3.8],
+	},
+	// a sun: a disc and eight rays, for wind and solar power
+	sun: {
+		d: "M8.6 0A8.6 8.6 0 1 1 -8.6 0A8.6 8.6 0 1 1 8.6 0Z" + range8.map((c) => `M${polar(11.2, c - 8)}L${polar(15, c)}L${polar(11.2, c + 8)}Z`).join(""),
+		mark: [0, 3.8],
+	},
+	// a gear with eight teeth, for industry
+	gear: { d: `M${range8.flatMap((c) => [polar(10.6, c - 14), polar(13.6, c - 8), polar(13.6, c + 8), polar(10.6, c + 14)]).join("L")}Z`, mark: [0, 3.8] },
+}
+
+export const isSymbol = (icon: GloboPin["icon"]): icon is GloboSymbol => icon !== undefined && icon !== "corzuela"
+
+/**
+ * Moves symbols apart until none touches another. Each pair closer than two radii plus the gap moves
+ * away from each other along the line between them, half the overlap each, round after round. There is
+ * no randomness, so the same spots always give the same layout, and a symbol with room keeps its spot.
+ */
+export function spreadMarks(spots: ReadonlyArray<readonly [number, number]>, radius: number, gap = 2, rounds = 150): Array<[number, number]> {
+	const pos = spots.map(([x, y]): [number, number] => [x, y])
+	const min = 2 * radius + gap
+	for (let round = 0; round < rounds; round++) {
+		let moved = false
+		for (let i = 0; i < pos.length; i++) {
+			for (let j = i + 1; j < pos.length; j++) {
+				let dx = pos[j][0] - pos[i][0]
+				let dy = pos[j][1] - pos[i][1]
+				let d = Math.hypot(dx, dy)
+				if (d >= min - 0.01) continue
+				if (d < 0.01) {
+					// on the same spot: split them along an angle of their own
+					const a = (i * 7 + j) * 2.4
+					dx = Math.cos(a)
+					dy = Math.sin(a)
+					d = 1
+				}
+				const push = (min - d) / 2 / d
+				pos[i][0] -= dx * push
+				pos[i][1] -= dy * push
+				pos[j][0] += dx * push
+				pos[j][1] += dy * push
+				moved = true
+			}
+		}
+		if (!moved) break
+	}
+	return pos
+}
+
 /** The box a pin covers around its spot, so names keep clear of it. */
 export function pinBox(p: Pick<GloboPin, "icon" | "size">, x: number, y: number): Box {
+	if (isSymbol(p.icon)) return [x - SYMBOL_RADIUS, y - SYMBOL_RADIUS, x + SYMBOL_RADIUS, y + SYMBOL_RADIUS]
 	if (p.icon === "corzuela") {
 		const s = p.size ?? 1
 		return [x - 12 * s, y - 21 * s, x + 14 * s, y + 3]
