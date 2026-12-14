@@ -6,7 +6,7 @@ import { breadcrumbJsonLd } from "@/lib/content/seo"
 import type { ContentKind } from "@/lib/content/types"
 import { sectionCrumbs } from "@/lib/content/urls"
 
-/** Chrome for /blog and /herramientas: the trail header (with the donation button) and breadcrumbs. No sidebar (nothing to relate to). */
+/** Chrome for /herramientas (the blog has its own notebook): the trail header (with the donation button) and breadcrumbs. No sidebar (nothing to relate to). */
 export default function ContentIndexLayout({
 	section,
 	title,

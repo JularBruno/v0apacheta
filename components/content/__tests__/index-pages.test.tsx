@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import BlogIndexPage, { metadata as blogMetadata } from "@/app/blog/page"
 import HerramientasIndexPage, { metadata as toolsMetadata } from "@/app/herramientas/page"
 import type { ContentMeta } from "@/lib/content/types"
@@ -27,12 +27,33 @@ describe("Cuadernito index (/blog)", () => {
 			makeMeta({ slug: "viejo", title: "Post viejo", publishedAt: "2025-09-30" }),
 		]
 		render(<BlogIndexPage />)
-		expect(screen.getByRole("heading", { level: 1, name: "Cuadernito de Apacheta" })).toBeInTheDocument()
-		expect(screen.getByRole("heading", { level: 2, name: "Índice" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { level: 1, name: "Cuadernito" })).toBeInTheDocument()
 		const items = within(screen.getByRole("region", { name: "Índice" })).getAllByRole("listitem")
 		expect(items.map((item) => item.textContent)).toEqual(["03Post nuevo5 dic", "02Post del medio13 oct", "01Post viejo30 sept 2025"])
 		expect(screen.getByRole("link", { name: "Post nuevo" })).toHaveAttribute("href", "/blog/nuevo")
-		expect(screen.queryByRole("navigation", { name: "Categorías" })).not.toBeInTheDocument()
+	})
+
+	test("category tabs filter the index: Todas is selected first, each post keeps its number", () => {
+		mockEntries = [
+			makeMeta({ slug: "d", title: "Cuarto", publishedAt: "2026-12-08", category: undefined }),
+			makeMeta({ slug: "c", title: "Tercero", publishedAt: "2026-12-05", category: "fauna" }),
+			makeMeta({ slug: "b", title: "Segundo", publishedAt: "2026-10-13", category: "economia" }),
+			makeMeta({ slug: "a", title: "Primero", publishedAt: "2026-09-30", category: "fauna" }),
+		]
+		render(<BlogIndexPage />)
+		const tabs = screen.getByRole("group", { name: "Categorías" })
+		expect(within(tabs).getAllByRole("button").map((tab) => tab.textContent)).toEqual(["Todas", "Fauna", "Economía"])
+		expect(within(tabs).getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true")
+		const lines = () => within(screen.getByRole("region", { name: "Índice" })).getAllByRole("listitem").map((item) => item.textContent)
+		expect(lines()).toHaveLength(4)
+
+		fireEvent.click(within(tabs).getByRole("button", { name: "Fauna" }))
+		expect(within(tabs).getByRole("button", { name: "Fauna" })).toHaveAttribute("aria-pressed", "true")
+		expect(within(tabs).getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "false")
+		expect(lines()).toEqual(["03Tercero5 dic", "01Primero30 sept"])
+
+		fireEvent.click(within(tabs).getByRole("button", { name: "Todas" }))
+		expect(lines()).toHaveLength(4)
 	})
 
 	test("shows the community section with social links when they are configured", () => {
@@ -46,12 +67,12 @@ describe("Cuadernito index (/blog)", () => {
 		expect(within(section).getByRole("link", { name: /YouTube/ })).toHaveAttribute("href", "https://youtube.com/@apacheta")
 	})
 
-	test("the Comunidad section is the target of the header's Ver redes link", () => {
+	test("the Comunidad section follows the header, once", () => {
 		mockCommunity = [{ platform: "discord", label: "Discord", description: "x", href: "https://discord.gg/abc" }]
 		const { container } = render(<BlogIndexPage />)
 		expect(container.querySelectorAll("section#comunidad")).toHaveLength(1)
 		const header = container.querySelector('[data-variant="header"]') as HTMLElement
-		expect(within(header).getByRole("link", { name: /Ver redes/ })).toHaveAttribute("href", "#comunidad")
+		expect(header.compareDocumentPosition(container.querySelector("#comunidad") as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 	})
 
 	test("a channel without a url yet shows as Próximamente on the Cuadernito page", () => {
@@ -65,16 +86,27 @@ describe("Cuadernito index (/blog)", () => {
 	test("shows an empty state when there are no posts", () => {
 		render(<BlogIndexPage />)
 		expect(screen.getByText(/Pronto vas a encontrar artículos/)).toBeInTheDocument()
-		expect(screen.queryByRole("navigation", { name: "Categorías" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("group", { name: "Categorías" })).not.toBeInTheDocument()
 	})
 
-	test("has the Apacheta trail header, breadcrumbs and BreadcrumbList JSON-LD, with one donation button and no bottom card", () => {
+	test("opens with the parchment header: a Portfolio tab, then the category tabs; no donation", () => {
+		mockEntries = [makeMeta()]
 		const { container } = render(<BlogIndexPage />)
 		const header = container.querySelector('[data-variant="header"]') as HTMLElement
-		expect(within(header).getByText(/Este sitio es parte de/)).toBeInTheDocument()
-		expect(within(header).getByRole("link", { name: "Comenzá tu camino" })).toHaveAttribute("href", "/onboarding")
-		expect(within(header).getByRole("link", { name: "Doná a Apacheta" })).toHaveAttribute("href", "/donaciones")
-		expect(screen.getAllByRole("link", { name: /Doná/ })).toHaveLength(1)
+		const portfolio = within(header).getByRole("link", { name: "Portfolio" })
+		expect(portfolio).toHaveAttribute("href", "/brunojular")
+		expect(portfolio).toHaveAttribute("data-portfolio-link", "index-tab")
+		expect(portfolio.compareDocumentPosition(within(header).getByRole("group", { name: "Categorías" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(within(header).getByRole("link", { name: "Apacheta" })).toHaveAttribute("href", "/")
+		expect(screen.queryByRole("link", { name: /Doná/ })).toBeNull()
+		expect(within(header).queryByRole("heading")).toBeNull()
+		const h1 = screen.getByRole("heading", { level: 1, name: "Cuadernito" })
+		expect(header).not.toContainElement(h1)
+		expect(h1.compareDocumentPosition(screen.getByRole("region", { name: "Índice" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+	})
+
+	test("has breadcrumbs and BreadcrumbList JSON-LD", () => {
+		const { container } = render(<BlogIndexPage />)
 		expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText("Inicio")).toHaveAttribute(
 			"aria-current",
 			"page",

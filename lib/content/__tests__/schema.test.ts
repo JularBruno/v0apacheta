@@ -18,10 +18,12 @@ describe("metaSchema", () => {
 		expect(metaSchema.safeParse(makeMeta({ description: "x".repeat(155) })).success).toBe(true)
 	})
 
-	test("accepts the pensar-argentino category, labelled \"El problema de pensar como Argentino\"", () => {
-		expect(metaSchema.safeParse(makeMeta({ category: "pensar-argentino" })).success).toBe(true)
-		expect(CATEGORY_LABELS["pensar-argentino"]).toBe("El problema de pensar como Argentino")
-		expect(metaSchema.safeParse(makeMeta({ category: "inventada" as never })).success).toBe(false)
+	test("has three categories, Fauna, Economía and Tecnología, and rejects any other", () => {
+		expect(CATEGORY_LABELS).toEqual({ fauna: "Fauna", economia: "Economía", tecnologia: "Tecnología" })
+		for (const category of ["fauna", "economia", "tecnologia"] as const) {
+			expect(metaSchema.safeParse(makeMeta({ category })).success).toBe(true)
+		}
+		expect(metaSchema.safeParse(makeMeta({ category: "random" as never })).success).toBe(false)
 	})
 
 	test("accepts an optional applicationCategory on tools, rejects an empty one", () => {
@@ -29,8 +31,8 @@ describe("metaSchema", () => {
 		expect(metaSchema.safeParse(makeTool({ applicationCategory: "" })).success).toBe(false)
 	})
 
-	test("requires category on posts and forbids it on tools", () => {
-		expect(metaSchema.safeParse(makeMeta({ category: undefined })).success).toBe(false)
+	test("a post may have no category (it shows only under Todas); tools never have one", () => {
+		expect(metaSchema.safeParse(makeMeta({ category: undefined })).success).toBe(true)
 		expect(metaSchema.safeParse(makeTool({ category: "economia" })).success).toBe(false)
 	})
 

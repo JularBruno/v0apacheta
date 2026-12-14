@@ -7,6 +7,6 @@ export const meta: ContentMeta = {
 	description:
 		"Crecer rodeados de escasez achica lo que imaginamos. Una idea para pensar más en grande, cavar tu diferencial y elegir lo que te hace sentir vivo.",
 	publishedAt: "2026-10-06",
-	category: "pensar-argentino",
+	category: "economia",
 	tags: ["emprender", "mentalidad", "ikigai", "diferenciacion", "pensar-en-grande"],
 }
