@@ -1,11 +1,11 @@
 export type ContentKind = "post" | "tool"
-export type BlogCategory = "economia" | "pensar-argentino" | "apacheta" | "random"
+/** The Cuadernito's categories, in the order of its tabs. A post may have none: it then shows only under "Todas". */
+export type BlogCategory = "fauna" | "economia" | "tecnologia"
 
 export const CATEGORY_LABELS: Record<BlogCategory, string> = {
+	fauna: "Fauna",
 	economia: "Economía",
-	"pensar-argentino": "El problema de pensar como Argentino",
-	apacheta: "Novedades de Apacheta",
-	random: "Varios",
+	tecnologia: "Tecnología",
 }
 
 export interface ContentMeta {

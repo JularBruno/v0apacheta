@@ -21,7 +21,7 @@ function jsonLdTypes(container: HTMLElement) {
 }
 
 describe("ContentShell", () => {
-	test("a post opens with the Cuadernito bar, outside the article: back to the index from anywhere, plus Apacheta, the app and the donation", () => {
+	test("a post opens with the Cuadernito bar, outside the article: back to the index from anywhere, plus Apacheta, the app and the portfolio", () => {
 		const { container } = render(
 			<ContentShell meta={makeMeta()} seo={seo}>
 				<p>Cuerpo</p>
@@ -36,7 +36,9 @@ describe("ContentShell", () => {
 		expect(within(header).getByRole("link", { name: "Índice" })).toHaveAttribute("href", "/blog")
 		expect(within(header).getByRole("link", { name: "Apacheta" })).toHaveAttribute("href", "/")
 		expect(within(header).getByRole("link", { name: "Comenzá tu camino" })).toHaveAttribute("href", "/onboarding")
-		expect(within(header).getByRole("link", { name: "Doná" })).toHaveAttribute("href", "/donaciones")
+		const portfolio = within(header).getByRole("link", { name: "Mi portfolio" })
+		expect(portfolio).toHaveAttribute("href", "/brunojular")
+		expect(portfolio).toHaveAttribute("data-portfolio-link", "post-bar")
 	})
 
 	test("a tool keeps the Apacheta trail header", () => {
@@ -45,6 +47,7 @@ describe("ContentShell", () => {
 		expect(within(header).getByText("Apacheta", { selector: "p" })).toBeInTheDocument()
 		expect(within(header).getByRole("link", { name: "Doná a Apacheta" })).toHaveAttribute("href", "/donaciones")
 		expect(within(header).queryByRole("link", { name: "Cuadernito" })).toBeNull()
+		expect(container.querySelector("[data-portfolio-link]")).toBeNull()
 	})
 
 	test("the header comes before the page content", () => {
@@ -96,14 +99,30 @@ describe("ContentShell", () => {
 		expect(container.querySelector("article")).not.toContainElement(aside)
 	})
 
-	test("one donation CTA, in the header: none in the sidebar or at the bottom of the article", () => {
+	test("a post leads to the portfolio: in the bar and in a card after the body, before the sources; no donation", () => {
 		const { container } = render(<ContentShell meta={makeMeta()} seo={seo}>x</ContentShell>)
+		expect(screen.queryByRole("link", { name: /Doná/ })).toBeNull()
+		expect(screen.queryByText(/Te sirvió este contenido/)).toBeNull()
+		const card = screen.getByRole("region", { name: "Mi portfolio" })
+		expect(card.tagName).toBe("SECTION")
+		expect(within(card).getByText("¡Qué bueno que llegaste al final! Podés revisar mi portfolio de software.")).toBeInTheDocument()
+		const link = within(card).getByRole("link", { name: "Ver mi portfolio" })
+		expect(link).toHaveAttribute("href", "/brunojular")
+		expect(link).toHaveAttribute("data-portfolio-link", "post-end")
+		expect(within(card).queryByRole("heading")).toBeNull()
+		const article = container.querySelector("article") as HTMLElement
+		expect(article).toContainElement(card)
+		const sources = within(article).getByRole("heading", { name: "Fuentes" })
+		expect(card.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(container.querySelector("aside")).not.toContainElement(card)
+	})
+
+	test("a tool keeps one donation CTA, in the header, and no portfolio card", () => {
+		const { container } = render(<ContentShell meta={makeMeta({ kind: "tool", category: undefined })} seo={seo}>x</ContentShell>)
 		const donate = screen.getAllByRole("link", { name: /Doná/ })
 		expect(donate).toHaveLength(1)
-		expect(donate[0]).toHaveAttribute("href", "/donaciones")
 		expect(container.querySelector('[data-variant="header"]')).toContainElement(donate[0])
-		expect(screen.queryByText(/Te sirvió este contenido/)).toBeNull()
-		expect(within(container.querySelector("main") as HTMLElement).queryByRole("link", { name: /Doná/ })).toBeNull()
+		expect(screen.queryByRole("region", { name: "Mi portfolio" })).toBeNull()
 	})
 
 	test("ends with the Comunidad section after the article, and the header's Ver redes link jumps to it", () => {
