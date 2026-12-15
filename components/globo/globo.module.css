@@ -208,3 +208,12 @@
 	stroke: var(--focus);
 	stroke-width: 3;
 }
+.dot {
+	stroke: #fbf6ea;
+	stroke-width: 1px;
+	cursor: pointer;
+}
+.dot:hover {
+	stroke: #1b0e0a;
+	stroke-width: 1.6px;
+}
