@@ -9,6 +9,7 @@ import { meta as wimHofPost } from "@/app/blog/respiracion-wim-hof-iceman/meta"
 import { meta as mapa } from "@/app/blog/mapa/meta"
 import { meta as laCorzuela } from "@/app/blog/la-corzuela/meta"
 import { meta as proyectosDelRigi } from "@/app/blog/proyectos-del-rigi/meta"
+import { meta as elCuis } from "@/app/blog/el-cuis/meta"
 // [registry:imports] one import line per post/tool, appended by the generator
 
 export const entries: ContentMeta[] = [
@@ -20,6 +21,7 @@ export const entries: ContentMeta[] = [
 	mapa,
 	laCorzuela,
 	proyectosDelRigi,
+	elCuis,
 	// [registry:entries]
 ]
 
