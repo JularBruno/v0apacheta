@@ -27,8 +27,10 @@ export type GloboPin = {
 	/**
 	 * "corzuela" draws a little deer standing on the spot instead of the drop, "cuis" a little cavy. A symbol
 	 * (see SYMBOLS) sits centred on the spot; symbols that would touch move apart, with a line back to their spot.
+	 * "dot" is a small round mark for maps with hundreds of places: it never moves, isn't a tab stop and
+	 * leaves room for the names; the post keeps the same data in a table.
 	 */
-	icon?: "corzuela" | "cuis" | GloboSymbol
+	icon?: "corzuela" | "cuis" | "dot" | GloboSymbol
 	/** scale of the icon, 1 by default (the corzuela pins use it for each species' real size) */
 	size?: number
 	/** up to two characters (a number) written in the drop's head or inside the symbol, so a list under the map can point to each pin */
@@ -89,7 +91,10 @@ export const SYMBOLS: Record<GloboSymbol, SymbolShape> = {
 	gear: { d: `M${range8.flatMap((c) => [polar(10.6, c - 14), polar(13.6, c - 8), polar(13.6, c + 8), polar(10.6, c + 14)]).join("L")}Z`, mark: [0, 3.8] },
 }
 
-export const isSymbol = (icon: GloboPin["icon"]): icon is GloboSymbol => icon !== undefined && icon !== "corzuela" && icon !== "cuis"
+/** a "dot" pin's radius at size 1, in pixels */
+export const DOT_RADIUS = 3.6
+
+export const isSymbol = (icon: GloboPin["icon"]): icon is GloboSymbol => icon !== undefined && icon !== "corzuela" && icon !== "cuis" && icon !== "dot"
 
 /**
  * Moves symbols apart until none touches another. Each pair closer than two radii plus the gap moves
@@ -171,6 +176,10 @@ export const CUIS_EYE = "M10.65 -6.3A1.15 1.15 0 1 1 8.35 -6.3A1.15 1.15 0 1 1 1
 /** The box a pin covers around its spot, so names keep clear of it. */
 export function pinBox(p: Pick<GloboPin, "icon" | "size">, x: number, y: number): Box {
 	if (isSymbol(p.icon)) return [x - SYMBOL_RADIUS, y - SYMBOL_RADIUS, x + SYMBOL_RADIUS, y + SYMBOL_RADIUS]
+	if (p.icon === "dot") {
+		const r = DOT_RADIUS * (p.size ?? 1)
+		return [x - r, y - r, x + r, y + r]
+	}
 	if (p.icon === "cuis") {
 		const s = p.size ?? 1
 		return [x - 12 * s, y - 13 * s, x + 13 * s, y + 3]
