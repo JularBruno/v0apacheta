@@ -12,6 +12,10 @@ export interface User {
 	notificationFrequency: NotificationFrequency;
 	mapLevel: string | null;
 	preferredCurrency: string;
+	/** what one stone is worth in the stone budget; null until the first month is set up */
+	stoneValue?: number | null;
+	/** the asset the last month close sent the reserve to */
+	reserveFinancialElementId?: string | null;
 }
 
 /** User State type to reuse in forms **/
