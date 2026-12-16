@@ -21,6 +21,8 @@ interface ContentShellProps {
 	meta: ContentMeta
 	seo: ContentSeo
 	children: ReactNode
+	/** posts only: blocks that go after the portfolio card, before the sources (for example the FAQ), when the post wants the card right after its closing */
+	afterPortfolio?: ReactNode
 }
 
 /**
@@ -30,7 +32,7 @@ interface ContentShellProps {
  * The page body (children) is free-form.
  * Invalid meta/seo throws, which fails the static build.
  */
-export default function ContentShell({ meta, seo, children }: ContentShellProps) {
+export default function ContentShell({ meta, seo, children, afterPortfolio }: ContentShellProps) {
 	parseMeta(meta)
 	parseSeo(seo)
 	const related = getRelated(entries, meta.slug)
@@ -60,6 +62,7 @@ export default function ContentShell({ meta, seo, children }: ContentShellProps)
 						</header>
 						<div className="mt-8 space-y-8 leading-relaxed text-foreground/90">{children}</div>
 						{meta.kind === "post" && <PortfolioCard />}
+						{meta.kind === "post" && afterPortfolio && <div className="mt-12 space-y-8 leading-relaxed text-foreground/90">{afterPortfolio}</div>}
 						<footer className="mt-12 border-t border-border pt-6">
 							<h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Fuentes</h2>
 							<ul className="mt-3 list-disc space-y-1 pl-5 text-sm">

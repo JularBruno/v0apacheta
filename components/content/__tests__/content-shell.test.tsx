@@ -117,6 +117,23 @@ describe("ContentShell", () => {
 		expect(container.querySelector("aside")).not.toContainElement(card)
 	})
 
+	test("a post can put blocks after the portfolio card, still before the sources", () => {
+		const { container } = render(
+			<ContentShell meta={makeMeta()} seo={seo} afterPortfolio={<p>Preguntas al final</p>}>
+				<p>Cuerpo del post</p>
+			</ContentShell>,
+		)
+		const card = screen.getByRole("region", { name: "Mi portfolio" })
+		const body = screen.getByText("Cuerpo del post")
+		const after = screen.getByText("Preguntas al final")
+		const article = container.querySelector("article") as HTMLElement
+		const sources = within(article).getByRole("heading", { name: "Fuentes" })
+		expect(body.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(card.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(after.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(article).toContainElement(after)
+	})
+
 	test("a tool keeps one donation CTA, in the header, and no portfolio card", () => {
 		const { container } = render(<ContentShell meta={makeMeta({ kind: "tool", category: undefined })} seo={seo}>x</ContentShell>)
 		const donate = screen.getAllByRole("link", { name: /Doná/ })
