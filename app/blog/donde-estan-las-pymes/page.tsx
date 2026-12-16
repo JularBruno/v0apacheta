@@ -1,5 +1,3 @@
-import Link from "next/link"
-
 import ContentShell from "@/components/content/content-shell"
 import { DataTable, Faq, KeyFigures, Section, Summary, Toc } from "@/components/content/blocks"
 import { buildMetadata } from "@/lib/content/seo"
@@ -63,7 +61,7 @@ const LEY_PYME = TAX_BREAKS.find((t) => t.name.includes("Ley PyME"))!
 const tdf = provinceNamed("Tierra del Fuego")
 
 const seo: ContentSeo = {
-	summary: `En Argentina hay unas ${miles(Math.round(TOTAL / 1000) * 1000)} pymes con empleados, y tres de cada cuatro están en la Ciudad de Buenos Aires, la provincia de Buenos Aires, Córdoba y Santa Fe. Donde hay más pymes, las provincias dependen menos de la Nación: de cada 100 pesos que juntan entre sus impuestos y lo que les gira la Nación, la Ciudad pone ${ownOf("Ciudad de Buenos Aires")} y Formosa, ${ownOf("Formosa")}. Y las que más pymes tienen no son las que menos Ingresos Brutos cobran.`,
+	summary: `Las pymes trabajan con márgenes chicos, y lo que les cobra el Estado cambia según dónde estén. En Argentina hay unas ${miles(Math.round(TOTAL / 1000) * 1000)} pymes con empleados, y tres de cada cuatro están en la Ciudad de Buenos Aires, la provincia de Buenos Aires, Córdoba y Santa Fe. Las provincias con más pymes no son las que menos Ingresos Brutos cobran, pero sí las que menos dependen de la Nación: de cada 100 pesos que juntan entre sus impuestos y lo que les gira la Nación, la Ciudad pone ${ownOf("Ciudad de Buenos Aires")} y Formosa, ${ownOf("Formosa")}.`,
 	faq: [
 		{
 			question: "¿Qué cuenta como pyme en estos datos?",
@@ -89,64 +87,66 @@ const seo: ContentSeo = {
 }
 
 const sections = [
-	{ id: "mapa", label: "Ciudad por ciudad" },
 	{ id: "donde", label: "Dónde se juntan" },
-	{ id: "industriales", label: "Las industriales" },
-	{ id: "ingresos-brutos", label: "Lo que paga una pyme a su provincia" },
+	{ id: "ingresos-brutos", label: "Ingresos Brutos: lo que paga una pyme a su provincia" },
 	{ id: "provincias", label: "Lo que cobra cada provincia y lo que gira la Nación" },
 	{ id: "beneficios", label: "Los beneficios impositivos" },
-	{ id: "rigi", label: "Y el RIGI" },
 	{ id: "como-lo-arme", label: "Cómo lo armé" },
 ]
+
 
 export default function Page() {
 	const caba = byName("Ciudad de Buenos Aires")
 	const conurbano = byName("Conurbano (24 partidos)")
+	const formosa = provinceNamed("Formosa")
 	return (
 		<ContentShell meta={meta} seo={seo}>
 			<Summary text={seo.summary} />
 			<KeyFigures
 				figures={[
-					{ label: "Pymes con empleados (industria, comercio y servicios)", value: miles(Math.round(TOTAL / 1000) * 1000), asOf: "2024", source: OEDE },
-					{ label: "En la Ciudad, Buenos Aires, Córdoba y Santa Fe", value: share(sum(pymesOf, FOUR), TOTAL), asOf: "2024", source: OEDE },
+					{ label: "De las pymes, en la Ciudad, Buenos Aires, Córdoba y Santa Fe", value: share(sum(pymesOf, FOUR), TOTAL), asOf: "2024", source: OEDE },
+					{ label: "Ingresos Brutos, de lo que cobran las provincias con sus impuestos", value: pct(IIBB_SHARE, 0), asOf: "2025", source: TOP },
 					{
-						label: "Lo que la Nación deja de cobrar por el régimen de Tierra del Fuego",
-						value: pesosFromMillions(TDF.millions),
-						asOf: `${TAX_BREAKS_YEAR} (estimado)`,
-						source: GASTOS,
+						label: `Lo que Formosa pone con sus impuestos, de cada $100 (la Ciudad: ${ownOf("Ciudad de Buenos Aires")})`,
+						value: whole(formosa.ownShare as number),
+						asOf: "2025",
+						source: RON,
 					},
 					{
-						label: "Lo que deja de cobrar por la Ley PyME, en todo el país",
-						value: pesosFromMillions(LEY_PYME.millions),
+						label: `Régimen de Tierra del Fuego: más que la Ley PyME en todo el país (${pesosFromMillions(LEY_PYME.millions)})`,
+						value: pesosFromMillions(TDF.millions),
 						asOf: `${TAX_BREAKS_YEAR} (estimado)`,
 						source: GASTOS,
 					},
 				]}
 			/>
+			<p>
+				Una pyme vive de márgenes chicos: de cada peso que vende, le queda poco. Por eso pesa tanto lo que le cobran la Nación, su provincia y su municipio.
+				Acá van dónde están las pymes del país y tres cosas que cambian según dónde estén: cuánto Ingresos Brutos pagan, cuánto se sostiene cada provincia con
+				sus impuestos y cuánto con lo que le gira la Nación, y qué beneficios impositivos hay.
+			</p>
 			<Toc items={sections} />
-
-			<Section id="mapa" heading="Ciudad por ciudad">
-				<p>
-					Cada círculo es un partido o departamento, de los 30 con más locales de pymes del país; cuanto más grande, más locales tiene. Se ve el corredor que va
-					de Rosario a La Plata pasando por el conurbano, y después Córdoba, Mar del Plata, Tucumán, Neuquén, Mendoza y Salta. Con el botón &quot;Solo
-					industria&quot; el dibujo se aprieta todavía más. Pasá el mouse por un círculo para ver el lugar.
-				</p>
-				<MapaPymes />
-				<p>
-					Los 30 lugares con más locales reúnen el {share(top30.reduce((s, p) => s + p.premises, 0), MAP_TOTAL.all)} de los locales de pymes del país. Solo la
-					Ciudad de Buenos Aires tiene el {share(PLACES[0].premises, MAP_TOTAL.all)}.
-				</p>
-			</Section>
 
 			<Section id="donde" heading="Dónde se juntan">
 				<p>
-					En 2024 había unas {miles(Math.round(TOTAL / 1000) * 1000)} pymes con empleados registrados en la industria, el comercio y los servicios; el{" "}
-					{share(sum((p) => p.micro), TOTAL)} son microempresas. Tres de cada cuatro ({share(sum(pymesOf, FOUR), TOTAL)}) están en la Ciudad de Buenos Aires, la
-					provincia de Buenos Aires, Córdoba y Santa Fe, donde vive el {share(sum((p) => p.population, FOUR), PEOPLE)} de la gente. Solo la Ciudad y el conurbano
-					juntan el {share(sum(pymesOf, AMBA), TOTAL)}.
+					Cada círculo es un partido o departamento, de los 30 con más locales de pymes del país; cuanto más grande, más locales tiene. Con el botón &quot;Solo
+					industria&quot; se ven solo las industriales. Pasá el mouse por un círculo para ver el lugar.
+				</p>
+				<MapaPymes />
+				<p>
+					En 2024 había unas {miles(Math.round(TOTAL / 1000) * 1000)} pymes con empleados registrados en la industria, el comercio y los servicios. Tres de
+					cada cuatro ({share(sum(pymesOf, FOUR), TOTAL)}) están en la Ciudad de Buenos Aires, la provincia de Buenos Aires, Córdoba y Santa Fe, donde vive el{" "}
+					{share(sum((p) => p.population, FOUR), PEOPLE)} de la gente. Solo la Ciudad y el conurbano juntan el {share(sum(pymesOf, AMBA), TOTAL)}. En el mapa se
+					ve el corredor que va de Rosario a La Plata pasando por el conurbano, y después Córdoba, Mar del Plata, Tucumán, Neuquén, Mendoza y Salta: los 30
+					lugares con más locales reúnen el {share(top30.reduce((s, p) => s + p.premises, 0), MAP_TOTAL.all)} de los locales de pymes del país.
 				</p>
 				<p>
-					En todo el país hay {comma((TOTAL / PEOPLE) * 1000)} pymes cada mil habitantes. La Ciudad tiene {comma(perThousand(caba))}; después vienen{" "}
+					Las industriales están todavía más juntas: el {share(sum((p) => p.industry, FOUR), INDUSTRY)} está en esas cuatro jurisdicciones, y el conurbano solo
+					tiene el {share(conurbano.industry, INDUSTRY)}. Después de la Ciudad, los lugares con más locales de pymes industriales son{" "}
+					{list(topIndustry.slice(1, 8).map((p) => `${p.name} (${miles(p.industry)})`))}.
+				</p>
+				<p>
+					Por habitante, en todo el país hay {comma((TOTAL / PEOPLE) * 1000)} pymes cada mil personas. La Ciudad tiene {comma(perThousand(caba))}; después vienen{" "}
 					{list(ranked.slice(1, 6).map((p) => `${p.name} (${comma(perThousand(p))})`))}. Las que menos tienen son{" "}
 					{list(
 						ranked
@@ -166,31 +166,16 @@ export default function Page() {
 				/>
 			</Section>
 
-			<Section id="industriales" heading="Las industriales">
+			<Section id="ingresos-brutos" heading="Ingresos Brutos: lo que paga una pyme a su provincia">
 				<p>
-					Con las pymes industriales la concentración es mayor: el {share(sum((p) => p.industry, FOUR), INDUSTRY)} está en la Ciudad, la provincia de Buenos Aires,
-					Córdoba y Santa Fe, y el conurbano solo tiene el {share(conurbano.industry, INDUSTRY)}. Por lugar, después de la Ciudad, los que tienen más locales de
-					pymes industriales son{" "}
-					{list(
-						topIndustry.slice(1, 8).map((p) => `${p.name} (${miles(p.industry)})`),
-					)}
-					.
-				</p>
-				<DataTable
-					caption={`Partidos y departamentos con más locales de pymes, en ${MAP_YEAR}. Los mismos del mapa`}
-					columns={["Lugar", "Provincia", "Locales de pymes", "De industria"]}
-					rows={PLACES.map((p) => [p.name, p.province, miles(p.premises), miles(p.industry)])}
-				/>
-			</Section>
-
-			<Section id="ingresos-brutos" heading="Lo que paga una pyme a su provincia">
-				<p>
-					El impuesto que cobra cada provincia y que más pesa es Ingresos Brutos: en 2025 fue el {pct(IIBB_SHARE, 0)} de lo que cobraron las provincias con sus
-					propios impuestos. Se paga sobre lo que se vende, no sobre lo que se gana, y cada provincia fija cuánto.
+					El impuesto que más pesa entre los que cobra cada provincia es Ingresos Brutos: en 2025 fue el {pct(IIBB_SHARE, 0)} de lo que cobraron las provincias
+					con sus propios impuestos. Se paga sobre lo que se vende, no sobre lo que se gana, y por eso pesa más cuanto más chico es el margen: si a un comercio le
+					quedan 5 pesos de cada 100 que vende, un 3 % de Ingresos Brutos se lleva 3 de esos 5. Y muchos municipios cobran además su tasa sobre lo que se vende.
 				</p>
 				<p>
 					Para un comercio, la alícuota general va del 2,9 % de Corrientes al 5 % que cobra la mitad de las provincias; para una industria, del 1 % al 2 %, con 1,5 %
-					en la mayoría. Varias provincias cobran menos a los más chicos: en Buenos Aires un comercio chico paga {rateOf("Buenos Aires")?.shopSmall}, y la industria chica no paga en {list(industryFree)}.
+					en la mayoría. Varias provincias cobran menos a los más chicos: en Buenos Aires un comercio chico paga {rateOf("Buenos Aires")?.shopSmall}, y la industria
+					chica no paga en {list(industryFree)}.
 				</p>
 				<p>
 					Lo que cobra cada provincia no explica dónde están las pymes. Santa Fe, Neuquén, Chubut, Río Negro y Tierra del Fuego, que están entre las que más pymes
@@ -266,17 +251,6 @@ export default function Page() {
 				</p>
 			</Section>
 
-			<Section id="rigi" heading="Y el RIGI">
-				<p>
-					El{" "}
-					<Link href="/blog/proyectos-del-rigi" className="underline underline-offset-2">
-						RIGI
-					</Link>{" "}
-					también es un beneficio impositivo, pero para proyectos de más de US$ 200 millones. Los 31 aprobados están casi todos en la cordillera, la Puna y Vaca
-					Muerta, lejos de donde se juntan las pymes.
-				</p>
-			</Section>
-
 			<Section id="como-lo-arme" heading="Cómo lo armé">
 				<p>
 					Las pymes por provincia son las del Observatorio de Empleo y Dinámica Empresarial del Ministerio de Trabajo para 2024, que cuenta empresas privadas con
@@ -287,7 +261,7 @@ export default function Page() {
 				<p>
 					El mapa sale de la base del CEP XXI, que ubica cada local de cada empresa con empleados ({MAP_YEAR}, la más nueva). Sumé los empleados de todos los
 					locales de cada empresa y me quedé con las que tienen menos de 200, así una sucursal de una cadena grande no cuenta como pyme. Es una estimación: la
-					base da rangos de empleados, no el número exacto, ni las ventas.
+					base da rangos de empleados, no el número exacto, ni las ventas. Industria son las ramas 10 a 33 del clasificador de actividades.
 				</p>
 				<p>
 					Los impuestos y las transferencias son las planillas del Ministerio de Economía para 2025: lo que cobró cada provincia con sus impuestos (actualizado en
@@ -295,6 +269,11 @@ export default function Page() {
 					2025). Ahí la provincia de Buenos Aires va entera. Las alícuotas son las que el mismo ministerio arma con las leyes de cada provincia, y los
 					beneficios, su estimación del gasto tributario para {TAX_BREAKS_YEAR}.
 				</p>
+				<DataTable
+					caption={`Los lugares del mapa: partidos y departamentos con más locales de pymes, en ${MAP_YEAR}`}
+					columns={["Lugar", "Provincia", "Locales de pymes", "De industria"]}
+					rows={PLACES.map((p) => [p.name, p.province, miles(p.premises), miles(p.industry)])}
+				/>
 			</Section>
 
 			<Faq items={seo.faq ?? []} />
