@@ -21,7 +21,14 @@ jest.mock("@/lib/hooks/use-currencies", () => ({
 jest.mock("@/lib/hooks/use-profile", () => ({ useProfile: () => ({ data: profile }) }))
 jest.mock("@/lib/hooks/use-update-user", () => ({ useUpdateUser: () => ({ mutateAsync, isPending: false }) }))
 jest.mock("@/hooks/use-toast", () => ({ toast: jest.fn() }))
-jest.mock("@/components/assets/asset-form-modal", () => () => null)
+const mockPush = jest.fn()
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }))
+// the modal itself isn't under test: keep what the page hands it, to call its onSave
+let mockModal: { onSave: (item?: { id?: string }) => void } | null = null
+jest.mock("@/components/assets/asset-form-modal", () => (props: { onSave: (item?: { id?: string }) => void }) => {
+	mockModal = props
+	return null
+})
 
 // Radix Select needs these; jsdom doesn't have them
 Element.prototype.scrollIntoView = jest.fn()
@@ -98,5 +105,13 @@ describe("Patrimonio: main currency card", () => {
 		expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: "destructive" }))
 		expect(picker()).toHaveTextContent("ARS")
 		expect(picker()).not.toBeDisabled()
+	})
+})
+
+describe("Patrimonio: a new asset", () => {
+	it("opens the new asset's page once it's created", () => {
+		renderPage()
+		act(() => mockModal!.onSave({ id: "fe-1" }))
+		expect(mockPush).toHaveBeenCalledWith("/dashboard/patrimonio/fe-1")
 	})
 })

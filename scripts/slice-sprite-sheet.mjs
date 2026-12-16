@@ -12,29 +12,32 @@
  *  2. decontaminates fringe pixels (un-mixes background bleed) — only when
  *     alpha was re-derived from color in step 1
  *  3. per grid cell: keeps only the largest connected blob (drops stray
- *     leaf/rock fragments that bled in from neighbouring cells)
+ *     leaf/rock fragments that bled in from neighbouring cells). With `all`,
+ *     keeps every blob but specks, for one drawing with detached parts (the
+ *     summit's clouds).
  *  4. tight-crops to that blob + padding, downscales for crisp small display
  *
- * Usage: node scripts/slice-sprite-sheet.mjs <input.png> <outDir> <cols> <rows> <prefix> [maxDim]
+ * Usage: node scripts/slice-sprite-sheet.mjs <input.png> <outDir> <cols> <rows> <prefix> [maxDim] [all]
  */
 import sharp from "sharp"
 import { mkdirSync } from "node:fs"
 import path from "node:path"
 
-const [, , input, outDir, colsArg, rowsArg, prefix, maxDimArg] = process.argv
+const [, , input, outDir, colsArg, rowsArg, prefix, maxDimArg, keepArg] = process.argv
 if (!input || !outDir || !colsArg || !rowsArg || !prefix) {
-	console.error("usage: slice-sprite-sheet.mjs <input.png> <outDir> <cols> <rows> <prefix> [maxDim]")
+	console.error("usage: slice-sprite-sheet.mjs <input.png> <outDir> <cols> <rows> <prefix> [maxDim] [all]")
 	process.exit(1)
 }
 const cols = Number(colsArg)
 const rows = Number(rowsArg)
 const maxDim = Number(maxDimArg) || 220
+const keepAll = keepArg === "all"
 
 const LOW = 10 // colour distance below this: fully transparent
 const HIGH = 34 // above this: fully opaque
 const PAD = 12 // px kept around the trimmed blob
 const SOLID = 24 // alpha considered "part of a blob" for connectivity
-const MIN_FRACTION = 0.04 // ignore blobs smaller than this share of the biggest
+const MIN_FRACTION = 0.002 // with `all`: drop blobs smaller than this share of the biggest (specks)
 
 mkdirSync(outDir, { recursive: true })
 
@@ -92,8 +95,10 @@ if (hasSourceAlpha) {
 const cellW = Math.floor(width / cols)
 const cellH = Math.floor(height / rows)
 
-/** Flood-fill connected components within a cell; return the largest one's pixel set + bbox. */
+/** Flood-fill connected components within a cell; return the largest one's pixel set + bbox
+ * (with `all`, every blob but specks, merged). */
 function largestBlob(cx, cy) {
+	const found = []
 	const seen = new Uint8Array(cellW * cellH)
 	const solid = (lx, ly) => rgba[((cy + ly) * width + (cx + lx)) * 4 + 3] >= SOLID
 	let best = null
@@ -125,10 +130,20 @@ function largestBlob(cx, cy) {
 					stack.push(nidx)
 				}
 			}
-			if (!best || pixels.length > best.pixels.length) best = { pixels, minX, minY, maxX, maxY }
+			const blob = { pixels, minX, minY, maxX, maxY }
+			found.push(blob)
+			if (!best || pixels.length > best.pixels.length) best = blob
 		}
 	}
-	return best
+	if (!keepAll || !best) return best
+	const kept = found.filter((b) => b.pixels.length >= best.pixels.length * MIN_FRACTION)
+	return {
+		pixels: kept.flatMap((b) => b.pixels),
+		minX: Math.min(...kept.map((b) => b.minX)),
+		minY: Math.min(...kept.map((b) => b.minY)),
+		maxX: Math.max(...kept.map((b) => b.maxX)),
+		maxY: Math.max(...kept.map((b) => b.maxY)),
+	}
 }
 
 let n = 0

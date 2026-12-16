@@ -49,6 +49,16 @@ import { useCurrencies } from "@/lib/hooks/use-currencies";
 import { useCreateTransfer } from "@/lib/hooks/use-create-transfer";
 import { TransferSideType, type TransferSide } from "@/lib/schemas/transfer";
 import { useProfile } from "@/lib/hooks/use-profile";
+import { GearStamp } from "@/components/mochila/gear-icons";
+import { mochilaPalette } from "@/components/mochila/palette";
+
+/** Whether this element takes typing, so the phone's keyboard is open while it has focus. */
+function isTextField(el: Element | null): boolean {
+	if (!el) return false;
+	if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
+	if (el instanceof HTMLInputElement) return !['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file'].includes(el.type);
+	return (el as HTMLElement).isContentEditable;
+}
 
 /**
  * @title Quick Spend Card used in home and asset
@@ -63,6 +73,8 @@ export default function QuickSpendCard({
 	financialElementId,
 	onCancel,
 	initialValues,
+	transferTo,
+	onTransfer,
 }: {
 	onAdd: (data: Movement) => void
 	initialType?: TxType
@@ -82,6 +94,13 @@ export default function QuickSpendCard({
 		/** ISO datetime for the movement's real date — enables "elegir fecha" and seeds it. */
 		date?: string
 	}
+	/**
+	 * Opens on "Transferencia" with this asset as the destination (and the amount, if given),
+	 * e.g. the Reserva: moving its money from the balance to «Mi reserva». Read once, at mount.
+	 */
+	transferTo?: { id: string; amount?: number }
+	/** runs after a transfer is made */
+	onTransfer?: () => void
 }) {
 	const { toast } = useToast();
 
@@ -362,6 +381,10 @@ export default function QuickSpendCard({
 
 	useEffect(() => {
 		if (typeof window === 'undefined' || window.innerWidth >= 768) return;
+		// While a field has focus the keyboard is open: moving the page now would push the
+		// field being typed in off the screen (typing the first digit used to scroll to "Gastar").
+		// The browser already keeps the focused field in view.
+		if (isTextField(document.activeElement)) return;
 		const refMap: Record<number, React.RefObject<HTMLElement | null>> = {
 			2: categoryRef,
 			3: descriptionRef,
@@ -376,13 +399,9 @@ export default function QuickSpendCard({
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			setDescriptionDone(true);
-			setTimeout(() => {
-				inputAmountRef.current?.scrollIntoView({
-					behavior: 'smooth',
-					block: 'center'
-				});
-				inputAmountRef.current?.focus();
-			}, 100);
+			// Focus right away, inside the key press: the keyboard stays open and the browser
+			// brings the field into view above it.
+			inputAmountRef.current?.focus();
 		} else {
 			clearErrors("tagName");
 		}
@@ -406,15 +425,10 @@ export default function QuickSpendCard({
 		}
 		setValue('tagName', t.name); // Update form amount too
 
-		// inputAmountRef.current?.focus()
-		// Mobile-friendly focus with scroll
-		setTimeout(() => {
-			inputAmountRef.current?.scrollIntoView({
-				behavior: 'smooth',
-				block: 'center'
-			});
-			inputAmountRef.current?.focus();
-		}, 100);
+		// Focus right away, inside the tap: iPhones only open the keyboard for a focus that
+		// comes from the tap itself (a delayed one left the field without a keyboard), and the
+		// browser brings the field into view above it.
+		inputAmountRef.current?.focus();
 
 		// match category and type to tag
 		const cat = cats.find((c) => c.id === t.categoryId)
@@ -478,9 +492,9 @@ export default function QuickSpendCard({
 	 * context (this asset, or the main balance) and another asset.
 	 *
 	 */
-	const [isTransferMode, setIsTransferMode] = useState(false)
-	const [transferDestId, setTransferDestId] = useState<string>("")
-	const [transferAmount, setTransferAmount] = useState("")
+	const [isTransferMode, setIsTransferMode] = useState(!!transferTo)
+	const [transferDestId, setTransferDestId] = useState<string>(transferTo?.id ?? "")
+	const [transferAmount, setTransferAmount] = useState(transferTo?.amount ? String(transferTo.amount) : "")
 	// amountTo: linked to transferAmount (same numeric value, 1:1) until the user edits it
 	// directly — once touched, it holds whatever the real converted amount actually was.
 	const [transferAmountTo, setTransferAmountTo] = useState("")
@@ -592,6 +606,7 @@ export default function QuickSpendCard({
 			setTransferAmount("");
 			setTransferAmountTo("");
 			setTransferAmountToTouched(false);
+			onTransfer?.();
 		} catch (error: any) {
 			console.error('Transfer submit error:', error);
 			toast({
@@ -602,10 +617,11 @@ export default function QuickSpendCard({
 		}
 	}
 
-	// If assets disappear while the tab is active (e.g. the last one gets deleted), fall back
+	// If assets disappear while the tab is active (e.g. the last one gets deleted), fall back.
+	// Only once the list has loaded: a card opened on "Transferencia" waits for it.
 	useEffect(() => {
-		if (isTransferMode && !hasAssets) setIsTransferMode(false);
-	}, [isTransferMode, hasAssets]);
+		if (isTransferMode && financialElementsData && !hasAssets) setIsTransferMode(false);
+	}, [isTransferMode, financialElementsData, hasAssets]);
 
 	/**
 	 *
@@ -674,13 +690,14 @@ export default function QuickSpendCard({
 								aria-selected={isTransferMode}
 								onClick={() => setIsTransferMode(true)}
 								className={cn(
-									"flex items-center justify-center gap-1.5 py-3 px-2 rounded-lg text-sm font-semibold transition-all border-2 md:py-4 md:px-6 md:text-lg",
+									"flex flex-col items-center justify-center gap-0.5 py-3 px-2 rounded-lg text-sm font-semibold transition-all border-2 sm:flex-row sm:gap-1.5 md:py-4 md:px-6 md:text-lg",
 									isTransferMode
 										? "bg-blue-50 border-blue-400 text-blue-900 shadow-md ring-2 ring-blue-200"
 										: "bg-secondary border-border text-muted-foreground hover:bg-muted",
 								)}
 							>
-								<ArrowLeftRight className="h-4 w-4" />
+								<ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+								<span className="sm:hidden">Transferir</span>
 								<span className="hidden sm:inline">Transferencia</span>
 							</button>
 						)}
@@ -695,7 +712,7 @@ export default function QuickSpendCard({
 						<div className="space-y-5 mt-4">
 							{/* Origin (fixed) -> Destination flow */}
 							<div className="flex items-stretch gap-2">
-								<div className="flex-1">
+								<div className="min-w-0 flex-1">
 									<Label className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground">
 										<Lock className="h-3 w-3" /> Desde
 									</Label>
@@ -714,7 +731,7 @@ export default function QuickSpendCard({
 									<ArrowRight className="h-5 w-5 text-gray-400" />
 								</div>
 
-								<div className="flex-1">
+								<div className="min-w-0 flex-1">
 									<Label className="mb-1.5 block text-xs text-muted-foreground">Hacia</Label>
 									{transferDest ? (
 										<div className="flex items-center gap-2 rounded-lg border-2 border-blue-500 bg-blue-50 p-3">
@@ -1040,7 +1057,12 @@ export default function QuickSpendCard({
 				newCatType={newCatType}
 
 				deleteCategory={deleteCategoryConfirmation}
-			// onSubmit={categorySubmit}
+				// the same stamps as the Mochila
+				renderIcon={(icon) => (
+					<span className={mochilaPalette}>
+						<GearStamp icon={icon} />
+					</span>
+				)}
 			/>
 		</Card>
 	)

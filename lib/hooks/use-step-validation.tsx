@@ -1,18 +1,25 @@
 import { useQuery } from "@tanstack/react-query"
-import { STEP_VALIDATORS } from "@/lib/map-validation-registry"
+import { MAP_CHECKS } from "@/lib/map-validation-registry"
 
-export function useStepValidation(stepId: string) {
-	const validator = STEP_VALIDATORS[stepId]
+/**
+ * Whether the app already sees what a step asks for (`check` from the step's `confirm`). No check:
+ * always valid. It asks again whenever the step is shown or the window gets focus (the person
+ * usually goes to another screen to do it); `poll` also asks every few seconds while it doesn't
+ * pass, for steps done right on the map (installing the app, turning on notifications).
+ */
+export function useStepValidation(check: string | undefined, { poll = false } = {}) {
+	const validator = check ? MAP_CHECKS[check] : undefined
 
 	const { data, isLoading } = useQuery({
-		queryKey: ["step-valid", stepId],
+		queryKey: ["map-check", check ?? "none"],
 		queryFn: validator ?? (() => Promise.resolve(true)),
-		staleTime: 30_000,
-		enabled: true,
+		staleTime: 0,
+		enabled: !!validator,
+		refetchInterval: (query) => (poll && query.state.data !== true ? 3000 : false),
 	})
 
 	return {
-		valid: data ?? !validator, // no validator = always valid; validator pending = false until resolved
+		valid: validator ? data === true : true,
 		isLoading: isLoading && !!validator,
 	}
 }

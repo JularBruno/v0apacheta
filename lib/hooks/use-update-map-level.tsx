@@ -1,27 +1,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { putUser } from '@/lib/actions/user'
 import { User } from '@/lib/schemas/user'
+import { MAP_VERSION, type MapRoute } from '@/lib/trail/map-route'
 
-export const DEFAULT_MAP_LEVEL = "1.0"
-
-/** Returns mapLevel, defaulting null/undefined to the first step */
-export function resolveMapLevel(mapLevel: string | null | undefined): string {
-	return mapLevel ?? DEFAULT_MAP_LEVEL
-}
-
+/**
+ * Saves where the user is on the map (in this map's ids, so with `mapVersion`), and the side of
+ * the fork once they've picked one.
+ */
 export function useUpdateMapLevel() {
 	const queryClient = useQueryClient()
 
 	return useMutation({
-		mutationFn: async (mapLevel: string) => {
-			const resolved = resolveMapLevel(mapLevel)
-			console.log("[useUpdateMapLevel] PUT mapLevel:", resolved)
-			return putUser({ mapLevel: resolved })
-		},
+		mutationFn: async ({ mapLevel, mapRoute }: { mapLevel: string; mapRoute?: MapRoute | null }) =>
+			putUser({ mapLevel, mapVersion: MAP_VERSION, ...(mapRoute ? { mapRoute } : {}) }),
 		onSuccess: (updatedUser) => {
-			console.log("[useUpdateMapLevel] success, new mapLevel:", updatedUser.mapLevel)
 			queryClient.setQueryData(['user-profile'], (old: User) =>
-				old ? { ...old, mapLevel: updatedUser.mapLevel } : updatedUser
+				old
+					? { ...old, mapLevel: updatedUser.mapLevel, mapRoute: updatedUser.mapRoute, mapVersion: updatedUser.mapVersion }
+					: updatedUser,
 			)
 		},
 		onError: (err) => {

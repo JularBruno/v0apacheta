@@ -23,7 +23,7 @@ describe("the month", () => {
 		// 22 days gone, 22.000 a day: 176.000 left lasts 8 nights, exactly the 8 left
 		expect(fogon({ ...base, budget: 660000, monthSpent: 484000 }).forecast).toEqual({ tone: "ok", text: "Te alcanza. A tu ritmo, la leña dura 8 noches y quedan 8." })
 		// 44.000 a day: 176.000 lasts 4 nights, runs out on the 27th
-		expect(fogon({ ...base, budget: 1144000, monthSpent: 968000 }).forecast).toEqual({ tone: "warn", text: "A tu ritmo, la leña se termina el 27. Para llegar al 30, gastá $22.000 por día." })
+		expect(fogon({ ...base, budget: 1144000, monthSpent: 968000 }).forecast).toEqual({ tone: "warn", text: "A tu ritmo, la leña se termina el 27." })
 		expect(fogon({ ...base, budget: 500000, monthSpent: 600000 }).forecast.text).toBe("Ya usaste todo el presupuesto de noviembre.")
 		expect(fogon({ ...base, monthIncome: 100000, monthSpent: 100000 }).forecast.text).toMatch(/Se terminó la leña/)
 		expect(fogon({ ...base, budget: 500000 }).forecast.text).toBe("Todavía no gastaste nada en noviembre.")
@@ -31,7 +31,7 @@ describe("the month", () => {
 	it("early in the month gives the day's share instead of a forecast from one day, in whole pesos", () => {
 		const f = fogon({ ...base, now: new Date(2026, 11, 1, 15, 0), monthIncome: 900000, monthSpent: 79800 })
 		expect(f.perDay).toBe(26458)
-		expect(f.forecast).toEqual({ tone: "ok", text: "Recién empieza diciembre: para llegar al 31, gastá hasta $26.458 por día." })
+		expect(f.forecast).toEqual({ tone: "ok", text: "Recién empieza diciembre: en unos días vas a saber si te alcanza." })
 	})
 	it("turns what's left into logs of firewood", () => {
 		expect(fogon({ ...base, budget: 1000000, monthSpent: 190000 }).logs).toBeCloseTo(5.4)
@@ -47,6 +47,10 @@ describe("the fire is the habit", () => {
 		expect(habitFrom([mv(22), mv(21)], NOW)).toEqual({ daysSince: 1, streak: 2 })
 		expect(habitFrom([mv(18)], NOW)).toEqual({ daysSince: 5, streak: 0 })
 		expect(habitFrom([], NOW)).toEqual({ daysSince: null, streak: 0 })
+		// stamped by the server a moment "ahead" of this page's clock: still today's
+		expect(habitFrom([{ createdAt: new Date(NOW.getTime() + 40_000).toISOString(), type: TxType.EXPENSE, amount: 1 }, mv(19)], NOW)).toEqual({ daysSince: 0, streak: 1 })
+		// really in the future (a date set ahead): not counted
+		expect(habitFrom([{ createdAt: new Date(NOW.getTime() + 864e5).toISOString(), type: TxType.EXPENSE, amount: 1 }, mv(19)], NOW)).toEqual({ daysSince: 4, streak: 0 })
 	})
 	it("names the fire by how long ago you logged", () => {
 		expect(fogon({ ...base, movements: [mv(23), mv(22)] }).habit).toMatchObject({ level: "lit", title: "Fogón encendido", sub: "Anotaste hoy · 2 noches seguidas" })

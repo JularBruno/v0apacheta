@@ -101,7 +101,7 @@
 	position: relative;
 	width: min(100%, 330px);
 	aspect-ratio: 360 / 400;
-	margin: 6px auto 34px;
+	margin: 6px auto 18px;
 }
 .packWrap > svg {
 	position: absolute;
@@ -166,24 +166,12 @@
 	color: var(--paper);
 	text-align: center;
 }
+/* the zipper's pulls, drawn at the pack's bottom corners (the buttons under the pack open it) */
 .pull {
 	position: absolute;
 	top: 88%;
 	translate: -50% -6px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 3px;
-	min-width: 44px;
-	padding: 0 2px 4px;
-	border: 0;
-	background: none;
-	color: var(--ink);
-	cursor: pointer;
-}
-.pull:disabled {
-	opacity: .55;
-	cursor: default;
+	pointer-events: none;
 }
 .pullG {
 	left: 18.9%;
@@ -199,22 +187,76 @@
 	border: 1.6px solid var(--ink);
 	box-shadow: 0 2px 0 rgba(45, 26, 14, .35);
 }
-.lbl {
-	padding: 2px 8px;
-	border-radius: 6px;
-	border: 1.5px solid var(--ink);
-	background: var(--paper);
-	font-size: 12px;
-	font-weight: 800;
-	white-space: nowrap;
-	box-shadow: 0 2px 0 rgba(45, 26, 14, .3);
+
+/* the two ways in, right under the pack: big, coloured, impossible to miss */
+.openRow {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
 }
+.openBtn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 60px;
+	padding: 8px 12px;
+	border: 2.5px solid var(--ink);
+	border-radius: 16px;
+	color: var(--ink);
+	font-size: 1.125rem;
+	font-weight: 800;
+	line-height: 1.1;
+	box-shadow: 0 4px 0 var(--ink);
+	cursor: pointer;
+	transition: translate .08s ease-out, box-shadow .08s ease-out, background-color .15s;
+}
+.openBtn:active:not(:disabled) {
+	translate: 0 3px;
+	box-shadow: 0 1px 0 var(--ink);
+}
+.openBtn:disabled {
+	opacity: .55;
+	cursor: default;
+}
+.openG {
+	background: var(--peach);
+}
+.openG:hover:not(:disabled) {
+	background: #d8835f;
+}
+.openI {
+	background: var(--teal);
+}
+.openI:hover:not(:disabled) {
+	background: var(--teal-hover);
+}
+/* the − / + badge on those buttons and on the switch inside */
+.sign {
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	border: 2px solid var(--ink);
+	background: var(--paper);
+}
+.sign svg {
+	width: 15px;
+	height: 15px;
+	fill: none;
+	stroke: var(--ink);
+	stroke-width: 2.6;
+	stroke-linecap: round;
+}
+
 .patch:active,
 .gear:active,
 .sug:active,
 .catChip:active,
-.pull:active,
-.hpull:active {
+.typeBtn:active,
+.newCat:active {
 	scale: .96;
 }
 
@@ -240,6 +282,7 @@
 	border-radius: 8px 8px 46px 46px;
 	padding: 16px 18px 18px;
 	transform-origin: 50% 0;
+	scroll-margin: 12px;
 }
 .zip {
 	position: absolute;
@@ -425,11 +468,6 @@
 	display: flex;
 	align-items: center;
 	min-height: 44px;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: var(--ink);
-	cursor: pointer;
 }
 .slider {
 	width: 15px;
@@ -444,13 +482,12 @@
 	height: 3px;
 	background: var(--ink);
 }
-.hpull[aria-pressed="true"] .lbl {
-	background: var(--teal);
-}
 
 .ticket {
 	position: relative;
 	z-index: 1;
+	/* scrolled to after a save: the strap above it shows too */
+	scroll-margin: 40px 0 16px;
 	margin: -21px 6px 14px;
 	padding: 18px 12px 8px;
 	rotate: -.6deg;
@@ -492,6 +529,35 @@
 	padding: 4px 6px;
 	font-size: .8125rem;
 }
+.ticket li {
+	flex-wrap: wrap;
+}
+/* the API hasn't answered yet: the line is already on the ticket */
+.lineSaving {
+	padding: 4px 6px;
+	font-size: .8125rem;
+	font-weight: 700;
+	color: var(--ink-soft);
+	animation: lineSaving 1.2s ease-in-out infinite alternate;
+}
+@keyframes lineSaving {
+	from { opacity: .45; }
+	to { opacity: 1; }
+}
+/* it didn't reach the API: the line stays, with a way to send it again */
+.lineFailed {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 4px;
+	padding-left: 2px;
+	font-size: .8125rem;
+	font-weight: 700;
+	color: #a5502f;
+}
+.lineFailed > span {
+	flex: 1;
+}
 .fresh {
 	animation: fresh 1.6s ease-out;
 }
@@ -512,18 +578,82 @@
 	margin: 0;
 }
 
+/* Gastos | Ingresos, the first thing inside the open pack */
+.typeSwitch {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 12px;
+	padding: 5px;
+	border: 1.5px solid rgba(239, 227, 196, .2);
+	border-radius: 16px;
+	background: rgba(0, 0, 0, .3);
+}
+.typeBtn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 52px;
+	padding: 6px 10px;
+	border: 2px solid transparent;
+	border-radius: 12px;
+	background: none;
+	color: var(--text);
+	font-size: 1.0625rem;
+	font-weight: 800;
+	cursor: pointer;
+}
+.typeBtn:hover {
+	background: rgba(239, 227, 196, .08);
+}
+.typeBtn .sign {
+	width: 26px;
+	height: 26px;
+	border-color: currentColor;
+	background: none;
+}
+.typeBtn .sign svg {
+	stroke: currentColor;
+}
+.typeBtn[aria-pressed="true"] {
+	border-color: var(--ink);
+	color: var(--ink);
+	box-shadow: 0 3px 0 rgba(0, 0, 0, .45);
+}
+.typeBtn[aria-pressed="true"] .sign {
+	border-color: var(--ink);
+	background: var(--paper);
+}
+.typeG[aria-pressed="true"] {
+	background: var(--peach);
+}
+.typeI[aria-pressed="true"] {
+	background: var(--teal);
+}
 .interiorHead {
 	display: flex;
 	justify-content: space-between;
-	align-items: baseline;
+	align-items: center;
 	gap: 8px;
+	min-height: 40px;
 	margin-bottom: 10px;
 }
-.interiorHead h3 {
-	margin: 0;
-	font-size: 1.0625rem;
-	font-weight: 800;
+.newCat {
+	flex: none;
+	min-height: 40px;
+	padding: 6px 14px;
+	border: 1.5px dashed var(--text-dim);
+	border-radius: 999px;
+	background: none;
 	color: var(--text);
+	font-size: .875rem;
+	font-weight: 800;
+	cursor: pointer;
+}
+.newCat:hover {
+	border-style: solid;
+	background: rgba(239, 227, 196, .08);
 }
 .interiorHead span {
 	font-size: .8125rem;
@@ -582,6 +712,8 @@
 	display: flex;
 	gap: 4px;
 	overflow-x: auto;
+	/* the row scrolls inside the pack: its width must never push the page wider */
+	contain: inline-size;
 	padding: 6px 2px 2px;
 	scrollbar-width: none;
 }
@@ -632,8 +764,8 @@
 	box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(45, 26, 14, .22);
 }
 .stamp svg {
-	width: 58%;
-	height: 58%;
+	width: 66%;
+	height: 66%;
 	fill: none;
 	stroke: currentColor;
 	stroke-width: 1.6;
@@ -644,6 +776,13 @@
 	width: 52%;
 	height: 52%;
 }
+/* the gear's hand colouring (gear-icons.tsx): one accent per drawing, paper to cover what's behind */
+.stamp .tEmber { fill: var(--ember); }
+.stamp .tTeal { fill: var(--teal); }
+.stamp .tPeach { fill: #df9472; }
+.stamp .tMoss { fill: #b3bb78; }
+.stamp .tPaper { fill: var(--paper); }
+.stamp .tInk { fill: currentColor; }
 
 /* ---------- the front panel: pockets sewn on its inside ---------- */
 .panelHead {
@@ -787,6 +926,7 @@
 	display: flex;
 	gap: 6px;
 	overflow-x: auto;
+	contain: inline-size;
 	padding-bottom: 2px;
 	scrollbar-width: none;
 }
@@ -855,10 +995,11 @@
 .strap::after {
 	right: 3px;
 }
+/* the watch takes the strap's whole width (taller, easier to read); its buttons go in a row below */
 .watchRow {
 	display: flex;
+	flex-direction: column;
 	gap: 8px;
-	align-items: center;
 }
 .watch {
 	position: relative;
@@ -872,17 +1013,17 @@
 }
 .watchText {
 	font-family: var(--font-sans), sans-serif;
-	font-size: 7px;
+	font-size: 8px;
 	font-weight: 800;
 }
 .watchSide {
 	display: flex;
-	flex-direction: column;
-	gap: 6px;
+	gap: 10px;
 }
 .wbtn {
-	min-width: 58px;
-	min-height: 38px;
+	flex: 1;
+	min-width: 60px;
+	min-height: 46px;
 	padding: 6px 10px;
 	border-radius: 10px;
 	border: 1px solid #000;
@@ -902,8 +1043,8 @@
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: 14%;
-	height: 52%;
+	width: 16%;
+	height: 28%;
 	border: 0;
 	border-radius: 12px;
 	background: transparent;
@@ -927,7 +1068,7 @@
 }
 .lcdDay {
 	font-family: var(--font-mono), ui-monospace, monospace;
-	font-size: 11px;
+	font-size: 15px;
 	font-weight: 600;
 	fill: var(--lcd-ink);
 }
@@ -1078,7 +1219,8 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.colon,
-	.fresh {
+	.fresh,
+	.lineSaving {
 		animation: none;
 	}
 	.key,

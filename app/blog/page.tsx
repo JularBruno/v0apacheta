@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
+import Link from "next/link"
+import Breadcrumbs from "@/components/content/breadcrumbs"
+import { caveat } from "@/components/content/caveat"
 import CommunitySection from "@/components/content/community-section"
-import ContentCard from "@/components/content/content-card"
-import ContentIndexLayout from "@/components/content/index-layout"
+import CuadernitoIndex from "@/components/content/cuadernito-index"
+import JsonLd from "@/components/content/json-ld"
 import { listByKind } from "@/lib/content/registry"
-import { buildPageMetadata } from "@/lib/content/seo"
-import { CATEGORY_LABELS, type BlogCategory } from "@/lib/content/types"
+import { breadcrumbJsonLd, buildPageMetadata } from "@/lib/content/seo"
+import { sectionCrumbs } from "@/lib/content/urls"
 
 export const dynamic = "force-static"
 
@@ -15,51 +18,39 @@ export const metadata: Metadata = buildPageMetadata({
 	path: "/blog",
 })
 
-const CATEGORY_ORDER: BlogCategory[] = ["economia", "pensar-argentino", "apacheta", "random"]
-
+/** The Cuadernito's index: the parchment header with its tabs, then a plain list of posts and Comunidad. */
 export default function BlogIndexPage() {
-	const posts = listByKind("post")
-	const groups = CATEGORY_ORDER.map((category) => ({
-		category,
-		posts: posts.filter((post) => post.category === category),
-	})).filter((group) => group.posts.length > 0)
+	const crumbs = sectionCrumbs("post")
 
 	return (
-		<ContentIndexLayout
-			section="post"
-			title="Cuadernito de Apacheta"
-			intro="Economía explicada simple, finanzas personales y novedades de la app, pensado para Argentina."
-		>
-			{groups.length === 0 ? (
-				<p className="text-muted-foreground">Pronto vas a encontrar artículos acá.</p>
-			) : (
-				<>
-					<nav aria-label="Categorías" className="flex flex-wrap gap-2">
-						{groups.map((group) => (
-							<a
-								key={group.category}
-								href={`#${group.category}`}
-								className="rounded-full bg-muted px-3 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-							>
-								{CATEGORY_LABELS[group.category]} ({group.posts.length})
-							</a>
-						))}
-					</nav>
-					{groups.map((group) => (
-						<section key={group.category} id={group.category} aria-labelledby={`${group.category}-heading`} className="scroll-mt-20">
-							<h2 id={`${group.category}-heading`} className="text-2xl font-bold tracking-tight text-foreground">
-								{CATEGORY_LABELS[group.category]}
-							</h2>
-							<div className="mt-4 grid gap-4 sm:grid-cols-2">
-								{group.posts.map((post) => (
-									<ContentCard key={post.slug} meta={post} />
-								))}
-							</div>
-						</section>
-					))}
-				</>
-			)}
-			<CommunitySection />
-		</ContentIndexLayout>
+		<div className="min-h-screen bg-background">
+			<CuadernitoIndex
+				posts={listByKind("post")}
+				brand={
+					<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+						<p className={`${caveat.className} text-[40px] font-bold leading-none text-[#2d1a0e]`}>Cuadernito</p>
+						<p className="text-[13px] text-[#5a4636]">
+							Parte de{" "}
+							<Link href="/" className="font-bold text-[#2d1a0e] hover:underline">
+								Apacheta
+							</Link>
+							, la app de finanzas personales para Argentina.
+						</p>
+					</div>
+				}
+				intro={
+					<>
+						<Breadcrumbs crumbs={crumbs} />
+						<h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Cuadernito</h1>
+					</>
+				}
+				after={
+					<div className="mt-14">
+						<CommunitySection />
+					</div>
+				}
+			/>
+			<JsonLd data={[breadcrumbJsonLd(crumbs)]} />
+		</div>
 	)
 }

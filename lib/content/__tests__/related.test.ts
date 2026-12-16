@@ -9,6 +9,12 @@ describe("getRelated", () => {
 		expect(posts.map((p) => p.slug)).toEqual(["otro"])
 	})
 
+	test("never suggests a hidden entry, even a pinned one", () => {
+		const pinnedCurrent = makeMeta({ slug: "actual", pinnedRelated: ["oculto"] })
+		const { posts } = getRelated([pinnedCurrent, makeMeta({ slug: "oculto", hidden: true }), makeMeta({ slug: "visible" })], "actual")
+		expect(posts.map((p) => p.slug)).toEqual(["visible"])
+	})
+
 	test("pinned slugs come first even when less relevant", () => {
 		const pinnedCurrent = makeMeta({ slug: "actual", tags: ["inflacion"], pinnedRelated: ["irrelevante"] })
 		const relevant = makeMeta({ slug: "relevante", tags: ["inflacion"] })
@@ -26,14 +32,14 @@ describe("getRelated", () => {
 
 	test("same category breaks a tag tie before recency", () => {
 		const sameCategory = makeMeta({ slug: "misma-categoria", tags: [], category: "economia", publishedAt: "2026-01-01" })
-		const otherCategory = makeMeta({ slug: "otra-categoria", tags: [], category: "random", publishedAt: "2026-09-01" })
+		const otherCategory = makeMeta({ slug: "otra-categoria", tags: [], category: "fauna", publishedAt: "2026-09-01" })
 		const { posts } = getRelated([current, otherCategory, sameCategory], "actual")
 		expect(posts.map((p) => p.slug)).toEqual(["misma-categoria", "otra-categoria"])
 	})
 
 	test("falls back to newest first when nothing matches", () => {
-		const a = makeMeta({ slug: "a", tags: ["x"], category: "random", publishedAt: "2026-02-01" })
-		const b = makeMeta({ slug: "b", tags: ["y"], category: "random", publishedAt: "2026-08-01" })
+		const a = makeMeta({ slug: "a", tags: ["x"], category: "fauna", publishedAt: "2026-02-01" })
+		const b = makeMeta({ slug: "b", tags: ["y"], category: "fauna", publishedAt: "2026-08-01" })
 		const { posts } = getRelated([current, a, b], "actual")
 		expect(posts.map((p) => p.slug)).toEqual(["b", "a"])
 	})

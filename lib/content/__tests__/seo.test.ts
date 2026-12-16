@@ -29,6 +29,11 @@ describe("buildMetadata", () => {
 		expect(metadata.twitter).toMatchObject({ card: "summary_large_image" })
 	})
 
+	test("a listed post has no robots rule, a hidden one is noindex", () => {
+		expect(buildMetadata(makeMeta({})).robots).toBeUndefined()
+		expect(buildMetadata(makeMeta({ hidden: true })).robots).toEqual({ index: false, follow: true })
+	})
+
 	test("uses updatedAt for modifiedTime when present", () => {
 		const metadata = buildMetadata(makeMeta({ publishedAt: "2026-09-01", updatedAt: "2026-09-20" }))
 		expect(metadata.openGraph).toMatchObject({ modifiedTime: "2026-09-20" })

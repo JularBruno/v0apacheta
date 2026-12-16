@@ -1,18 +1,21 @@
 "use client"
 
-import { useMemo, useState, type Ref } from "react"
+import { useImperativeHandle, useMemo, useRef, useState, type Ref } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { useDashboard } from "@/app/dashboard/dashboardContext"
 import { QuickSpendCategoryDialogs } from "@/components/movements/quick-spend-category-dialogs"
+import { ReservaDialog } from "@/components/reserva/reserva-dialog"
 import { useCreateMovement } from "@/lib/hooks/use-create-movements"
 import { useDeleteMovement } from "@/lib/hooks/use-delete-movement"
 import { TxType } from "@/lib/schemas/definitions"
 import type { Movement } from "@/lib/schemas/movement"
 
+import { GearStamp } from "./gear-icons"
 import { toMochilaCategories, toMochilaTags, toMovement } from "./mochila-mappers"
 import type { MochilaEntry } from "./mochila-model"
 import { MochilaView, type MochilaHandle } from "./mochila-view"
+import { mochilaPalette } from "./palette"
 
 /**
  * The Mochila wired to the dashboard: categories, tags and this month's budgets from
@@ -40,6 +43,12 @@ export default function Mochila({
 	const deleteMovement = useDeleteMovement()
 	const queryClient = useQueryClient()
 	const [createType, setCreateType] = useState<TxType | null>(null)
+	const [reserveOpen, setReserveOpen] = useState(false)
+	const viewRef = useRef<MochilaHandle>(null)
+	useImperativeHandle(ref, () => ({
+		open: (type) => viewRef.current?.open(type),
+		pick: (categoryId) => viewRef.current?.pick(categoryId),
+	}), [])
 
 	const categories = useMemo(() => toMochilaCategories(cats, budgetedCats), [cats, budgetedCats])
 	const tags = useMemo(() => toMochilaTags(allTags), [allTags])
@@ -59,7 +68,7 @@ export default function Mochila({
 	return (
 		<>
 			<MochilaView
-				ref={ref}
+				ref={viewRef}
 				categories={categories}
 				tags={tags}
 				loading={loadingCats || loadingTags}
@@ -67,7 +76,10 @@ export default function Mochila({
 				onUndo={onUndo}
 				onClose={onClose}
 				onCreateCategory={setCreateType}
+				// the Reserva moves money out of the main balance: not offered on an asset's pack
+				onReserve={financialElementId ? undefined : () => setReserveOpen(true)}
 			/>
+			{!financialElementId && <ReservaDialog open={reserveOpen} onOpenChange={setReserveOpen} />}
 			<QuickSpendCategoryDialogs
 				allTags={allTags}
 				showCreateCategory={createType !== null}
@@ -79,6 +91,15 @@ export default function Mochila({
 				showManageCategories={false}
 				setShowManageCategories={() => {}}
 				deleteCategory={() => {}}
+				// the new category opens right away, ready to log in it
+				onCreated={(category) => {
+					if (category.id) viewRef.current?.pick(category.id)
+				}}
+				renderIcon={(icon) => (
+					<span className={mochilaPalette}>
+						<GearStamp icon={icon} />
+					</span>
+				)}
 			/>
 		</>
 	)

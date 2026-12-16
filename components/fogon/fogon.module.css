@@ -1,10 +1,20 @@
 /* El fogón: the first page. A night band holds the month (what's left, a day's share, the
-   nights, the forecast), the fire (the habit) and the firewood (the money), with the two
-   quick actions. Below it, the Mochila to log, and "Junto al fuego" with the notes.
-   The band keeps a slot (.scene) for the illustrated fire and woodpile that will come later;
-   until then it shows them as two plain status lines.
+   nights, the forecast), the fire (the habit) and the firewood (the money). Then the
+   Mochila to log, and "Junto al fuego" with the notes.
+   At the band's foot, the camp (.scene): the bonfire engraving (fire.tsx) with its two cards
+   standing on its lower corners, the habit on the left and the firewood on the right, and
+   the flames rising in the gap between them. The fire's level also warms the cards' inner
+   edges (--glow), so the light seems to come from it.
    It takes the Mochila's palette (mochilaPalette on the root): --text, --text-dim, --ember,
-   --peach, --teal, --paper, --ink. */
+   --peach, --teal, --paper, --ink.
+
+   Three widths, measured on the page itself (container "fogon"):
+   - narrow (< 640px): band, Mochila and notes stacked; the band is tighter and keeps its two
+     quick actions, which open the pack further down.
+   - medium (640–919px): same stack; from 700px the Mochila and the notes share the row
+     under the band.
+   - wide (≥ 920px): the Mochila stands beside the band and the notes sit under the band, so
+     the month and the pack share the first screen; the band's quick actions hide. */
 
 .page {
 	--night: #110a0d;
@@ -12,8 +22,22 @@
 	--line: rgba(239, 227, 196, .16);
 
 	display: grid;
+	/* minmax(0, …): a wide row inside the Mochila scrolls in place instead of widening the page */
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "sky" "pack" "notes";
 	gap: 20px;
+	align-items: start;
 	padding-bottom: 32px;
+}
+.sky {
+	grid-area: sky;
+}
+.pack {
+	grid-area: pack;
+	scroll-margin-top: 72px;
+}
+.side {
+	grid-area: notes;
 }
 
 /* ---------- the night band ---------- */
@@ -30,12 +54,6 @@
 		radial-gradient(60% 60% at 10% 0%, rgba(122, 175, 167, .08), transparent 70%),
 		linear-gradient(var(--night), var(--night-2));
 	box-shadow: 0 18px 50px rgba(17, 10, 13, .25);
-}
-@container fogon (min-width: 760px) {
-	.sky {
-		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-		align-items: end;
-	}
 }
 
 .eyebrow {
@@ -71,17 +89,18 @@
 	font-weight: 800;
 }
 
-/* the nights of the month: past ones dim, tonight lit */
+/* the nights of the month, on one line: past ones dim, tonight lit. On a narrow band the
+   stars shrink a little rather than leave one or two alone on a second line. */
 .nights {
 	display: flex;
-	flex-wrap: wrap;
+	align-items: center;
 	gap: 3px;
 	margin-top: 14px;
 }
 .night {
-	width: 8px;
-	height: 8px;
-	flex: none;
+	flex: 0 1 8px;
+	min-width: 4px;
+	aspect-ratio: 1;
 	background: var(--text);
 	clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
 }
@@ -123,43 +142,80 @@
 	box-shadow: 0 0 10px var(--peach);
 }
 
-/* the slot for the illustrated fire and woodpile; for now, their two status lines */
+/* the camp: the bonfire behind, centred, spanning both rows; the two cards share the bottom
+   row (always the same height) and stand on its lower corners. The gap between the cards is
+   where the flames and their bed show. */
 .scene {
+	--glow: .3;
+
 	display: grid;
-	gap: 10px;
-	align-content: end;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	grid-template-rows: 1fr auto;
+	column-gap: clamp(84px, 30%, 150px);
+}
+.scene[data-level="lit"] {
+	--glow: 1;
+}
+.scene[data-level="calm"] {
+	--glow: .75;
+}
+.scene[data-level="low"] {
+	--glow: .5;
+}
+.fireArt {
+	grid-column: 1 / -1;
+	grid-row: 1 / span 2;
+	justify-self: center;
+	align-self: end;
+	width: min(100%, 320px);
+}
+.fire {
+	grid-column: 1;
+	grid-row: 2;
+}
+.wood {
+	grid-column: 2;
+	grid-row: 2;
 }
 .status {
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	gap: 12px;
-	align-items: center;
-	padding: 12px 14px;
+	align-content: center;
+	gap: 2px;
+	min-height: 68px;
+	padding: 10px 14px;
 	border-radius: 14px;
 	border: 1px solid var(--line);
-	background: rgba(239, 227, 196, .05);
+	/* dark glass: the engraving shows faintly through, the words stay readable */
+	background: rgba(17, 10, 13, .74);
+	-webkit-backdrop-filter: blur(2px);
+	backdrop-filter: blur(2px);
+	position: relative;
+	z-index: 1;
+	transition: box-shadow .9s ease-out;
 }
-.status svg {
-	width: 40px;
-	height: 40px;
+/* each card's edge facing the fire catches its light */
+.fire {
+	text-align: right;
+	justify-items: end;
+	box-shadow: inset -18px 0 22px -16px rgba(240, 162, 74, calc(.55 * var(--glow)));
+}
+.wood {
+	box-shadow: inset 18px 0 22px -16px rgba(240, 162, 74, calc(.55 * var(--glow)));
 }
 .statusTitle {
 	font-size: .75rem;
 	font-weight: 800;
-	letter-spacing: .14em;
+	letter-spacing: .1em;
+	line-height: 1.3;
 	text-transform: uppercase;
 }
 .statusSub {
 	font-size: .875rem;
 	font-weight: 500;
+	line-height: 1.35;
 	color: var(--text-dim);
 }
-.fire[data-level="lit"] .statusTitle {
-	color: var(--ember);
-}
-.fire[data-level="embers"] svg {
-	opacity: .45;
-}
+.scene[data-level="lit"] .fire .statusTitle,
 .wood .statusTitle {
 	color: var(--ember);
 }
@@ -198,20 +254,7 @@
 	background: rgba(239, 227, 196, .15);
 }
 
-/* ---------- below the band: the Mochila and the notes ---------- */
-.below {
-	display: grid;
-	gap: 20px;
-	align-items: start;
-}
-@container fogon (min-width: 900px) {
-	.below {
-		grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-	}
-}
-.pack {
-	scroll-margin-top: 72px;
-}
+/* ---------- the notes, "Junto al fuego" ---------- */
 .notesHead {
 	margin: 0 0 10px;
 	font-size: .75rem;
@@ -292,4 +335,66 @@
 
 .root {
 	container: fogon / inline-size;
+}
+
+/* the width-specific rules come last, so they win over the base rules above */
+
+/* medium: the band across the top, the Mochila and the notes side by side under it */
+@container fogon (min-width: 700px) and (max-width: 919.98px) {
+	.page {
+		grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+		grid-template-areas: "sky sky" "pack notes";
+	}
+}
+
+/* wide: the Mochila beside the band, the notes under the band */
+@container fogon (min-width: 920px) {
+	.page {
+		grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+		grid-template-areas: "sky pack" "notes pack";
+		/* the band keeps its height; the notes take whatever the pack leaves */
+		grid-template-rows: auto 1fr;
+	}
+	/* the Mochila's own Gastos and Ingresos are right beside the band */
+	.actions {
+		display: none;
+	}
+}
+
+/* a phone: the band gets tighter, so the quick actions stay on the first screen */
+@container fogon (max-width: 639.98px) {
+	.sky {
+		gap: 14px;
+	}
+	.eyebrow {
+		font-size: .6875rem;
+	}
+	.label {
+		margin-top: 6px;
+	}
+	.nights {
+		margin-top: 10px;
+	}
+	.forecast {
+		margin-top: 10px;
+		padding: 8px 11px;
+		font-size: .875rem;
+	}
+	.scene {
+		gap: 6px;
+	}
+	.status {
+		min-height: 60px;
+		padding: 8px 10px;
+	}
+	.statusTitle {
+		font-size: .6875rem;
+		letter-spacing: .08em;
+	}
+	.statusSub {
+		font-size: .75rem;
+	}
+	.btn {
+		flex: 1 1 auto;
+	}
 }

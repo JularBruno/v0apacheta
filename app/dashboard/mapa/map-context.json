@@ -1,7 +1,17 @@
 {
 	"meta": {
-		"description": "Teaching context for the Apacheta financial journey map. Defines philosophy, principles, step structure, validation logic, and notification plan.",
-		"lastUpdated": "2026-06-11"
+		"description": "Los pasos del mapa del dashboard (/dashboard/mapa), etapa por etapa. Fuente: docs/communication/map-steps.md (v1, 2026-12-16). Cada etapa es un capítulo del sendero de la landing (lib/trail/chapters.ts); las dos con `route` son los lados del desvío. El lado lo decide el Patrimonio cargado en el último paso de Casas nuevas: con una deuda (un saldo negativo), La cuesta del perro; si no, el Sendero Norte.",
+		"version": 2,
+		"lastUpdated": "2026-12-16",
+		"fields": {
+			"kind": "hacer | usar la app | principio | radar | cierre",
+			"lesson": "lo que la persona entiende después del paso",
+			"action": "qué hace, en la app",
+			"confirm": "cómo se completa. check: lo ve la app (lib/map-validation-registry.ts), con hint mientras no. primary: el texto del botón que espera al check (por defecto Continuar). buttons: la persona lo dice. later: el check que falta cuando la app no lo puede ver todavía",
+			"ifStuck": "cuándo cambiar de método (no de meta)",
+			"tools": "links a las pantallas de la app",
+			"replaces": "ids del mapa anterior cuyo contenido vive acá (para traducir el paso guardado de cada usuario)"
+		}
 	},
 	"metaphor": {
 		"apacheta": "A stone cairn left by travelers on the trails of the Sierras Cordobesas. Near Córdoba city — where the humid pampa meets the foot of the Sierras Chicas — hikers place a stone on existing cairns as they pass: an offering, a mark of progress, a signal to those who follow that the path is real. In Apacheta the app, each milestone is one of these cairns: a marker you build by taking real financial actions, visible proof that you moved forward.",
@@ -32,494 +42,6 @@
 		"noShaming": "La deuda no es un fracaso moral. Gastar no es debilidad. El mapa arranca desde donde el usuario está, no desde donde debería haber estado.",
 		"progressTracking": "Cada paso tiene una condición de validación. Para pasos conceptuales sin acción verificable en la API, el usuario confirma con un botón 'Entendido, siguiente apacheta'. El progreso se guarda en localStorage por stepId en primera instancia, migrable a API."
 	},
-	"stages": [
-		{
-			"id": "stage-1",
-			"chapter": "Capítulo 1: Conoce el camino",
-			"tagline": "El primer paso es mirar.",
-			"principle": "No podés mejorar lo que no ves. Antes de cualquier plan, hay que saber dónde está el dinero.",
-			"appFeatures": [
-				"inicio"
-			],
-			"steps": [
-				{
-					"stepId": "1.0",
-					"type": "major",
-					"title": "Primera Apacheta",
-					"description": "**Bienvenido al camino. Acá empieza todo.**",
-					"longDescription": "**El mapa** te va a guiar en tu camino financiero. Con el tiempo vas a tener una imagen más clara de cómo manejás tu dinero — frustraciones incluidas. **El siguiente paso**: instalá la app y activá las notificaciones para que el camino te acompañe.",
-					"component": "install-app",
-					"validation": {
-						"type": "pwa_or_acknowledged",
-						"apiCheck": "getSubscriptionNotifications() retorna 1 o más resultados (suscripción push existe)",
-						"fallback": "Botón 'Ya lo hice, continuar' si el usuario no quiere notificaciones ahora"
-					}
-				},
-				{
-					"stepId": "1.1",
-					"type": "major",
-					"title": "Empezá a registrar",
-					"description": "El que no sabe guardar es pobre aunque etc.",
-					"longDescription": "La mayoría de las personas no sabe a dónde va su dinero. Anotar cada movimiento — por pequeño que sea — cambia eso. Este hábito, sostenido en el tiempo, va a cambiar cómo tomás decisiones con el dinero.",
-					"appInstruction": "Seguí los sub-pasos para configurar tu punto de partida.",
-					"validation": {
-						"type": "children_completed",
-						"description": "Completado cuando todos los sub-pasos 1.1.1 a 1.1.4 están completos."
-					}
-				},
-				{
-					"stepId": "1.1.1",
-					"type": "minor",
-					"title": "Conocé el Centro de Ayuda",
-					"description": "Si en algún momento no sabés cómo seguir, está ahí.",
-					"longDescription": "Antes de arrancar. Existe un Centro de Ayuda dentro de la app. Ahí encontrás explicaciones de cada paso del mapa, instrucciones detalladas de cada función, y respuestas a las preguntas más frecuentes. No es obligatorio leerlo todo ahora — es un recurso para cuando surjan dudas en el camino.",
-					"appInstruction": "Menú lateral → Ayuda. Está siempre disponible, en cualquier momento del recorrido.",
-					"validation": {
-						"type": "acknowledged",
-						"button": "Entendido, siguiente apacheta"
-					}
-				},
-				{
-					"stepId": "1.1.2",
-					"type": "minor",
-					"component": "income-with-import",
-					"title": "Anotá tu balance",
-					"description": "¿Cuánto entra este mes? Ese es el techo de todo lo demás.",
-					"longDescription": "Lo ideal es arrancar con todos tus movimientos del mes: revisá el historial de tu banco y sumá lo que recordés en efectivo. Si ya tenías algo anotado en un Excel, podés importarlo directo. Y si eso se siente como demasiado por ahora, anotá solo tu saldo actual — después te recordamos seguir registrando.",
-					"appInstruction": "Importar desde Excel: usá el botón de importar para subir tus movimientos ya anotados.\n\nMigrar con IA: muchos bancos y billeteras ya tienen su propio asistente de IA (por ejemplo, en Mercado Pago hay una estrella brillante en el centro-izquierda de la pantalla que abre el chat de Mercado Pago IA) — copiá el prompt que te damos, pegalo ahí, y cargá los movimientos que te devuelva uno por uno.\n\nCargar manualmente: Inicio → Anotá tu movimiento → tipo Ingreso o Gasto → elegí o creá una categoría → ingresá el monto con la fecha correcta.\n\nSolo el saldo: poné tu balance actual en el banco y empezá desde hoy.",
-					"validation": {
-						"type": "api",
-						"apiCheck": "Al menos 1 movimiento de tipo 'income' este mes",
-						"prereq": "user.balance !== 0 (1.1.1 completo)"
-					}
-				},
-				{
-					"stepId": "1.1.3",
-					"type": "minor",
-					"title": "Seguí registrando",
-					"description": "El hábito empieza acá: **anotá 5 movimientos para continuar**.",
-					"longDescription": "Un día de registro no sirve. Una semana ya empieza a revelar algo. Un mes te da un cuadro completo. El desafío ahora es sostener el hábito: anotar cada gasto el día que sucede, no a fin de mes de memoria. Para pasar al siguiente paso necesitás tener al menos 5 movimientos registrados — no importa si son de hoy o de días anteriores.",
-					"appInstruction": "Inicio → tarjeta de registro rápido → anotá cada gasto con su categoría y fecha. Necesitás 5 movimientos registrados para continuar.\n\nSi querés que la app te recuerde: Configuración → Notificaciones → recordatorio diario.",
-					"notificationNote": "Las notificaciones se configuran en la página de Configuración, no inline en este paso. El usuario puede activarlas o desactivarlas cuando quiera.",
-					"validation": {
-						"type": "api",
-						"apiCheck": "5 o más movimientos de tipo 'expense' registrados en total"
-					}
-				},
-				{
-					"stepId": "1.2",
-					"type": "chapter",
-					"title": "Gastá menos de lo que ganás",
-					"description": "La regla de la abuela. La única regla que importa.",
-					"longDescription": "Esto no es matemática. Es comportamiento. Si gastás más de lo que ganás — aunque sea poquito, aunque sea en cuotas — estás construyendo una deuda que crece sola. Si gastás menos, tenés un sobrante. Y ese sobrante es el material con el que se construye cualquier libertad financiera. No hay app, ni inversión, ni truco que reemplace esta regla. Todo lo demás que vas a aprender en este camino es una técnica para aplicarla mejor.",
-					"appInstruction": "Revisá tu balance en Inicio. ¿Tu balance creció o bajó desde que empezaste a registrar?",
-					"validation": {
-						"type": "acknowledged",
-						"button": "Entendido, siguiente apacheta"
-					}
-				}
-			]
-		},
-		{
-			"id": "stage-2",
-			"chapter": "Capítulo 2: Presupuesto — Gestiona tus recursos",
-			"tagline": "Dale un nombre a cada peso antes de gastarlo.",
-			"principle": "Un presupuesto no es una restricción. Es un plan para gastar en lo que importa y no gastar en lo que no importa.",
-			"appFeatures": [
-				"presupuesto",
-				"historial"
-			],
-			"futureNote": "Se agregarán más gráficos y guías dentro de Presupuesto e Historial para que el usuario entienda sus patrones visualmente mientras avanza en el mapa.",
-			"steps": [
-				{
-					"stepId": "2.0",
-					"type": "major",
-					"title": "Hacé un presupuesto",
-					"description": "Antes de que empiece el mes, cada peso ya tiene un destino.",
-					"longDescription": "Un presupuesto de base cero significa que tu ingreso menos todos tus gastos planeados da cero. Cada peso tiene un nombre: alquiler, comida, transporte, ahorro. No sobra plata sin nombre porque la plata sin nombre siempre se gasta en algo que no importa. Esto no es restricción — es intención.",
-					"appInstruction": "Presupuesto → configurá un límite para cada categoría de gasto que tengas.",
-					"teachingConcepts": [
-						"Presupuesto de base cero: ingreso - todos los destinos = 0",
-						"Regla 50/30/20: 50% necesidades, 30% deseos, 20% ahorro/deuda",
-						"Gastá en papel primero: definí el presupuesto antes de que empiece el mes"
-					],
-					"validation": {
-						"type": "acknowledged",
-						"button": "Entendido, voy a hacerlo"
-					}
-				},
-				{
-					"stepId": "2.1",
-					"type": "minor",
-					"title": "Dale un nombre a cada peso",
-					"description": "Asigná un límite a cada categoría de gasto.",
-					"longDescription": "Entrá a Presupuesto y poné un número en al menos 3 categorías de gasto. No tiene que ser perfecto — el primer presupuesto nunca lo es. Lo importante es que exista. El mes que viene lo ajustás con lo que aprendiste este mes.",
-					"appInstruction": "Presupuesto → seleccioná una categoría → asigná un monto máximo mensual → repetí para al menos 3 categorías.",
-					"validation": {
-						"type": "api",
-						"apiCheck": "3 o más categorías con budget > 0 en CategoryBudget del mes actual"
-					}
-				},
-				{
-					"stepId": "2.2",
-					"type": "minor",
-					"title": "Sabé cuánto te queda",
-					"description": "El presupuesto solo sirve si lo mirás mientras gastás.",
-					"longDescription": "Configuraste tus límites. Ahora cada vez que gastás en una categoría, el presupuesto te muestra cuánto te queda. La sugerencia de gasto diario te dice: si dividís lo que resta entre los días que faltan, ¿cuánto podés gastar por día sin pasarte? Este número te ayuda a tomar decisiones en el momento.",
-					"appInstruction": "Presupuesto → mirá la barra de progreso de cada categoría y la sugerencia de gasto diario.",
-					"validation": {
-						"type": "api",
-						"apiCheck": "Al menos 1 gasto registrado en una categoría que tiene presupuesto asignado"
-					}
-				},
-				{
-					"stepId": "2.3",
-					"type": "minor",
-					"title": "HOLA HICE HASTA ACA ESPERAME Revisá tu historial",
-					"description": "Los patrones solo aparecen cuando tenés suficientes datos.",
-					"longDescription": "Tu historial de gastos es un espejo. Filtrarlo por categoría revela dónde va más plata de lo que creías. Este es el input más honesto para ajustar tu presupuesto el mes que viene. No te juzgues — usá lo que ves para decidir mejor.",
-					"appInstruction": "Historial → filtrá por categoría → identificá dónde gastaste más de lo planeado.",
-					"validation": {
-						"type": "api",
-						"apiCheck": "10 o más movimientos registrados en total"
-					}
-				},
-				{
-					"stepId": "2.4",
-					"type": "chapter",
-					"title": "Gastá en papel antes que en la realidad",
-					"description": "El próximo mes, planealo antes de que empiece.",
-					"longDescription": "El presupuesto más poderoso es el que hacés antes de que empiece el mes. No a fin de mes mirando qué pasó — antes de que empiece, decidiendo qué va a pasar. Sentate unos minutos antes del primero de cada mes y asigná cada peso de tu ingreso esperado. El mes que viene va a ser diferente.",
-					"appInstruction": "Antes de fin de mes → Presupuesto → actualizá los límites para el mes siguiente según lo que aprendiste.",
-					"validation": {
-						"type": "acknowledged",
-						"button": "Lo voy a hacer, siguiente apacheta"
-					}
-				}
-			]
-		},
-		{
-			"id": "stage-3",
-			"chapter": "Capítulo 3: Protección — Antes de crecer, protegerse",
-			"tagline": "Construí el escudo. Después escalá.",
-			"principle": "Sin fondo de emergencia, cualquier imprevisto te manda de vuelta a cero. Sin salir de la deuda, el interés te roba el futuro.",
-			"appFeatures": [
-				"patrimonio",
-				"seguidor-ahorro"
-			],
-			"notificationPlan": {
-				"budgetAlerts": [
-					"80% de una categoría gastado → 'Te queda poco en [categoría] este mes'",
-					"100% de una categoría alcanzado → 'Llegaste al límite de [categoría]. Revisá si podés ajustar'",
-					"5 días antes de fin de mes con más del 30% restante → 'Todavía tenés margen en tu presupuesto, ¿estás anotando todo?'"
-				],
-				"savingsAlerts": [
-					"Meta de ahorro al 50% → 'Llegaste a la mitad de [nombre del objetivo]'",
-					"Meta de ahorro al 100% → '¡Completaste [nombre]! Apacheta colocada'",
-					"Mensual → 'Tu patrimonio neto este mes: [número]'"
-				],
-				"debtAlerts": [
-					"Pasivo reducido en más del 20% → 'Estás liquidando [deuda], seguí así'",
-					"Pasivo llegando a $0 → 'Casi libre de esta deuda'"
-				]
-			},
-			"steps": [
-				{
-					"stepId": "3.0",
-					"type": "major",
-					"title": "Conocé tu patrimonio",
-					"description": "El número real: lo que tenés menos lo que debés.",
-					"longDescription": "El patrimonio neto es el único número financiero que importa a largo plazo. Es simple: todo lo que tenés (activos) menos todo lo que debés (pasivos). Puede ser negativo al principio — eso no es un fracaso, es el punto de partida honesto. El objetivo del camino es que ese número crezca, mes a mes.",
-					"appInstruction": "Patrimonio → explorá la página. Vas a ver tus activos, tus pasivos, y tu patrimonio neto.",
-					"validation": {
-						"type": "acknowledged",
-						"button": "Entendí, voy a empezar a cargarlo"
-					}
-				},
-				{
-					"stepId": "3.1",
-					"type": "minor",
-					"title": "Fondo de emergencia inicial",
-					"description": "Antes de atacar deudas: un colchón mínimo para no volver a endeudarte.",
-					"longDescription": "Antes de pagar deudas agresivamente, necesitás un fondo mínimo de emergencia — el equivalente a unos $500–$1000 USD en pesos o dólares. ¿Por qué? Porque si no tenés ese colchón, cualquier emergencia (el auto, la salud, un electrodoméstico) te va a hacer volver al crédito. Es un escudo, no una inversión. Guardalo en algo líquido: caja de ahorro, billetera virtual, o efectivo dolarizado.",
-					"appInstruction": "Patrimonio → Nuevo activo → nombralo 'Fondo de emergencia inicial' → ingresá el monto que tenés ahorrado para esto.",
-					"teachingConcepts": [
-						"Liquidez: el fondo de emergencia tiene que estar disponible en 24 horas",
-						"En Argentina: dólares billete, cuenta remunerada en USD, o FCI money market",
-						"No invertir el fondo de emergencia en activos de riesgo"
-					],
-					"validation": {
-						"type": "api",
-						"apiCheck": "Al menos 1 activo de tipo 'asset' creado en Patrimonio"
-					}
-				},
-				{
-					"stepId": "3.2",
-					"type": "minor",
-					"title": "¿Tenés deudas?",
-					"description": "Antes de seguir, hay que saber con qué se está lidiando.",
-					"longDescription": "Las deudas de consumo — tarjeta de crédito, préstamos personales, cuotas — tienen tasas que en Argentina pueden superar el 100% anual. La deuda crece más rápido de lo que cualquier inversión puede rendir. No es una tragedia tener deuda. Pero hay que saber exactamente cuánto es, a qué tasa, y con quién. El primer paso es verlo.",
-					"appInstruction": "Patrimonio → Nuevo pasivo → cargá cada deuda con su nombre y monto actual. Si no tenés deudas, tocá 'No tengo deudas'.",
-					"validation": {
-						"type": "api_or_acknowledged",
-						"apiCheck": "Al menos 1 pasivo (liability) cargado en Patrimonio con currentAmount > 0",
-						"fallback": "Botón 'No tengo deudas, continuar' — guardado en localStorage como { '3.2-no-debt': true }"
-					}
-				},
-				{
-					"stepId": "3.3",
-					"type": "minor",
-					"title": "Fondo de emergencia completo",
-					"description": "3 a 6 meses de gastos. Tu verdadero escudo.",
-					"longDescription": "Con el fondo inicial armado y tus deudas visibles, ahora construís el fondo real. 3 meses de gastos esenciales como mínimo, 6 meses como ideal. Este fondo te da tiempo: si perdés el trabajo, no entrás en pánico en el primer mes. En Argentina, el desafío es que los pesos pierden valor. Opciones: dolarizar una parte, plazo fijo UVA, o FCI de ahorro con rendimiento por encima de la inflación.",
-					"appInstruction": "Seguidor de Ahorro → creá un objetivo 'Fondo de emergencia completo' → calculá 3 veces tus gastos mensuales fijos y poné eso como meta.",
-					"teachingConcepts": [
-						"Cuánto necesitás: multiplicá tus gastos fijos mensuales por 3 (mínimo) o por 6 (ideal)",
-						"Dónde guardarlo en Argentina: dólar billete, FCI money market, plazo fijo UVA",
-						"La diferencia entre fondo de emergencia y ahorro para metas: no se toca para vacaciones ni consumo"
-					],
-					"validation": {
-						"type": "api",
-						"apiCheck": "Al menos 1 objetivo de ahorro creado en Seguidor de Ahorro",
-						"prereq": "3.1 completado"
-					}
-				},
-				{
-					"stepId": "3.4",
-					"type": "minor",
-					"title": "Liquidá tus deudas",
-					"description": "El interés trabaja para vos o contra vos. Elegí.",
-					"longDescription": "Con el fondo de emergencia construido, ahora atacás las deudas. Dos métodos: Bola de nieve — pagás primero la deuda más chica, ganás momentum psicológico y vas tachando. Avalancha — pagás primero la deuda con mayor tasa, pagás menos interés total. En Argentina con tasas altísimas, la avalancha tiene sentido matemático. Pero si necesitás motivación, la bola de nieve también funciona.",
-					"appInstruction": "Patrimonio → seleccioná cada pasivo → actualizá el saldo a medida que vas pagando → el objetivo es llegar a $0 en todos.",
-					"conditional": true,
-					"conditionalNote": "Este paso solo se muestra si el usuario tiene pasivos en Patrimonio o marcó que tiene deudas en 3.2. Si eligió 'No tengo deudas', este paso se salta automáticamente.",
-					"teachingConcepts": [
-						"Método bola de nieve: deuda más chica primero — velocidad y momentum",
-						"Método avalancha: deuda con mayor tasa primero — menor costo total de interés",
-						"Tasa efectiva anual (TEA) en Argentina: cómo calcular el costo real de una deuda"
-					],
-					"validation": {
-						"type": "api_or_acknowledged",
-						"apiCheck": "Todos los pasivos cargados tienen currentAmount = 0",
-						"fallback": "Botón 'Liquidé todas mis deudas' — guardado en localStorage como { '3.4-debt-cleared': true }"
-					}
-				},
-				{
-					"stepId": "3.5",
-					"type": "minor",
-					"title": "Cómo salir de la deuda",
-					"description": "Las herramientas y la mentalidad para liberarse.",
-					"longDescription": "Independientemente de si tenés deuda ahora o no, esto conviene entenderlo. La deuda de consumo es el mayor obstáculo a la libertad financiera. No porque sea un fracaso moral — sino porque el interés compuesto trabaja en tu contra con fuerza brutal. Conocer los métodos y la psicología detrás de salir de deuda te prepara para no volver a entrar.",
-					"appInstruction": "Si tenés deudas cargadas en Patrimonio, elegí un método (bola de nieve o avalancha) y comprometete con él.",
-					"teachingConcepts": [
-						"El interés compuesto en tu contra: ejemplo con tarjeta al 120% TEA",
-						"Las cuotas sin interés no son gratis: el precio está en el producto o en la oportunidad perdida",
-						"Enojarse con la deuda funciona: el comportamiento importa más que la matemática"
-					],
-					"validation": {
-						"type": "acknowledged",
-						"button": "Entendido, siguiente apacheta"
-					}
-				},
-				{
-					"stepId": "3.6",
-					"type": "minor",
-					"title": "Métodos para ahorrar",
-					"description": "El ahorro no es lo que sobra. Es lo primero que separás.",
-					"longDescription": "Pagarte a vos mismo primero: el día que te depositan el sueldo, antes de pagar cualquier otra cosa, transferís tu porcentaje de ahorro a una cuenta o instrumento separado. Si esperás a ver qué sobra al final del mes, no va a sobrar nada. El ahorro automático convierte la intención en hábito.",
-					"appInstruction": "Seguidor de Ahorro → creá metas para cada objetivo que tengas (viaje, electrodoméstico, emprendimiento) → definí cuánto podés aportar por mes.",
-					"teachingConcepts": [
-						"Págate primero: ahorrá antes de gastar, no con lo que sobra",
-						"Automatización: transferencia automática el día de cobro",
-						"En Argentina: usar instrumentos que al menos empaten la inflación (FCI, UVA)"
-					],
-					"validation": {
-						"type": "api",
-						"apiCheck": "2 o más objetivos de ahorro creados en Seguidor de Ahorro"
-					}
-				}
-			]
-		},
-		{
-			"id": "stage-4",
-			"chapter": "Capítulo 4: Lo que enseña el camino",
-			"tagline": "El interés compuesto no perdona — ni a favor ni en contra.",
-			"principle": "Muy pocos ahorran el 25% de sus ingresos. Menos aún invierten el 25% de lo que ahorran. Los que lo hacen, con tiempo, llegan a donde los demás no pueden.",
-			"appFeatures": [
-				"patrimonio",
-				"seguidor-ahorro"
-			],
-			"steps": [
-				{
-					"stepId": "4.0",
-					"type": "major",
-					"title": "El secreto que pocos aplican",
-					"description": "Ahorrar e invertir consistentemente es lo que separa a los que llegan.",
-					"longDescription": "La mayoría de las personas no ahorra sistemáticamente. De las que ahorran, muy pocas invierten. Y de las que invierten, casi ninguna mantiene el hábito en el tiempo. Pero el interés compuesto — la capacidad de que los rendimientos generen nuevos rendimientos — es exponencial, no lineal. Una pequeña diferencia en el porcentaje de ahorro o en el tiempo sostenido produce resultados enormes a 10 o 20 años. Esto no requiere ser rico para empezar. Requiere empezar.",
-					"appInstruction": "Patrimonio → revisá tu patrimonio neto. Ese número tiene que crecer cada mes. Ese es el objetivo.",
-					"teachingConcepts": [
-						"Interés compuesto: el rendimiento sobre el rendimiento previo",
-						"Efecto del tiempo: duplicar el tiempo casi cuadruplica el resultado final",
-						"El 25/25: ahorrar el 25% del ingreso e invertir el 25% de ese ahorro"
-					],
-					"validation": {
-						"type": "acknowledged",
-						"button": "Entendido, siguiente apacheta"
-					}
-				},
-				{
-					"stepId": "4.1",
-					"type": "minor",
-					"title": "Invertí el 15% de tus ingresos",
-					"description": "Hacé trabajar a tu dinero.",
-					"longDescription": "Con el fondo de emergencia completo y sin deudas (o con el plan en marcha), arrancás a invertir. El objetivo mínimo: 15% de tu ingreso mensual. No todo junto — de a poco, consistentemente. En Argentina, el primer objetivo de una inversión es ganarle a la inflación. Después, construir patrimonio real en pesos constantes o en dólares.",
-					"appInstruction": "Patrimonio → Nuevo activo → registrá tu primera inversión con nombre, tipo y monto. Actualizalo mes a mes.",
-					"teachingConcepts": [
-						"Plazo fijo tradicional vs. UVA: nominal vs. rendimiento real",
-						"FCI: fondos comunes de inversión — money market, ahorro, renta mixta, renta variable",
-						"Cedears: acciones de empresas globales cotizando en pesos",
-						"Bonos soberanos y corporativos en pesos y en dólares",
-						"Dólar MEP: acceso legal a dólares sin restricciones"
-					],
-					"validation": {
-						"type": "api",
-						"apiCheck": "Al menos 1 activo de tipo 'asset' en Patrimonio con movimientos de aporte registrados"
-					}
-				},
-				{
-					"stepId": "4.2",
-					"type": "minor",
-					"title": "Planeá 5 años adelante",
-					"description": "En Argentina no se planea a largo plazo. Eso es exactamente por qué hacerlo es una ventaja.",
-					"longDescription": "La incertidumbre económica hace que la mayoría viva mirando solo el mes que viene. Pero las decisiones financieras más importantes tienen horizonte de años: ¿qué querés tener o hacer en 5 años? ¿Un departamento? ¿Un negocio propio? ¿Educación? ¿Independencia? Un objetivo con número y fecha cambia cómo tomás decisiones hoy.",
-					"appInstruction": "Seguidor de Ahorro → creá un objetivo de largo plazo → poné una fecha objetivo a más de 12 meses → la app te dice cuánto aportar por mes.",
-					"teachingConcepts": [
-						"Planeamiento a largo plazo en contexto inflacionario: trabajar con dólares o UVA como unidad",
-						"La diferencia entre un deseo y una meta: número + fecha = meta",
-						"Cómo la inflación argentina afecta el planeamiento a largo plazo"
-					],
-					"validation": {
-						"type": "api",
-						"apiCheck": "Al menos 1 objetivo de ahorro creado con fecha objetivo a más de 12 meses en el futuro"
-					}
-				},
-				{
-					"stepId": "4.3",
-					"type": "minor",
-					"title": "Mejorá tu calidad de vida con intención",
-					"description": "El dinero es un medio. La calidad de vida es el fin.",
-					"longDescription": "Seguir el mapa no es vivir de privaciones. Es gastar con intención: más en lo que importa, menos en lo que no. Las personas que planean bien no gastan menos — a veces gastan más, pero en lo que eligieron. La calidad de vida mejora cuando el dinero fluye hacia lo que vos decidís, no hacia donde te lleva el impulso o la costumbre.",
-					"appInstruction": "Revisá tu historial y tu presupuesto. ¿Hay categorías donde gastás más de lo que querías? ¿Hay cosas que valorás y no estás priorizando?",
-					"validation": {
-						"type": "acknowledged",
-						"button": "Lo voy a pensar, siguiente apacheta"
-					}
-				}
-			]
-		},
-		{
-			"id": "stage-5",
-			"chapter": "Capítulo 5: Libertad — La cima",
-			"tagline": "Construí lo que dura.",
-			"principle": "La libertad financiera no es ser rico. Es que tus activos generen suficiente para cubrir tu vida sin depender de trabajo activo. Desde ahí, podés elegir.",
-			"appFeatures": [
-				"patrimonio",
-				"seguidor-ahorro",
-				"presupuesto"
-			],
-			"steps": [
-				{
-					"stepId": "5.0",
-					"type": "major",
-					"title": "Construí tu portafolio",
-					"description": "Diversificación: no apostés todo a un solo resultado.",
-					"longDescription": "Un portafolio es una colección de activos que trabajan juntos. Ningún instrumento gana siempre — pero una cartera diversificada pierde menos en las malas y captura crecimiento en las buenas. La regla simple para empezar: algo líquido en pesos, algo en dólares, algo que crezca con el tiempo.",
-					"appInstruction": "Patrimonio → asegurate de tener al menos 3 tipos de activos distintos cargados.",
-					"teachingConcepts": [
-						"Correlación de activos: por qué no todo sube y baja junto",
-						"Liquidez vs. rendimiento: el equilibrio entre tener acceso y hacer crecer",
-						"Rebalanceo: ajustar la cartera cuando los pesos se desalinean del plan original"
-					],
-					"validation": {
-						"type": "api",
-						"apiCheck": "3 o más activos distintos cargados en Patrimonio"
-					}
-				},
-				{
-					"stepId": "5.1",
-					"type": "minor",
-					"title": "Ahorrá para emprender",
-					"description": "En Argentina, el emprendimiento es un camino real hacia la libertad.",
-					"longDescription": "En Argentina, el emprendimiento es uno de los caminos más accesibles hacia la independencia financiera. No hace falta una idea revolucionaria — hace falta capital inicial y un plan. Si tenés una idea, ponele número: ¿cuánto necesitás para arrancar? Ese es tu próximo objetivo de ahorro.",
-					"appInstruction": "Seguidor de Ahorro → creá un objetivo 'Capital para emprender' → poné el monto que necesitarías para arrancar tu proyecto.",
-					"validation": {
-						"type": "acknowledged_or_api",
-						"apiCheck": "Objetivo de ahorro con nombre relacionado a emprendimiento en Seguidor de Ahorro",
-						"fallback": "Botón 'No planeo emprender ahora, continuar'"
-					}
-				},
-				{
-					"stepId": "5.2",
-					"type": "minor",
-					"title": "Tu fondo de retiro",
-					"description": "El Estado no alcanza. Construí el tuyo.",
-					"longDescription": "El sistema previsional argentino (ANSES) probablemente no sea suficiente cuando llegues a retirarte. No es una crítica — es una realidad que hay que planear. Empezar a construir un fondo de retiro propio desde los 30 años, con un porcentaje fijo del ingreso, hace una diferencia exponencial a los 60.",
-					"appInstruction": "Patrimonio → creá un activo llamado 'Fondo de retiro'. Seguidor de Ahorro → creá una meta de retiro con fecha estimada.",
-					"teachingConcepts": [
-						"Regla del 4%: a retiro, retirás máximo el 4% de tu portafolio por año para que dure",
-						"Cuánto necesitás para retirarte: tus gastos anuales ÷ 0.04 = patrimonio objetivo",
-						"Horizonte temporal: a más años de distancia, más agresiva puede ser la inversión"
-					],
-					"validation": {
-						"type": "api",
-						"apiCheck": "Al menos 1 activo o meta de seguidor-ahorro relacionada a retiro creada"
-					}
-				},
-				{
-					"stepId": "5.3",
-					"type": "chapter",
-					"title": "La cima",
-					"description": "Libertad financiera: tus activos cubren tu vida.",
-					"longDescription": "Llegaste. No porque hayas terminado — el camino no termina. Sino porque entendiste los principios, los aplicaste, y tenés el hábito. La libertad financiera es el punto donde tus ingresos pasivos (rendimientos, alquileres, dividendos) cubren tus gastos. Desde ahí, el trabajo es una elección, no una obligación. Construí riqueza y aportá a los demás.",
-					"appInstruction": "Revisá tu patrimonio neto. ¿Está creciendo mes a mes? ¿Tus activos superan tus pasivos por un margen creciente? Eso es la dirección correcta.",
-					"validation": {
-						"type": "api_and_acknowledged",
-						"apiCheck": "netWorth positivo en Patrimonio Y al menos 90 días de movimientos registrados",
-						"button": "Apacheta colocada"
-					}
-				}
-			]
-		}
-	],
-	"unlockLogicPrinciples": {
-		"summary": "Los pasos se desbloquean por acciones reales en la app. Para pasos conceptuales, por botón de acknowledgment. El progreso se guarda en localStorage por stepId en primera instancia, migrable a API.",
-		"validationTypes": {
-			"api": "Verificación automática contra datos reales del usuario via server actions existentes",
-			"acknowledged": "El usuario toca un botón de confirmación. Guardado en localStorage: { [stepId]: { completed: true, date: ISO } }",
-			"api_or_acknowledged": "Se valida por API si los datos existen, o por botón de opción alternativa (ej: 'No tengo deudas')",
-			"pwa_or_acknowledged": "Se valida si hay suscripción push registrada, o por botón skip",
-			"children_completed": "Paso padre: se completa cuando todos sus sub-pasos están completos",
-			"api_and_acknowledged": "Ambas condiciones requeridas",
-			"acknowledged_or_api": "Se valida por acknowledgment o por detección automática en API"
-		},
-		"apiDataNeeded": [
-			"user.balance — para validar 1.1.1",
-			"movements count por tipo (income/expense) y por mes — para 1.1.2, 1.1.3, 1.1.4",
-			"movements total count y date of first movement — para 2.3, 5.3",
-			"CategoryBudget: categorías con budget > 0 — para 2.1, 2.2",
-			"FinancialElements: assets count, liabilities count, netWorth, date of first asset — para 3.1, 3.2, 3.4, 5.0, 5.3",
-			"Seguidor de ahorro: goals count, goals with future target date — para 3.3, 3.6, 4.2, 5.1, 5.2",
-			"Push subscriptions: count — para 1.0"
-		],
-		"sequencingRules": [
-			"Los pasos dentro de un capítulo se desbloquean secuencialmente",
-			"Un capítulo se desbloquea cuando el capítulo anterior está completo",
-			"Los pasos condicionales (3.4) se saltan automáticamente si la condición no aplica",
-			"El paso activo actual siempre se muestra primero y con más detalle",
-			"Los pasos completados son visibles pero de-enfatizados",
-			"Los pasos futuros muestran título e ícono pero no detalle completo"
-		]
-	},
 	"designPrinciples": {
 		"theMapIsAPath": "El mapa es un sendero, no una lista de tareas. La metáfora es visual: sendero de montaña, no to-do list.",
 		"currentStepIsHero": "El paso en el que está el usuario es el más prominente, el más detallado, el que tiene la instrucción de app más clara.",
@@ -528,23 +50,794 @@
 		"mobileFirst": "La mayoría de los usuarios están en el celular. La tarjeta del mapa tiene que sentirse como una guía, no como un documento.",
 		"noInfiniteScroll": "No es un scroll vertical de todos los pasos. Es una vista enfocada: un paso a la vez, con contexto de dónde estás en el camino total."
 	},
-	"contentPrinciples": {
-		"everyStepHas": [
-			"stepId: identificador único para localStorage y futura API",
-			"type: 'major' (hito principal) | 'minor' (sub-paso) | 'chapter' (cierre de etapa conceptual)",
-			"title: título humano, no jerga financiera",
-			"description: una línea — qué vas a entender o hacer",
-			"longDescription: el contenido real de la lección",
-			"appInstruction: qué hacer exactamente en la app, con path de navegación",
-			"validation: cómo se verifica que el paso está completo",
-			"teachingConcepts (opcional): conceptos económicos cubiertos en este paso"
-		],
-		"languageRules": [
-			"Usá vos (segunda persona informal argentina), no tú ni usted",
-			"Directo: 'Anotá tu ingreso', no 'Te recomendamos que registres tus ingresos'",
-			"Nombrá la realidad argentina: inflación, peso, dólar, cuotas, ANSES",
-			"No voz pasiva en instrucciones",
-			"Oraciones cortas. Una idea por oración."
-		]
-	}
+	"stages": [
+		{
+			"chapter": "la-salida",
+			"steps": [
+				{
+					"id": "1.1",
+					"kind": "usar la app",
+					"title": "Instalá la app",
+					"lesson": "Instalarla no es bajarla de una tienda: Apacheta queda como un ícono en tu pantalla de inicio, se abre como cualquier app y casi no ocupa lugar.\n\nAsí la tenés a un toque para anotar un gasto en el momento, y te puede mandar avisos.",
+					"action": "Tocá «Instalar la app», acá abajo.",
+					"confirm": {
+						"check": "installed",
+						"hint": "Se habilita cuando abrís Apacheta desde el ícono.",
+						"buttons": [
+							"Continuar sin instalar"
+						]
+					},
+					"ifStuck": "Si tu celular no la deja instalar, seguí desde el navegador: no se pierde nada. La podés instalar cuando quieras desde Configuración.",
+					"component": "install-app",
+					"replaces": [
+						"1.0"
+					]
+				},
+				{
+					"id": "1.2",
+					"kind": "usar la app",
+					"title": "Activá los avisos",
+					"lesson": "Los avisos te ayudan a anotar sin depender de la memoria.\n\nSon dos: un recordatorio a la noche para anotar tus gastos, con la frecuencia que elegiste al empezar, y dos veces por semana, cómo vienen tus piedras del mes. Los apagás cuando quieras desde Configuración.",
+					"action": "Tocá «Activar notificaciones» y aceptá cuando el celular te pida permiso.",
+					"confirm": {
+						"check": "notifications",
+						"hint": "Se habilita cuando activás los avisos.",
+						"buttons": [
+							"Ahora no"
+						]
+					},
+					"ifStuck": "Si molestan, apagalos un tiempo desde Configuración y volvé a prenderlos cuando quieras. Si el celular no te pregunta, revisá que el navegador tenga permiso para mandar notificaciones.",
+					"component": "notification-button",
+					"replaces": [
+						"1.1.3"
+					]
+				},
+				{
+					"id": "1.3",
+					"kind": "hacer",
+					"title": "Traé tu plata de antes",
+					"lesson": "No podés mejorar lo que no ves. Empezá con plata real, no con una hoja en blanco. Hay tres formas:\n\n**Importar tu Excel:** si ya anotabas, traés tus movimientos con su fecha, monto y categoría. Es lo más completo.\n\n**Migrar con IA:** le pedís tus movimientos al asistente de IA de tu banco o billetera y pegás en Apacheta lo que te devuelve.\n\n**Poner tu saldo:** anotás como ingreso lo que tenés hoy en tu cuenta y seguís desde ahí, sin historia. Es lo más rápido.\n\nDesde el paso que sigue, lo nuevo lo anotás con la Mochila: un ingreso sube tu saldo, y un gasto lo baja y, cuando armes tu presupuesto, gasta piedras de su pila.",
+					"action": "Elegí una: importar tu Excel, migrar con IA o poner tu saldo actual.",
+					"confirm": {
+						"check": "hasMoney",
+						"hint": "Se habilita cuando hay movimientos o un saldo cargado.",
+						"buttons": [
+							"Arranco de cero"
+						]
+					},
+					"ifStuck": "Si un mes entero es mucho, empezá por el saldo o por una semana. Misma meta, camino más liviano.",
+					"tools": [
+						{
+							"label": "Importar desde Excel",
+							"href": "/dashboard/importar"
+						},
+						{
+							"label": "Migrar con IA",
+							"href": "/dashboard/carga-masiva"
+						}
+					],
+					"replaces": [
+						"1.1.2"
+					]
+				},
+				{
+					"id": "1.4",
+					"kind": "principio",
+					"title": "Anotá, aunque sea poco",
+					"lesson": "**Lo que no anotás, no lo ves.** Y lo que no ves, no lo podés cambiar. Anotar no es controlarte, es mirar. Alcanza con anotar el gasto el día que pasa, aunque sea chico: un día no dice nada, una semana empieza a mostrar algo, un mes arma el cuadro.",
+					"action": "Con la Mochila (vive en el Fogón), anotá un gasto. Si te trabás, mirá Ayuda.",
+					"confirm": {
+						"check": "oneExpense",
+						"hint": "Se habilita cuando anotás un gasto."
+					},
+					"ifStuck": "Si te cuesta, anotá una sola cosa por día o contá con el recordatorio. Cambiás el método, no la meta.",
+					"tools": [
+						{
+							"label": "Abrir la Mochila",
+							"href": "/dashboard/fogon"
+						},
+						{
+							"label": "Ir a Ayuda",
+							"href": "/dashboard/ayuda"
+						}
+					],
+					"replaces": [
+						"1.1",
+						"1.1.1"
+					]
+				},
+				{
+					"id": "1.5",
+					"kind": "hacer",
+					"title": "Contá lo que entra",
+					"lesson": "Todo plan parte de lo que entra. De ahí salen tus piedras.",
+					"action": "En Presupuesto, anotá lo que vas a cobrar este mes y elegí cuánto vale una piedra.",
+					"confirm": {
+						"check": "incomeAndStone",
+						"hint": "Se habilita cuando cargás un ingreso y elegís cuánto vale una piedra."
+					},
+					"ifStuck": "Si tu ingreso varía, anotá lo mínimo que seguro entra y sumá el resto cuando llegue.",
+					"tools": [
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"2.0"
+					]
+				},
+				{
+					"id": "1.6",
+					"kind": "hacer",
+					"title": "Repartí tus piedras",
+					"lesson": "Presupuestar es decidir antes de gastar: cada peso con nombre. Lo que entra en el mes se parte en piedras de un valor fijo ($30.000 si no elegís otro) y las repartís en pilas: primero lo que no se negocia, después el resto, cada cosa con su \"para qué\".\n\nCada gasto que anotás va gastando las piedras de su pila: cuando usaste más de la mitad de una piedra, esa piedra se va. Así ves de un vistazo cuánto le queda a cada pila.\n\nLa Reserva es un plan: la plata sigue en tu saldo hasta que la pasás a «Mi reserva» con una transferencia.\n\nEl primer presupuesto nunca sale perfecto y los gustos entran, sin culpa.",
+					"action": "En Presupuesto, seguí los tres pasos: lo que entra, lo que no se negocia y el resto.",
+					"confirm": {
+						"check": "stonesPlaced",
+						"hint": "Se habilita cuando no quedan piedras sueltas y hay 3 pilas o más con piedras."
+					},
+					"ifStuck": "Si se rompe la primera semana, pasá piedras de una pila a otra y seguí. Una pila que pide no es un error.",
+					"tools": [
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"2.0",
+						"2.1"
+					]
+				},
+				{
+					"id": "1.7",
+					"kind": "hacer",
+					"title": "Anotá lo que tenés y lo que debés",
+					"lesson": "Tu saldo del Fogón es la plata del día a día: sube con lo que entra y baja con lo que gastás. Patrimonio es la foto completa: todo lo que tenés, esté donde esté y en la moneda que sea, menos lo que debés.\n\nTodo lo que tenés y vale plata es un **activo**. Lo que debés es un **pasivo**: una camioneta es un activo, y lo que te falta pagar de ella es un pasivo. Tu **patrimonio neto** es lo que tenés menos lo que debés: puede dar negativo al principio y es un punto de partida, no un fracaso.\n\nUn ahorro va como activo con saldo positivo: tu cuenta, \"Dólares en casa\" en USD, un plazo fijo, cada uno con su moneda. Una deuda va como pasivo con lo que te falta pagar, y una cuenta en rojo, como activo con saldo negativo. Con cualquiera de las dos, el camino sigue por La cuesta del perro, para ordenarla; si no debés nada, seguís por el Sendero Norte.\n\nLas inversiones (fondos, acciones, CEDEARs) cargalas como activo con lo que valen hoy: cómo manejarlas lo vemos más adelante, en El bosque de tabaquillos.\n\nSi ves un activo «Mi reserva», lo creó Apacheta: es adonde va tu Reserva. Empieza vacío y se llena cuando le pasás plata desde tu saldo, con una transferencia en la tarjeta de Inicio o con el botón Reserva de la Mochila. Vacío no cuenta como algo que cargaste.\n\nVer la deuda es el primer paso para ordenarla, y no es un fracaso moral: el enojo va contra las cuotas y los intereses, no contra vos.",
+					"action": "En Patrimonio, cargá cada lugar donde tenés plata como **activo** y cada deuda como **pasivo**, con su saldo. O importá todo por Excel.",
+					"confirm": {
+						"check": "patrimonyLoaded",
+						"hint": "Se habilita cuando cargás algo en Patrimonio.",
+						"buttons": [
+							"No tengo nada que cargar"
+						]
+					},
+					"ifStuck": "Si no sabés el valor exacto, cargá una estimación y actualizala. Si todavía no querés mirar todo el número de una deuda, empezá por la más chica.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						},
+						{
+							"label": "Importar desde Excel",
+							"href": "/dashboard/importar"
+						}
+					],
+					"replaces": [
+						"3.0",
+						"3.2"
+					]
+				}
+			]
+		},
+		{
+			"chapter": "sendero-norte",
+			"route": "A",
+			"steps": [
+				{
+					"id": "A.1",
+					"kind": "hacer",
+					"title": "Anotá durante un mes",
+					"lesson": "Un día no dice nada, una semana empieza a mostrar, un mes completa el cuadro. Cada gasto desmorona piedras de su pila; si una pide más, pasale piedras de otra.",
+					"action": "Usá la Mochila todos los días del mes y mirá tus pilas.",
+					"confirm": {
+						"check": "fiveExpenses",
+						"hint": "Se habilita cuando llevás 5 gastos anotados."
+					},
+					"ifStuck": "Si a la segunda semana no anotaste en 3 días distintos, cambiá el método (recordatorio diario, importar del banco cada semana), no la meta.",
+					"tools": [
+						{
+							"label": "Abrir la Mochila",
+							"href": "/dashboard/fogon"
+						}
+					],
+					"replaces": [
+						"1.1.3",
+						"2.2"
+					]
+				},
+				{
+					"id": "A.2",
+					"kind": "usar la app",
+					"title": "Mirá adónde fue tu plata",
+					"lesson": "El historial es un espejo, no un juicio.\n\n**Gastos por categoría:** la rueda muestra cuánto se llevó cada categoría en el período que elegiste. Cambiala a Ingresos para ver de dónde entró la plata.\n\n**Gastos por mes:** cada porción es un mes del año y cada color, una categoría. Tocá un mes o una categoría para verlos solos, y con las flechas cambiás de año.\n\n**Filtros:** además de la categoría, podés elegir el tipo (gastos o ingresos) o el período. Los que pusiste quedan arriba de la lista; tocá la cruz de cada uno para sacarlo.",
+					"action": "En Historial, tocá «Filtros» y elegí una categoría.",
+					"confirm": {
+						"buttons": [
+							"Ya lo miré"
+						],
+						"later": "abriste el historial y filtraste una vez"
+					},
+					"ifStuck": "Si todo cae en \"otros\", reordená las categorías antes de sacar conclusiones.",
+					"tools": [
+						{
+							"label": "Ir a Historial",
+							"href": "/dashboard/historial"
+						}
+					],
+					"replaces": [
+						"2.3"
+					]
+				},
+				{
+					"id": "A.3",
+					"kind": "cierre",
+					"title": "Cerrá el mes",
+					"lesson": "**Gastá menos de lo que ganás:** la regla madre, que no es matemática sino comportamiento. Una mirada corta al cerrar dice qué cambiar, y decidir antes del día 1 vale más que explicar después.\n\nCerrar el mes es mirar cómo te fue y decidir qué hacés con lo que sobró: va a la reserva o se suma al mes que viene.\n\nSi se te pasa el último día, Presupuesto te ofrece cerrarlo apenas empieza el mes siguiente. Hasta entonces seguí anotando: podés esperar acá o seguir sin cerrar y volver cuando termine el mes.",
+					"action": "Cerrá el mes en Presupuesto desde su último día: elegí adónde va lo que sobró, anotá un cambio y armá el mes que viene.",
+					"confirm": {
+						"check": "monthClosed",
+						"hint": "Se habilita cuando cerrás un mes y armás el siguiente.",
+						"buttons": [
+							"Seguir sin cerrar"
+						]
+					},
+					"ifStuck": "Tras 3 meses cerrados, si lo que sobra no mejora, mirá ingreso, gasto fijo o deuda y cambiá una de las tres. No repitas lo mismo.",
+					"tools": [
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"1.2",
+						"2.4"
+					]
+				},
+				{
+					"id": "A.4",
+					"kind": "radar",
+					"title": "Por si aparece una deuda",
+					"lesson": "Qué hacer si algún día debés, para no improvisar. Hoy no hace falta actuar.",
+					"action": "Un vistazo a La cuesta del perro. Nada que cargar.",
+					"confirm": {
+						"buttons": [
+							"Entendido"
+						]
+					},
+					"replaces": [
+						"3.5"
+					]
+				}
+			]
+		},
+		{
+			"chapter": "la-cuesta-del-perro",
+			"route": "B",
+			"note": "Acá ordenás tus deudas. En Patrimonio, una deuda es un **pasivo** con lo que te falta pagar, o una cuenta en rojo: un activo con saldo negativo. Cada pago lo registrás en esa deuda, así el saldo baja y ves el avance. Salís de la cuesta cuando no queda ninguna deuda con saldo.",
+			"steps": [
+				{
+					"id": "B.1",
+					"kind": "hacer",
+					"title": "Anotá todos tus gastos",
+					"lesson": "Para pagar una deuda hay que saber por dónde se va la plata. Cada gasto cuenta.",
+					"action": "Usá la Mochila todos los días. Si una pila pide, pasale piedras de otra.",
+					"confirm": {
+						"check": "fiveExpenses",
+						"hint": "Se habilita cuando llevás 5 gastos anotados."
+					},
+					"ifStuck": "Si a la segunda semana no anotaste en 3 días distintos, cambiá el método, no la meta.",
+					"tools": [
+						{
+							"label": "Abrir la Mochila",
+							"href": "/dashboard/fogon"
+						}
+					],
+					"replaces": [
+						"1.1.3",
+						"2.2"
+					]
+				},
+				{
+					"id": "B.2",
+					"kind": "usar la app",
+					"title": "Que no se te pasen los avisos",
+					"lesson": "Un vencimiento olvidado cuesta plata. Los avisos lo evitan.",
+					"action": "Reforzá los avisos: el recordatorio diario y, cuando exista, el aviso de vencimiento de cada deuda.",
+					"confirm": {
+						"check": "notifications",
+						"hint": "Se habilita cuando los avisos están activos.",
+						"buttons": [
+							"Ahora no"
+						],
+						"later": "vencimiento cargado en cada pasivo, cuando exista el campo"
+					},
+					"ifStuck": "Si molestan, bajá la frecuencia. No los apagues sin reemplazo.",
+					"tools": [
+						{
+							"label": "Ir a Configuración",
+							"href": "/dashboard/config"
+						}
+					],
+					"component": "notification-button",
+					"replaces": []
+				},
+				{
+					"id": "B.3",
+					"kind": "principio",
+					"title": "Lo que cuesta deber",
+					"lesson": "La deuda de consumo crece sola. La **TNA** es la tasa anunciada, la **TEA** suma el interés sobre interés y el **CFT** suma además comisiones, seguros e impuestos. Las cuotas \"sin interés\" no son gratis: el costo está en el precio. Ejemplo: una TNA de 60% con interés mensual equivale a una TEA de 79,59%.",
+					"action": "Buscá en tus resúmenes la tasa, el CFT y el vencimiento de cada deuda.",
+					"confirm": {
+						"buttons": [
+							"Tengo los datos"
+						]
+					},
+					"replaces": [
+						"3.5"
+					]
+				},
+				{
+					"id": "B.4",
+					"kind": "hacer",
+					"title": "Elegí cómo cruzar",
+					"lesson": "Hay dos órdenes: la más chica primero (ves avanzar rápido) o la más cara primero (con el mismo pago total, pagás menos interés). Sirve el que podés sostener.",
+					"action": "Elegí el orden en que vas a pagar tus deudas y un aporte chico a la reserva, que sigue.",
+					"confirm": {
+						"buttons": [
+							"Ya elegí mi orden"
+						],
+						"later": "hay un orden elegido; señal: todos los pasivos con vencimiento"
+					},
+					"ifStuck": "Si el orden se estanca dos meses seguidos, cambiás de orden. No abandonás la meta.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"3.4",
+						"3.5"
+					]
+				},
+				{
+					"id": "B.5",
+					"kind": "hacer",
+					"title": "Frená la deuda nueva",
+					"lesson": "No se achica una deuda mientras se suma otra.",
+					"action": "Dejá la tarjeta y las cuotas nuevas y bajá las piedras de esa categoría.",
+					"confirm": {
+						"buttons": [
+							"No sumé deuda nueva"
+						],
+						"later": "el total de tus pasivos no sube respecto del que anotaste al terminar B.4"
+					},
+					"ifStuck": "Si sube dos meses, mirá qué gasto la alimenta. Volvés un tramo, no empezás de cero.",
+					"tools": [
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": []
+				},
+				{
+					"id": "B.6",
+					"kind": "cierre",
+					"title": "Cerrá el mes",
+					"lesson": "**Gastá menos de lo que ganás:** la regla madre, que no es matemática sino comportamiento. Una mirada corta al cerrar dice qué cambiar, y decidir antes del día 1 vale más que explicar después.\n\nSi se te pasa el último día, Presupuesto te ofrece cerrarlo apenas empieza el mes siguiente. Hasta entonces seguí anotando: podés esperar acá o seguir sin cerrar y volver cuando termine el mes.",
+					"action": "Cerrá el mes en Presupuesto desde su último día, aunque todavía estés pagando deudas: anotá un cambio y armá el mes que viene.",
+					"confirm": {
+						"check": "monthClosed",
+						"hint": "Se habilita cuando cerrás un mes y armás el siguiente.",
+						"buttons": [
+							"Seguir sin cerrar"
+						]
+					},
+					"ifStuck": "Tras 3 meses cerrados, si lo que sobra no mejora, mirá ingreso, gasto fijo o deuda y cambiá una de las tres. No repitas lo mismo.",
+					"tools": [
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"1.2",
+						"2.4"
+					]
+				},
+				{
+					"id": "B.7",
+					"kind": "hacer",
+					"title": "Limpiá tus deudas",
+					"lesson": "Una piedra por vez: al terminar una deuda, ese pago pasa a la siguiente, hasta que no quede saldo.\n\nCada deuda vive en Patrimonio como **pasivo**, con lo que te falta pagar (una cuenta en rojo, como activo con saldo negativo). Cuando pagás una cuota, registrala en esa deuda: el saldo baja y ves cuál sigue.",
+					"action": "Pagá en el orden que elegiste y registrá cada pago en Patrimonio: entrá a la deuda y tocá «Agregar Transacción».",
+					"confirm": {
+						"check": "noLiabilities",
+						"hint": "Se habilita cuando no queda ninguna deuda con saldo. Si tenés una deuda larga o barata y la pagás al día, podés seguir por tu cuenta.",
+						"buttons": [
+							"Sigo por mi cuenta"
+						]
+					},
+					"ifStuck": "Si pagás y el saldo no baja dos meses, el interés se está comiendo el pago: cambiá el orden, subí el ingreso, bajá un gasto fijo o hablá con quien te prestó.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"3.4"
+					]
+				}
+			]
+		},
+		{
+			"chapter": "la-vertiente",
+			"steps": [
+				{
+					"id": "3.0",
+					"kind": "hacer",
+					"title": "Mirá tu patrimonio y elegí tu colchón",
+					"lesson": "Tu patrimonio neto dice dónde estás parado. Un colchón se mide en meses de lo esencial, no en un monto mágico.",
+					"action": "En Patrimonio mirá tu neto y cómo cambió desde el mes pasado. Mirá cuánto cuestan por mes tus piedras de \"lo que no se negocia\" (tu mes esencial), elegí cuántos meses querés cubrir. Tu **Reserva** ya tiene adónde ir: al crear tu cuenta armamos el activo «Mi reserva» en Patrimonio. Si preferís otro, lo elegís al cerrar el mes.",
+					"confirm": {
+						"buttons": [
+							"Ya elegí cuántos meses"
+						]
+					},
+					"ifStuck": "Si hoy no podés apartar, dejá la Reserva con cero piedras. Después se llena.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						},
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"3.0"
+					]
+				},
+				{
+					"id": "3.1",
+					"kind": "hacer",
+					"title": "Tu colchón mínimo",
+					"lesson": "Un mínimo disponible para que un imprevisto no te devuelva al crédito. Es un escudo, no una inversión.",
+					"action": "La Reserva de tu presupuesto es un plan: separa piedras, pero la plata sigue en tu saldo. Apartala de verdad con una transferencia a «Mi reserva»: desde «Reserva» en la Mochila, o con «Apartar» en tu pila de Reserva.",
+					"confirm": {
+						"check": "reserveHasMoney",
+						"hint": "Se habilita cuando «Mi reserva» tiene plata."
+					},
+					"ifStuck": "Empezá con lo que haya. No frena el camino.",
+					"tools": [
+						{
+							"label": "Abrir la Mochila",
+							"href": "/dashboard/fogon"
+						},
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"3.1"
+					]
+				},
+				{
+					"id": "3.2",
+					"kind": "principio",
+					"title": "¿Cuánto es suficiente?",
+					"lesson": "El colchón se mide en meses de gastos esenciales, no en un monto mágico. Tu mes esencial es lo que cuestan por mes tus piedras de «lo que no se negocia»: alquiler, servicios, comida, transporte.\n\nMultiplicalo por los meses que elegiste en el paso anterior y tenés tu número. Si tu ingreso es irregular, conviene más margen.",
+					"action": "Hacé la cuenta: tu mes esencial por los meses que elegiste. No hace falta cargarla en ningún lado.",
+					"confirm": {
+						"buttons": [
+							"Entendido"
+						]
+					},
+					"ifStuck": "Si cambian tus gastos esenciales (alquiler, un hijo), recalculá.",
+					"tools": [
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"3.3"
+					]
+				},
+				{
+					"id": "3.3",
+					"kind": "principio",
+					"title": "¿Dónde guardarlo?",
+					"lesson": "El colchón tiene que estar disponible rápido y no perder contra la inflación. Cada lugar tiene su compromiso entre disponibilidad, rendimiento y riesgo. Conocé las opciones; la elección es tuya y no es asesoramiento.",
+					"action": "En Patrimonio, ponele a «Mi reserva» el lugar y la moneda donde guardás tu colchón. Si lo tenés en otro activo, elegilo como destino al cerrar el mes.",
+					"confirm": {
+						"buttons": [
+							"Ya sé dónde lo guardo"
+						]
+					},
+					"ifStuck": "Si mes a mes pierde valor frente a lo que suben tus gastos, revisá dónde está. No lo gastes.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"3.3",
+						"3.6"
+					]
+				},
+				{
+					"id": "3.4",
+					"kind": "hacer",
+					"title": "Pagate primero",
+					"lesson": "El ahorro es lo primero que separás, no lo que sobra. Técnicas, elegí una: **1.** pagarte primero (apartar al armar el mes); **2.** que sea automático (\"Igual que el mes pasado\"); **3.** una meta con nombre y número (tu colchón, en meses); **4.** guardarlo aparte, en un activo propio; **5.** preguntarte antes de gastar si lo necesitás o si suma a tu meta; **6.** si te aumentan, apartar una parte antes de acostumbrarte.",
+					"action": "Elegí una técnica y aplicala este mes: apartá piedras a la Reserva cuando armás el mes y pasá esa plata a «Mi reserva» apenas cobrás.",
+					"confirm": {
+						"check": "reserveMoved",
+						"hint": "Se habilita cuando pasás plata a «Mi reserva» este mes."
+					},
+					"ifStuck": "Si dos meses no llegás, cambiá la técnica o bajá el aporte. Cambia el monto o el método, no la regularidad.",
+					"tools": [
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"3.6"
+					]
+				},
+				{
+					"id": "3.5",
+					"kind": "principio",
+					"title": "Usalo y rellenalo",
+					"lesson": "Usar el colchón en una emergencia no es fracasar: para eso está. Después se repone.",
+					"action": "Cuando lo uses, registrá la salida y apartá un poco cada mes hasta reponerlo.",
+					"confirm": {
+						"buttons": [
+							"Llegué a mi meta",
+							"Sigo por mi cuenta"
+						],
+						"later": "colchón repuesto o plan de reposición creado; salida de La vertiente: meta alcanzada"
+					},
+					"replaces": []
+				}
+			]
+		},
+		{
+			"chapter": "el-bosque-de-tabaquillos",
+			"steps": [
+				{
+					"id": "4.1",
+					"kind": "principio",
+					"title": "Tu plata quieta pierde valor",
+					"lesson": "Con precios que suben, la misma plata compra cada año menos. Ejemplo con una tasa inventada: si los precios suben 30% en un año, $100.000 guardados compran lo que antes compraban $76.923. El colchón queda quieto a propósito, porque tiene que estar disponible.",
+					"action": "En Patrimonio, mirá qué activos están quietos en pesos.",
+					"confirm": {
+						"buttons": [
+							"Entendido"
+						]
+					},
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"4.0"
+					]
+				},
+				{
+					"id": "4.2",
+					"kind": "principio",
+					"title": "La bola de nieve",
+					"lesson": "El primer tramo de ahorro es el que más tarda y cada tramo igual después tarda menos, pero solo si invertís: sin invertir, cada tramo tarda lo mismo. Los primeros años parecen un fracaso y no lo son, si medís.",
+					"action": "Pensá en una meta larga y ponele números: cuánto querés juntar y para cuándo. No hace falta cargarla en ningún lado.",
+					"confirm": {
+						"buttons": [
+							"Entendido"
+						]
+					},
+					"ifStuck": "Si la curva se ve plana al principio, es lo esperable. Seguí midiendo antes de cambiar de método.",
+					"replaces": [
+						"4.0"
+					]
+				},
+				{
+					"id": "4.3",
+					"kind": "hacer",
+					"title": "Invertí de a poco",
+					"lesson": "Primero empatar la inflación, después crecer. De a poco, todos los meses. Apuntá a invertir el 25% de lo que ahorrás. Es una meta que proponemos, no una estadística.",
+					"action": "En Patrimonio, registrá tu primera inversión como activo y actualizala todos los meses.",
+					"confirm": {
+						"buttons": [
+							"Ya invertí"
+						],
+						"later": "hay un activo de inversión con aportes registrados"
+					},
+					"ifStuck": "Si un mes no llegás, bajá el aporte y mantené el hábito.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"4.1"
+					]
+				},
+				{
+					"id": "4.4",
+					"kind": "principio",
+					"title": "¿Cuánta caída aguantás?",
+					"lesson": "Invertir sin perder el sueño: elegí un riesgo que puedas sostener cuando baja.",
+					"action": "Pensá cuánta caída soportarías sin vender.",
+					"confirm": {
+						"buttons": [
+							"Entendido"
+						]
+					},
+					"replaces": []
+				},
+				{
+					"id": "4.5",
+					"kind": "principio",
+					"title": "Planeá 5 años adelante",
+					"lesson": "Un objetivo con número y fecha cambia cómo decidís hoy.\n\nLa cuenta es simple: lo que querés juntar, dividido por los meses que faltan, es lo que aportás por mes. Si ya tenés una parte, restala antes.",
+					"action": "Elegí una meta a más de un año, con monto y fecha, y calculá cuánto aportar por mes. No hace falta cargarla en ningún lado.",
+					"confirm": {
+						"buttons": [
+							"Entendido"
+						]
+					},
+					"ifStuck": "Si la fecha te abruma, achicá la meta, no el plazo.",
+					"replaces": [
+						"4.2"
+					]
+				},
+				{
+					"id": "4.6",
+					"kind": "principio",
+					"title": "Gastá con intención",
+					"lesson": "Si cada aumento se va en subir el nivel de vida, nunca sobra para invertir. Más en lo que importa, menos en lo que no.",
+					"action": "Revisá tu historial y tu presupuesto: ¿dónde gastás más de lo que querías?",
+					"confirm": {
+						"buttons": [
+							"Lo voy a pensar"
+						]
+					},
+					"tools": [
+						{
+							"label": "Ir a Historial",
+							"href": "/dashboard/historial"
+						},
+						{
+							"label": "Ir a Presupuesto",
+							"href": "/dashboard/presupuesto"
+						}
+					],
+					"replaces": [
+						"4.3"
+					]
+				}
+			]
+		},
+		{
+			"chapter": "la-cumbre",
+			"steps": [
+				{
+					"id": "5.1",
+					"kind": "hacer",
+					"title": "Repartí tu plata en distintos lugares",
+					"lesson": "Ningún lugar gana siempre. Conviene algo en pesos que puedas usar, algo en dólares y algo que crezca.",
+					"action": "En Patrimonio, revisá que tengas al menos 3 tipos de activos distintos.",
+					"confirm": {
+						"check": "threeAssets",
+						"hint": "Se habilita cuando tenés 3 activos o más."
+					},
+					"ifStuck": "Empezá por uno nuevo y sumá de a uno.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"5.0"
+					]
+				},
+				{
+					"id": "5.2",
+					"kind": "principio",
+					"title": "¿Qué querés construir?",
+					"lesson": "Una idea con número se vuelve un objetivo. Puede ser un negocio u otro proyecto.\n\nPensá cuánto necesitás para arrancar y en cuánto tiempo querés juntarlo: dividido por esos meses, es lo que apartarías cada mes.",
+					"action": "Pensá qué querés construir y cuánto necesitás para arrancar. No hace falta cargarlo en ningún lado.",
+					"confirm": {
+						"buttons": [
+							"Entendido"
+						]
+					},
+					"replaces": [
+						"5.1"
+					]
+				},
+				{
+					"id": "5.3",
+					"kind": "hacer",
+					"title": "Tu fondo de retiro",
+					"lesson": "Armá un fondo propio, con un porcentaje fijo, y empezá temprano.",
+					"action": "En Patrimonio, creá un activo \"Fondo de retiro\" y apartale un porcentaje fijo de lo que entra cada mes.",
+					"confirm": {
+						"check": "retirement",
+						"hint": "Se habilita cuando tenés un activo con \"retiro\" en el nombre."
+					},
+					"ifStuck": "Si el porcentaje es mucho, empezá con menos y subilo.",
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"5.2"
+					]
+				},
+				{
+					"id": "5.4",
+					"kind": "cierre",
+					"title": "Mirá cuánto avanzaste",
+					"lesson": "El camino no termina, pero se nota cuánto recorriste.",
+					"action": "Mirá si tu patrimonio neto crece mes a mes y si tus activos superan tus pasivos por un margen creciente.",
+					"confirm": {
+						"check": "netWorthAndTime",
+						"primary": "Apacheta colocada",
+						"hint": "Se habilita cuando tu patrimonio neto es positivo y llevás 90 días anotando."
+					},
+					"tools": [
+						{
+							"label": "Ir a Patrimonio",
+							"href": "/dashboard/patrimonio"
+						}
+					],
+					"replaces": [
+						"5.3"
+					]
+				},
+				{
+					"id": "5.5",
+					"kind": "cierre",
+					"title": "Que el camino siga",
+					"lesson": "Si la app te sirvió, podés ayudar a que siga. Es una vez, al final, con agradecimiento y sin presión.",
+					"action": "Doná desde la página de Donaciones (en pesos), conocé el portfolio de Bruno o contale a alguien.",
+					"confirm": {
+						"buttons": [
+							"Ya aporté",
+							"Más adelante"
+						]
+					},
+					"tools": [
+						{
+							"label": "Donar",
+							"href": "/donaciones"
+						},
+						{
+							"label": "Conocer el portfolio de Bruno",
+							"href": "/brunojular",
+							"portfolio": true
+						}
+					],
+					"replaces": [
+						"5.3"
+					]
+				}
+			]
+		}
+	]
 }

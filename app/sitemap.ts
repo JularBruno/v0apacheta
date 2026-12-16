@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { entries } from '@/lib/content/registry'
+import { listedEntries } from '@/lib/content/registry'
 import { SITE_URL, contentUrl } from '@/lib/content/urls'
 import { projects } from '@/lib/portfolio/projects'
 
@@ -37,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			changeFrequency: 'monthly',
 			priority: 0.4,
 		},
-		...entries.map((entry) => ({
+		...listedEntries.map((entry) => ({
 			url: contentUrl(entry),
 			lastModified: entry.updatedAt ?? entry.publishedAt,
 			changeFrequency: 'monthly' as const,

@@ -40,11 +40,17 @@ function Digit({ x, y, w, h, t, value }: { x: number; y: number; w: number; h: n
 	)
 }
 
+/** the analog dial's centre and face radius, in the watch's viewBox (320 × 128) */
+const CX = 60
+const CY = 65
+const R = 42
+
 const TICKS = Array.from({ length: 12 }, (_, i) => {
 	const a = (i * Math.PI) / 6
 	const big = i % 3 === 0
-	const r1 = big ? 25 : 27.5
-	return { x1: 56 + Math.sin(a) * r1, y1: 50 - Math.cos(a) * r1, x2: 56 + Math.sin(a) * 30.5, y2: 50 - Math.cos(a) * 30.5, big }
+	const r1 = big ? R - 9 : R - 5.5
+	const r2 = R - 2
+	return { x1: CX + Math.sin(a) * r1, y1: CY - Math.cos(a) * r1, x2: CX + Math.sin(a) * r2, y2: CY - Math.cos(a) * r2, big }
 })
 
 const tens = (n: number) => Math.floor(n / 10)
@@ -95,7 +101,7 @@ export function Watch({
 		const m = svgRef.current?.getScreenCTM?.()
 		if (!m) return null
 		const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
-		return minutesFromAngle((Math.atan2(p.x - 56, -(p.y - 50)) * 180) / Math.PI)
+		return minutesFromAngle((Math.atan2(p.x - CX, -(p.y - CY)) * 180) / Math.PI)
 	}
 	function dragTo(e: PointerEvent) {
 		if (!drag.current) return
@@ -120,28 +126,28 @@ export function Watch({
 			<div className={className ? `${styles.strap} ${className}` : styles.strap}>
 				<div className={styles.watchRow}>
 					<div className={styles.watch}>
-						<svg ref={svgRef} viewBox="0 0 320 96" role="group" aria-label="Fecha y hora del movimiento">
-							<rect x="0" y="22" width="8" height="16" rx="2" fill="#3a3733" />
-							<rect x="312" y="22" width="8" height="16" rx="2" fill="#3a3733" />
-							<rect x="312" y="60" width="8" height="16" rx="2" fill="#3a3733" />
-							<rect x="4" y="4" width="312" height="88" rx="26" fill="#1d1b19" stroke="#000" strokeWidth="2" />
-							<text x="18" y="17" className={styles.watchText} fill="#cb7352" letterSpacing="1">LIGHT</text>
-							<text x="198" y="15" textAnchor="middle" className={styles.watchText} fill="#c4ae8a" letterSpacing="2.5">APACHETA</text>
-							<text x="302" y="16" textAnchor="end" className={styles.watchText} fill="#7aafa7" letterSpacing="1">{bank ? "◀ DÍA" : "AYER"}</text>
-							<text x="302" y="88" textAnchor="end" className={styles.watchText} fill="#7aafa7" letterSpacing="1">{bank ? "DÍA ▶" : "HOY"}</text>
-							<circle cx="56" cy="50" r="32" fill="#e9dfc6" stroke="#000" strokeWidth="2" />
+						<svg ref={svgRef} viewBox="0 0 320 128" role="group" aria-label="Fecha y hora del movimiento">
+							<rect x="0" y="28" width="8" height="20" rx="2" fill="#3a3733" />
+							<rect x="312" y="28" width="8" height="20" rx="2" fill="#3a3733" />
+							<rect x="312" y="80" width="8" height="20" rx="2" fill="#3a3733" />
+							<rect x="4" y="4" width="312" height="120" rx="30" fill="#1d1b19" stroke="#000" strokeWidth="2" />
+							<text x="20" y="19" className={styles.watchText} fill="#cb7352" letterSpacing="1">LIGHT</text>
+							<text x="208" y="19" textAnchor="middle" className={styles.watchText} fill="#c4ae8a" letterSpacing="2.5">APACHETA</text>
+							<text x="292" y="19" textAnchor="end" className={styles.watchText} fill="#7aafa7" letterSpacing="1">{bank ? "◀ DÍA" : "AYER"}</text>
+							<text x="292" y="121" textAnchor="end" className={styles.watchText} fill="#7aafa7" letterSpacing="1">{bank ? "DÍA ▶" : "HOY"}</text>
+							<circle cx={CX} cy={CY} r={R + 2} fill="#e9dfc6" stroke="#000" strokeWidth="2" />
 							{TICKS.map((t, i) => (
-								<line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#1d1b19" strokeWidth={t.big ? 2.4 : 1.2} strokeLinecap="round" />
+								<line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#1d1b19" strokeWidth={t.big ? 2.8 : 1.4} strokeLinecap="round" />
 							))}
-							<line x1="56" y1="50" x2="56" y2="32" stroke="#1d1b19" strokeWidth="3.4" strokeLinecap="round" transform={`rotate(${((H % 12) + M / 60) * 30} 56 50)`} />
-							<line x1="56" y1="50" x2="56" y2="24" stroke="#1d1b19" strokeWidth="2.2" strokeLinecap="round" transform={`rotate(${M * 6 + (live ? S / 10 : 0)} 56 50)`} />
-							{live && <line x1="56" y1="54" x2="56" y2="22" stroke="#cb7352" strokeWidth="1" strokeLinecap="round" transform={`rotate(${S * 6} 56 50)`} />}
-							<circle cx="56" cy="50" r="2.6" fill="#1d1b19" />
+							<line x1={CX} y1={CY} x2={CX} y2={CY - 23} stroke="#1d1b19" strokeWidth="4.2" strokeLinecap="round" transform={`rotate(${((H % 12) + M / 60) * 30} ${CX} ${CY})`} />
+							<line x1={CX} y1={CY} x2={CX} y2={CY - 33} stroke="#1d1b19" strokeWidth="2.8" strokeLinecap="round" transform={`rotate(${M * 6 + (live ? S / 10 : 0)} ${CX} ${CY})`} />
+							{live && <line x1={CX} y1={CY + 6} x2={CX} y2={CY - 36} stroke="#cb7352" strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${S * 6} ${CX} ${CY})`} />}
+							<circle cx={CX} cy={CY} r="3.4" fill="#1d1b19" />
 							<circle
 								className={styles.dialHit}
-								cx="56"
-								cy="50"
-								r="38"
+								cx={CX}
+								cy={CY}
+								r={R + 8}
 								fill="transparent"
 								tabIndex={0}
 								role="slider"
@@ -161,26 +167,26 @@ export function Watch({
 								onPointerUp={() => { drag.current = null }}
 								onPointerCancel={() => { drag.current = null }}
 							/>
-							<rect x="100" y="20" width="196" height="62" rx="6" className={lit ? `${styles.lcd} ${styles.lcdLit}` : styles.lcd} stroke="#0e0e0c" strokeWidth="2" />
-							<text x="110" y="37" className={styles.lcdDay}>{LCD_DAYS[d.getDay()]}</text>
+							<rect x="112" y="26" width="192" height="84" rx="8" className={lit ? `${styles.lcd} ${styles.lcdLit}` : styles.lcd} stroke="#0e0e0c" strokeWidth="2" />
+							<text x="122" y="47" className={styles.lcdDay}>{LCD_DAYS[d.getDay()]}</text>
 							<g>
-								<Digit x={232} y={25} w={9} h={13} t={2.2} value={tens(d.getDate())} />
-								<Digit x={244} y={25} w={9} h={13} t={2.2} value={d.getDate() % 10} />
-								<rect x="256.5" y="30.5" width="6" height="2.2" rx="1" className={`${styles.seg} ${styles.segOn}`} />
-								<Digit x={266} y={25} w={9} h={13} t={2.2} value={tens(d.getMonth() + 1)} />
-								<Digit x={278} y={25} w={9} h={13} t={2.2} value={(d.getMonth() + 1) % 10} />
+								<Digit x={232} y={33} w={12} h={17} t={2.8} value={tens(d.getDate())} />
+								<Digit x={247} y={33} w={12} h={17} t={2.8} value={d.getDate() % 10} />
+								<rect x="262.5" y="40" width="7" height="2.8" rx="1.2" className={`${styles.seg} ${styles.segOn}`} />
+								<Digit x={273} y={33} w={12} h={17} t={2.8} value={tens(d.getMonth() + 1)} />
+								<Digit x={288} y={33} w={12} h={17} t={2.8} value={(d.getMonth() + 1) % 10} />
 							</g>
-							<g ref={timeRef} transform="translate(7 0) skewX(-7)">
-								<Digit x={120} y={43} w={20} h={32} t={4.4} value={tens(H)} />
-								<Digit x={146} y={43} w={20} h={32} t={4.4} value={H % 10} />
+							<g ref={timeRef} transform="translate(10 0) skewX(-7)">
+								<Digit x={122} y={60} w={26} h={42} t={5.6} value={tens(H)} />
+								<Digit x={155} y={60} w={26} h={42} t={5.6} value={H % 10} />
 								<g className={live ? styles.colon : undefined}>
-									<rect x="172" y="51" width="4.4" height="4.4" rx="1" className={`${styles.seg} ${styles.segOn}`} />
-									<rect x="172" y="63" width="4.4" height="4.4" rx="1" className={`${styles.seg} ${styles.segOn}`} />
+									<rect x="188" y="70" width="5.6" height="5.6" rx="1.2" className={`${styles.seg} ${styles.segOn}`} />
+									<rect x="188" y="86" width="5.6" height="5.6" rx="1.2" className={`${styles.seg} ${styles.segOn}`} />
 								</g>
-								<Digit x={184} y={43} w={20} h={32} t={4.4} value={tens(M)} />
-								<Digit x={210} y={43} w={20} h={32} t={4.4} value={M % 10} />
-								<Digit x={244} y={57} w={11} h={18} t={2.6} value={live ? tens(S) : 0} />
-								<Digit x={258} y={57} w={11} h={18} t={2.6} value={live ? S % 10 : 0} />
+								<Digit x={200} y={60} w={26} h={42} t={5.6} value={tens(M)} />
+								<Digit x={233} y={60} w={26} h={42} t={5.6} value={M % 10} />
+								<Digit x={266} y={80} w={13} h={22} t={3.2} value={live ? tens(S) : 0} />
+								<Digit x={282} y={80} w={13} h={22} t={3.2} value={live ? S % 10 : 0} />
 							</g>
 						</svg>
 						<button className={styles.lightHit} type="button" aria-label="Prender la luz del reloj" onClick={() => setLit(true)} />

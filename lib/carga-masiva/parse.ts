@@ -128,7 +128,8 @@ export function extractMovements(raw: string): any[] {
 		data = JSON.parse(trimmed)
 	} catch {
 		const match = trimmed.match(/\[[\s\S]*\]/)
-		if (!match) throw new Error("No pude leer eso como JSON. Revisá el formato.")
+		// the bank's AI answered in words (e.g. it refused because a field was missing)
+		if (!match) throw new Error("Eso no es un JSON: la IA de tu banco respondió con texto. Pedile «devolveme el JSON igual, con null en lo que no tengas» y pegá acá lo que te devuelva.")
 		data = JSON.parse(match[0])
 	}
 

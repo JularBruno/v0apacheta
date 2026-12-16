@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Plus, RotateCw } from "lucide-react"
@@ -44,8 +45,11 @@ export default function AssetsPage() {
 
 	const [isModalOpen, setIsModalOpen] = useState(false);
 
-	const handleSaveAsset = () => {
+	const router = useRouter();
+	// a new asset or debt opens its own page, to load its balance and movements there
+	const handleSaveAsset = (created?: { id?: string }) => {
 		queryClient.invalidateQueries({ queryKey: ['financial-elements-patrimony'] });
+		if (created?.id) router.push(`/dashboard/patrimonio/${created.id}`);
 	}
 
 	// true from the pick until the totals come back in the new currency

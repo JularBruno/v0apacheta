@@ -24,6 +24,7 @@ import {
 } from "./mochila-model"
 import { anim, instant, springs, wait } from "./motion"
 import { PackClosed, type PackClosedHandle } from "./pack-closed"
+import { TypeSign } from "./type-sign"
 import { Watch } from "./watch"
 import { Zipper } from "./zipper"
 import styles from "./mochila.module.css"
@@ -42,8 +43,13 @@ export type MochilaViewProps = {
 	onUndo?: (saved: { id: string }, entry: MochilaEntry) => Promise<void>
 	/** shows "Cerrar" on the closed pack, and runs after "Cerrar mochila" zips it up */
 	onClose?: () => void
-	/** adds a "Nueva" piece of gear that asks the host to create a category of that type */
+	/** adds "Nueva categoría" (and a "Nueva" piece of gear) that ask the host to create a category of that type */
 	onCreateCategory?: (type: TxType) => void
+	/**
+	 * adds the Reserva to the expenses' gear: not a category but a transfer from the balance to the
+	 * reserve asset, so the host opens it (the Reserva of the stone budget is only a plan until then)
+	 */
+	onReserve?: () => void
 	/** lets the host open the pack on Gastos or Ingresos (e.g. the fogón's "+ Anotar gasto") */
 	ref?: Ref<MochilaHandle>
 }
@@ -51,9 +57,19 @@ export type MochilaViewProps = {
 export type MochilaHandle = {
 	/** opens the pack on that type, or switches to it if the pack is already open */
 	open: (type: TxType) => void
+	/**
+	 * Picks a category in the open pack (switching to its type) as soon as it's among
+	 * `categories`: the host calls it with a category it just created, so you can log in it.
+	 */
+	pick: (categoryId: string) => void
 }
 
-type Line = { key: string; saved: SavedMovement; entry: MochilaEntry; fresh: boolean; undoing: boolean }
+/**
+ * A movement on the ticket. It goes on as soon as the coin lands, "saving" until the API answers
+ * (that can take a while in production), then "saved" with its id, or "failed" with Reintentar.
+ */
+type LineStatus = "saving" | "saved" | "failed"
+type Line = { key: string; saved: SavedMovement; entry: MochilaEntry; fresh: boolean; undoing: boolean; status: LineStatus }
 
 const TYPE_WORD = { [TxType.EXPENSE]: "Gastos", [TxType.INCOME]: "Ingresos" } as const
 
@@ -63,16 +79,17 @@ const ROTATE = (deg: number) => `perspective(900px) rotateX(${deg}deg)`
  * The Mochila: a backpack for logging movements.
  *
  * Closed, it lies on the ground seen from above: the lid pocket holds the usual tags (a tap
- * goes straight to the form, prefilled) and the big zipper's pulls open it for Gastos or
- * Ingresos. Open, it's a clamshell pack: pick a piece of gear (a category) inside the main
- * compartment, then the front panel folds down with its pockets: description, amount, the
- * watch for the date, the keypad and "Anotar". After saving you stay inside, and what you
+ * goes straight to the form, prefilled) and two big buttons under it open it on Gastos or
+ * Ingresos. Open, it's a clamshell pack: a switch on top changes between Gastos and
+ * Ingresos; pick a piece of gear (a category) inside the main compartment, then the front
+ * panel folds down with its pockets: description, amount, the watch for the date, the keypad
+ * and "Anotar". After saving you stay inside, and what you
  * logged rides on a ticket under the inner strap, each with "Deshacer". "Cerrar mochila"
  * zips it up again.
  *
  * Presentational: it knows nothing about the API. See `mochila.tsx` for the dashboard wiring.
  */
-export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose, onCreateCategory, ref }: MochilaViewProps) {
+export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose, onCreateCategory, onReserve, ref }: MochilaViewProps) {
 	const [view, setView] = useState<"closed" | "open">("closed")
 	const [type, setType] = useState<TxType>(TxType.EXPENSE)
 	const [selId, setSelId] = useState<string | null>(null)
@@ -81,10 +98,14 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 	const [amount, setAmount] = useState("")
 	const [when, setWhen] = useState<When>({ mode: "now" })
 	const [lines, setLines] = useState<Line[]>([])
+	const lineSeq = useRef(0)
+	/** answers that came back before their line was on the ticket (a fast API beats the coin) */
+	const early = useRef(new Map<string, Pick<Line, "saved" | "status">>())
 	const [saving, setSaving] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 	const [said, setSaid] = useState("")
 	const [popKey, setPopKey] = useState(0)
+	const [pendingPick, setPendingPick] = useState<string | null>(null)
 
 	const rootRef = useRef<HTMLElement>(null)
 	const closedRef = useRef<PackClosedHandle>(null)
@@ -98,6 +119,7 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 	const descRef = useRef<HTMLInputElement>(null)
 	const ghostRef = useRef<HTMLDivElement>(null)
 	const ticketRef = useRef<HTMLDivElement>(null)
+	const saveRef = useRef<HTMLButtonElement>(null)
 
 	/** one step of the flow at a time: opening, folding, saving and closing don't overlap */
 	const busy = useRef(false)
@@ -109,6 +131,22 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 	useLayoutEffect(() => {
 		live.current = { panelOpen, selId }
 	})
+
+	/**
+	 * Where keyboard focus goes once the next commit renders it. The button you pressed (a lid
+	 * tag, Gastos, Anotar, the category chip) leaves the DOM with its step, and focus would fall
+	 * to the page: it moves to what the next step asks for instead, without scrolling.
+	 */
+	const focusNext = useRef<(() => HTMLElement | null | undefined) | null>(null)
+	useLayoutEffect(() => {
+		const target = focusNext.current?.()
+		if (!target) return
+		focusNext.current = null
+		target.focus({ preventScroll: true })
+	})
+	const gearButton = (id: string) => Array.from(gridRef.current?.children ?? []).find((n) => (n as HTMLElement).dataset.id === id) as HTMLElement | undefined
+	/** after a save: the ticket comes into view, so you see it was logged and can undo it */
+	const [savedTick, setSavedTick] = useState(0)
 
 	const descId = useId()
 	const hintId = useId()
@@ -163,19 +201,28 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 		})
 	}, [packed])
 
-	// the front panel folds down from the fold, and comes into view if it opened below the screen
+	// the front panel folds down from the fold and scrolls into view while it does. When it fits
+	// on the screen, all of it shows, "Anotar" included: a lid tag arrives ready to save, and a
+	// sticky button can't be trusted (a host's scroll wrapper may not be the one that scrolls).
+	// Taller than the screen, its top shows under the packed gear, as long as it opened low.
+	// Measured before the fold starts, while the panel has no transform.
 	const prevPanel = useRef(false)
 	useLayoutEffect(() => {
 		const was = prevPanel.current
 		prevPanel.current = panelOpen
-		if (!panelOpen || was) return
-		anim(panelRef.current, [{ transform: ROTATE(-88), opacity: 0.3 }, { transform: ROTATE(0), opacity: 1 }], { ...springs().SPRING, delay: 120 })
-		const id = setTimeout(() => {
-			const top = panelRef.current?.getBoundingClientRect().top ?? 0
-			if (top > window.innerHeight * 0.55) hingeRef.current?.scrollIntoView?.({ block: "start", behavior: instant() ? "auto" : "smooth" })
-		}, 220)
-		return () => clearTimeout(id)
+		const panel = panelRef.current
+		if (!panelOpen || was || !panel) return
+		const behavior = instant() ? "auto" : "smooth"
+		if (panel.offsetHeight + 24 <= window.innerHeight) panel.scrollIntoView?.({ block: "nearest", behavior })
+		else if (panel.getBoundingClientRect().top > window.innerHeight * 0.55) hingeRef.current?.scrollIntoView?.({ block: "start", behavior })
+		anim(panel, [{ transform: ROTATE(-88), opacity: 0.3 }, { transform: ROTATE(0), opacity: 1 }], { ...springs().SPRING, delay: 120 })
 	}, [panelOpen])
+
+	// after each save the panel is folded up and the gear unpacked: the ticket comes into view
+	useEffect(() => {
+		if (!savedTick) return
+		ticketRef.current?.scrollIntoView?.({ block: "nearest", behavior: instant() ? "auto" : "smooth" })
+	}, [savedTick])
 
 	// the chosen piece of gear is centered in the packed row
 	useEffect(() => {
@@ -231,10 +278,15 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 		setView("open")
 		setPopKey((k) => k + 1)
 		setSaid(`Mochila abierta: ${TYPE_WORD[t]}`)
+		focusNext.current = () => s2Ref.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
 		if (tag) {
 			await wait(170)
 			const cat = byId.get(tag.categoryId)
-			if (cat) selectCat(cat, tag)
+			if (cat) {
+				selectCat(cat, tag)
+				// description and amount came with the tag: Enter (or a tap) saves it
+				if (tag.amount > 0) focusNext.current = () => saveRef.current
+			}
 		}
 		busy.current = false
 	}
@@ -251,11 +303,13 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 	}
 
 	async function unselect() {
-		if (busy.current || !live.current.selId) return
+		const prev = live.current.selId
+		if (busy.current || !prev) return
 		busy.current = true
 		await foldPanel()
 		captureGrid()
 		clearForm()
+		focusNext.current = () => gearButton(prev)
 		busy.current = false
 	}
 
@@ -276,7 +330,24 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 			if (view === "closed") openPack(t)
 			else switchType(t)
 		},
+		pick(categoryId: string) {
+			setPendingPick(categoryId)
+		},
 	}))
+
+	// the category the host asked for (one just created) is picked once it arrives in `categories`
+	useEffect(() => {
+		if (!pendingPick || view !== "open" || busy.current) return
+		const cat = byId.get(pendingPick)
+		if (!cat) return
+		setPendingPick(null)
+		if (cat.type !== type) {
+			setType(cat.type)
+			popDelay.current = 0
+			setPopKey((k) => k + 1)
+		}
+		selectCat(cat)
+	})
 
 	function onKey(k: string) {
 		setAmount((a) => pressKey(a, k))
@@ -319,6 +390,28 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 		})
 	}
 
+	/** sends a line's movement and puts the answer on that line */
+	function send(key: string, entry: MochilaEntry) {
+		const settle = (patch: Pick<Line, "saved" | "status">) => {
+			early.current.set(key, patch)
+			setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)))
+		}
+		onSave(entry).then(
+			(saved) => {
+				settle({ saved, status: "saved" })
+				setSaid(`Anotado: ${entry.tagName}, ${fmt(entry.amount)}`)
+			},
+			() => {
+				settle({ saved: {}, status: "failed" })
+				setSaid(`No se pudo anotar ${entry.tagName}. Podés reintentar.`)
+			},
+		)
+	}
+
+	/**
+	 * Anotar doesn't wait for the API: the coin flies, the line goes on the ticket as "Anotando…",
+	 * and the pack is ready for the next one. The answer lands on the line later.
+	 */
 	async function save() {
 		if (busy.current || !sel) return
 		const entry = buildEntry(sel, desc, amountN, when, tags)
@@ -334,31 +427,37 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 		} catch {
 			// no vibration: fine
 		}
-		const request = onSave(entry)
-		const coin = flyCoin(entry.type)
-		let saved: SavedMovement
-		try {
-			saved = await request
-		} catch {
-			await coin
-			setError("No se pudo anotar. Revisá la conexión y probá de nuevo.")
-			setSaving(false)
-			busy.current = false
-			return
-		}
-		await coin
+		const key = `line-${++lineSeq.current}`
+		send(key, entry)
+		await flyCoin(entry.type)
+		const answer = early.current.get(key)
+		early.current.delete(key)
 		setLines((ls) => [
-			{ key: saved.id ?? `local-${Date.now()}`, saved, entry, fresh: true, undoing: false },
+			{ key, saved: {}, status: "saving", ...answer, entry, fresh: true, undoing: false },
 			...ls.map((l) => ({ ...l, fresh: false })),
 		])
-		setSaid(`Anotado: ${entry.tagName}, ${fmt(entry.amount)}. Seguís en la mochila.`)
+		if (!answer) setSaid(`Anotando: ${entry.tagName}, ${fmt(entry.amount)}. Seguís en la mochila.`)
 		// you stay inside: the front panel folds back up and the gear unpacks for the next one
 		await foldPanel()
 		captureGrid()
 		clearForm()
 		setWhen({ mode: "now" })
 		setSaving(false)
+		setSavedTick((n) => n + 1)
+		focusNext.current = () => gearButton(entry.categoryId)
 		busy.current = false
+	}
+
+	function retry(line: Line) {
+		if (line.status !== "failed") return
+		setLines((ls) => ls.map((l) => (l.key === line.key ? { ...l, status: "saving" } : l)))
+		setSaid(`Anotando de nuevo: ${line.entry.tagName}`)
+		send(line.key, line.entry)
+	}
+
+	function drop(line: Line) {
+		setLines((ls) => ls.filter((l) => l.key !== line.key))
+		setSaid(`Quitado: ${line.entry.tagName}`)
 	}
 
 	async function undo(line: Line) {
@@ -382,7 +481,9 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 		await anim(s2Ref.current, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: 180 }).finished
 		clearForm()
 		setWhen({ mode: "now" })
-		setLines([])
+		// what's still on its way, or failed, stays on the ticket for the next time you open it
+		setLines((ls) => ls.filter((l) => l.status !== "saved").map((l) => ({ ...l, fresh: false })))
+		focusNext.current = null
 		setView("closed")
 		setSaid("Mochila cerrada")
 		await wait(460)
@@ -459,13 +560,21 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 									<div className={styles.ticketTitle}>Anotado en esta vuelta</div>
 									<ul>
 										{lines.map((l) => (
-											<li key={l.key} className={l.fresh ? styles.fresh : undefined}>
+											<li key={l.key} className={l.fresh ? styles.fresh : undefined} data-status={l.status}>
 												<b>{l.entry.tagName}</b>
 												<span>{l.entry.type === TxType.INCOME ? "+" : "−"}{fmt(l.entry.amount)}</span>
-												{onUndo && l.saved.id && (
+												{l.status === "saving" && <span className={styles.lineSaving}>Anotando…</span>}
+												{l.status === "saved" && onUndo && l.saved.id && (
 													<button type="button" className={styles.link} disabled={l.undoing} aria-label={`Deshacer ${l.entry.tagName}`} onClick={() => undo(l)}>
 														{l.undoing ? "Deshaciendo…" : "Deshacer"}
 													</button>
+												)}
+												{l.status === "failed" && (
+													<span className={styles.lineFailed}>
+														<span>No se pudo anotar</span>
+														<button type="button" className={styles.link} aria-label={`Reintentar ${l.entry.tagName}`} onClick={() => retry(l)}>Reintentar</button>
+														<button type="button" className={styles.link} aria-label={`Quitar ${l.entry.tagName}`} onClick={() => drop(l)}>Quitar</button>
+													</span>
 												)}
 											</li>
 										))}
@@ -473,9 +582,27 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 								</div>
 							)}
 							{!panelOpen && errorLine}
+							<div className={styles.typeSwitch} role="group" aria-label="Qué vas a anotar">
+								{([TxType.EXPENSE, TxType.INCOME] as const).map((t) => (
+									<button
+										key={t}
+										type="button"
+										aria-pressed={type === t}
+										className={`${styles.typeBtn} ${t === TxType.EXPENSE ? styles.typeG : styles.typeI}`}
+										onClick={() => switchType(t)}
+									>
+										<TypeSign type={t} />
+										{TYPE_WORD[t]}
+									</button>
+								))}
+							</div>
 							<div className={styles.interiorHead}>
-								<h3>{TYPE_WORD[type]}</h3>
-								<span>{packed ? "Tocá otro para cambiar" : "Elegí qué vas a anotar"}</span>
+								<span>{packed ? "Tocá otra para cambiar" : "Elegí la categoría"}</span>
+								{onCreateCategory && !packed && (
+									<button type="button" className={styles.newCat} onClick={() => onCreateCategory(type)}>
+										+ Nueva categoría
+									</button>
+								)}
 							</div>
 							<div ref={gridRef} className={packed ? `${styles.gearGrid} ${styles.packed}` : styles.gearGrid}>
 								{shown.map((cat) => {
@@ -498,6 +625,13 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 										</button>
 									)
 								})}
+								{onReserve && type === TxType.EXPENSE && !packed && (
+									<button type="button" data-id="__reserve" className={styles.gear} onClick={onReserve}>
+										<GearStamp icon="PiggyBank" />
+										<span className={styles.gearName}>Reserva</span>
+										<span className={styles.gearMeta}>transferencia</span>
+									</button>
+								)}
 								{onCreateCategory && (
 									<button type="button" data-id="__new" className={`${styles.gear} ${styles.gearNew}`} onClick={() => onCreateCategory(type)}>
 										<span className={styles.stamp} aria-hidden="true">
@@ -513,19 +647,17 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 						</div>
 					</div>
 
-					{/* the fold: the pack's bottom panel, with the zipper's two sliders at its corners */}
-					<div ref={hingeRef} className={styles.hinge}>
-						<button type="button" className={styles.hpull} aria-pressed={type === TxType.EXPENSE} onClick={() => switchType(TxType.EXPENSE)}>
-							<span className={styles.slider} aria-hidden="true" />
-							<span className={styles.cord} aria-hidden="true" />
-							<span className={styles.lbl}>Gastos</span>
-						</button>
-						<span className={styles.brand} aria-hidden="true">APACHETA</span>
-						<button type="button" className={styles.hpull} aria-pressed={type === TxType.INCOME} onClick={() => switchType(TxType.INCOME)}>
-							<span className={styles.lbl}>Ingresos</span>
-							<span className={styles.cord} aria-hidden="true" />
-							<span className={styles.slider} aria-hidden="true" />
-						</button>
+					{/* the fold: the pack's bottom panel, with the zipper's two sliders at its corners (drawn: the switch on top changes the type) */}
+					<div ref={hingeRef} className={styles.hinge} aria-hidden="true">
+						<span className={styles.hpull}>
+							<span className={styles.slider} />
+							<span className={styles.cord} />
+						</span>
+						<span className={styles.brand}>APACHETA</span>
+						<span className={styles.hpull}>
+							<span className={styles.cord} />
+							<span className={styles.slider} />
+						</span>
 					</div>
 
 					{/* the front panel, folded down, with the form in its pockets */}
@@ -606,6 +738,7 @@ export function MochilaView({ categories, tags, loading, onSave, onUndo, onClose
 								<div className={styles.saveWrap}>
 									{/* aria-disabled, not disabled: a click on it points at what's missing */}
 									<button
+										ref={saveRef}
 										type="button"
 										className={styles.save}
 										aria-disabled={hint ? true : undefined}

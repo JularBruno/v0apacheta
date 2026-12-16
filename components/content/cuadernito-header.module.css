@@ -1,0 +1,10 @@
+/* The Cuadernito's bar: a strip of the landing's parchment ground, stuck to the top of the page. */
+.bar {
+	background-color: var(--map-parchment-light);
+	background-image:
+		linear-gradient(180deg, color-mix(in srgb, var(--map-parchment-light) 55%, transparent), color-mix(in srgb, var(--map-parchment-light) 55%, transparent)),
+		url("/scenery/ground.webp");
+	background-size: 100% 100%, 680px auto;
+	background-blend-mode: normal, normal;
+	box-shadow: 0 1px 0 rgba(45, 26, 14, 0.18), 0 6px 18px rgba(45, 26, 14, 0.08);
+}

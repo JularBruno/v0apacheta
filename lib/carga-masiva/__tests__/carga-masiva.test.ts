@@ -70,28 +70,53 @@ describe("reading what the bank's AI returns", () => {
 })
 
 describe("the prompt", () => {
-	it("asks for place, card payments and the person's own tags and categories", () => {
-		const p = buildAiPrompt("2026-11-18", "2026-11-30", {
-			categories: CATS.map((c) => ({ name: c.name, type: c.type })),
-			tags: [{ name: "Café", category: "Ocio" }, { name: "Súper", category: "Comestibles" }],
-		})
-		expect(p).toContain('"lugar"')
-		expect(p).toContain('"es_pago_de_tarjeta"')
-		expect(p).toContain("Mis categorías de gastos: Ocio, Comestibles, Servicios.")
-		expect(p).toContain("Mis categorías de ingresos: Trabajo.")
-		expect(p).toContain("Mis etiquetas (con su categoría): Café (Ocio), Súper (Comestibles).")
-		expect(p.trim().endsWith("Devolvé únicamente el JSON, nada más.")).toBe(true)
-	})
-	it("shows two example movements, dated in the period and parseable by the pizarrón", () => {
+	const FIELDS = ["fecha", "tipo", "titulo", "comercio", "categoria", "monto", "medio", "direccion", "es_pago_de_tarjeta", "descripcion"]
+
+	it("is short: every field the pizarrón reads, no examples, none of the person's categories or tags", () => {
 		const p = buildAiPrompt("2026-11-18", "2026-11-30")
-		expect(p).toContain("Ejemplo de dos movimientos")
-		const example = JSON.parse(p.slice(p.indexOf("[", p.indexOf("Ejemplo de dos movimientos")), p.indexOf("]", p.indexOf("Ejemplo de dos movimientos")) + 1))
-		expect(example).toHaveLength(2)
-		expect(readFields(example[0])).toMatchObject({ fecha: "2026-11-18T11:12:00.000Z", comercio: "Café Martínez", monto: 3200, lat: -31.4253, etiqueta: "Café" })
-		expect(readFields(example[1])).toMatchObject({ tipo: TxType.INCOME, monto: 380000, lugar: undefined, categoriaApacheta: "Trabajo" })
+		for (const field of FIELDS) expect(p).toContain(`"${field}"`)
+		expect(p).toContain('"categoria": "la categoría que indica el banco"')
+		expect(p).not.toMatch(/"(lugar|lat|lng|etiqueta|categoria_apacheta)"/)
+		expect(p).not.toMatch(/Ejemplo|Mis categorías|Mis etiquetas/)
+		expect(p.length).toBeLessThan(900)
 	})
-	it("still works without lists", () => {
-		expect(buildAiPrompt("a", "b")).not.toContain("Mis categorías")
+
+	it("asks for null over no answer when the bank lacks a field", () => {
+		expect(buildAiPrompt("2026-11-18", "2026-11-30")).toContain("Sólo fecha, título y monto son obligatorios: lo que no tengas va en null. No inventes datos y no dejes afuera ningún movimiento.")
+	})
+
+	it("its shape is what the pizarrón reads", () => {
+		const p = buildAiPrompt("2026-11-18", "2026-11-30")
+		const shape = p
+			.slice(p.indexOf("[{"), p.indexOf("}]") + 2)
+			.replace(/("[^"]*")(?: \| "[^"]*")+/g, "$1")
+			.replace("true | false", "false")
+		const [m] = extractMovements(shape)
+		expect(readFields({ ...m, fecha: "2026-11-20T10:00:00.000Z" })).toMatchObject({
+			titulo: "texto del movimiento",
+			comercio: "nombre limpio del comercio o de quien pagó",
+			categoria: "la categoría que indica el banco",
+			monto: 1234,
+			tipo: TxType.EXPENSE,
+			medio: "tarjeta de crédito",
+			direccion: "dirección del comercio",
+			pagoTarjeta: false,
+		})
+	})
+
+	it("a pasted answer in words says what to ask the bank's AI", () => {
+		expect(() => extractMovements("No puedo devolver un JSON completo y fiable con los datos verificados: la búsqueda encontró 48 movimientos aprobados, pero no están disponibles los detalles de dirección y categoría para cada uno.")).toThrow(/con null en lo que no tengas/)
+	})
+
+	it("reads a movement with only date, title and a signed amount", () => {
+		expect(readFields({ fecha: "2026-11-20T10:00:00.000Z", tipo: null, titulo: "COMPRA SUPER", categoria: null, monto: "$-5.400 ARS", direccion: null })).toMatchObject({
+			fecha: "2026-11-20T10:00:00.000Z",
+			titulo: "COMPRA SUPER",
+			monto: 5400,
+			tipo: TxType.EXPENSE,
+			categoria: undefined,
+			direccion: undefined,
+		})
 	})
 })
 

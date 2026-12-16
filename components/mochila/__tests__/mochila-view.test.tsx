@@ -1,11 +1,12 @@
 // @jest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react"
+import { act, createRef } from "react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { TxType } from "@/lib/schemas/definitions"
 
 import type { MochilaCategory, MochilaEntry, MochilaTag } from "../mochila-model"
-import { MochilaView } from "../mochila-view"
+import { MochilaView, type MochilaHandle } from "../mochila-view"
 
 // jsdom has no Web Animations API: the Mochila's motion resolves at once and its waits are 0ms,
 // so these tests walk the same flow as the browser, just without the animation time.
@@ -25,8 +26,8 @@ function setup(props: Partial<Parameters<typeof MochilaView>[0]> = {}) {
 	const onUndo = props.onUndo ?? jest.fn(async () => {})
 	const onClose = props.onClose
 	const user = userEvent.setup()
-	render(<MochilaView categories={CATS} tags={TAGS} onSave={onSave} onUndo={onUndo} onClose={onClose} />)
-	return { user, onSave, onUndo }
+	const view = render(<MochilaView categories={CATS} tags={TAGS} {...props} onSave={onSave} onUndo={onUndo} onClose={onClose} />)
+	return { user, onSave, onUndo, rerender: view.rerender }
 }
 
 const description = () => screen.findByRole("textbox", { name: "¿En qué?" })
@@ -48,6 +49,31 @@ describe("MochilaView", () => {
 		expect(await screen.findByRole("button", { name: "Deshacer Café" })).toBeInTheDocument()
 		expect(screen.queryByRole("textbox", { name: "¿En qué?" })).not.toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "Cerrar mochila" })).toBeInTheDocument()
+	})
+
+	it("keyboard focus follows each step: Anotar after a lid tag, then the gear it was logged in", async () => {
+		const { user, onSave } = setup()
+		await user.click(screen.getByRole("button", { name: /^Café, Ocio/ }))
+		await description()
+
+		// the tag came with its amount: Enter saves it, no hunting for the button
+		await waitFor(() => expect(screen.getByRole("button", { name: "Anotar" })).toHaveFocus())
+		await user.keyboard("{Enter}")
+		await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+
+		// back to the gear, on the one just used: Enter again starts another one there
+		expect(await screen.findByRole("button", { name: "Deshacer Café" })).toBeInTheDocument()
+		await waitFor(() => expect(screen.getByRole("button", { name: /^Ocio/ })).toHaveFocus())
+	})
+
+	it("opening with Gastos puts focus on the switch inside, and the chip hands it back to the gear", async () => {
+		const { user } = setup()
+		await user.click(screen.getByRole("button", { name: "Gastos" }))
+		await waitFor(() => expect(screen.getByRole("button", { name: "Gastos", pressed: true })).toHaveFocus())
+
+		await user.click(await screen.findByRole("button", { name: /^Comestibles/ }))
+		await user.click(await screen.findByRole("button", { name: "Comestibles, elegir otra categoría" }))
+		await waitFor(() => expect(screen.getByRole("button", { name: /^Comestibles/ })).toHaveFocus())
 	})
 
 	it("Gastos opens the pack on the expense gear; picking one brings the form", async () => {
@@ -135,15 +161,52 @@ describe("MochilaView", () => {
 		await waitFor(() => expect(screen.queryByRole("button", { name: "Deshacer Café" })).not.toBeInTheDocument())
 	})
 
-	it("a failed save keeps the form as it was and says so", async () => {
+	it("puts the line on the ticket before the API answers, then lets you undo it", async () => {
+		let answer: (saved: { id: string }) => void = () => {}
+		const onSave = jest.fn(() => new Promise<{ id: string }>((resolve) => { answer = resolve }))
+		const { user } = setup({ onSave })
+		await user.click(screen.getByRole("button", { name: /^Café, Ocio/ }))
+		await description()
+		await user.click(screen.getByRole("button", { name: "Anotar" }))
+
+		// the API is still thinking: the line is there, and the pack is ready for the next one
+		const line = (await screen.findByText("Anotando…")).closest("li")!
+		expect(line).toHaveTextContent("Café")
+		expect(screen.queryByRole("button", { name: "Deshacer Café" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("textbox", { name: "¿En qué?" })).not.toBeInTheDocument()
+
+		await act(async () => answer({ id: "m1" }))
+		expect(await screen.findByRole("button", { name: "Deshacer Café" })).toBeInTheDocument()
+		expect(screen.queryByText("Anotando…")).not.toBeInTheDocument()
+	})
+
+	it("a failed save stays on the ticket with Reintentar and Quitar", async () => {
+		const onSave = jest.fn()
+			.mockRejectedValueOnce(new Error("offline"))
+			.mockResolvedValueOnce({ id: "m2" })
+		const { user } = setup({ onSave })
+		await user.click(screen.getByRole("button", { name: /^Café, Ocio/ }))
+		await description()
+		await user.click(screen.getByRole("button", { name: "Anotar" }))
+
+		expect(await screen.findByText("No se pudo anotar")).toBeInTheDocument()
+		await user.click(screen.getByRole("button", { name: "Reintentar Café" }))
+		expect(onSave).toHaveBeenCalledTimes(2)
+		expect(onSave.mock.calls[1][0]).toEqual(onSave.mock.calls[0][0])
+		expect(await screen.findByRole("button", { name: "Deshacer Café" })).toBeInTheDocument()
+		expect(screen.queryByText("No se pudo anotar")).not.toBeInTheDocument()
+	})
+
+	it("Quitar takes a failed line off the ticket", async () => {
 		const onSave = jest.fn(async () => { throw new Error("offline") })
 		const { user } = setup({ onSave })
 		await user.click(screen.getByRole("button", { name: /^Café, Ocio/ }))
 		await description()
 		await user.click(screen.getByRole("button", { name: "Anotar" }))
 
-		expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo anotar")
-		expect(await description()).toHaveValue("Café")
+		await user.click(await screen.findByRole("button", { name: "Quitar Café" }))
+		expect(screen.queryByText("No se pudo anotar")).not.toBeInTheDocument()
+		expect(screen.queryByText("Anotado en esta vuelta")).not.toBeInTheDocument()
 	})
 
 	it("Ingresos switches the gear to income from inside the pack", async () => {
@@ -154,6 +217,52 @@ describe("MochilaView", () => {
 
 		expect(await screen.findByRole("button", { name: /^Trabajo/ })).toBeInTheDocument()
 		expect(screen.queryByRole("button", { name: /^Comestibles/ })).not.toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "Ingresos" })).toHaveAttribute("aria-pressed", "true")
+	})
+
+	it("the Gastos/Ingresos switch tops the open pack and shows which one is on", async () => {
+		const { user } = setup()
+		await user.click(screen.getByRole("button", { name: "Gastos" }))
+		const sw = await screen.findByRole("group", { name: "Qué vas a anotar" })
+
+		expect(within(sw).getByRole("button", { name: "Gastos" })).toHaveAttribute("aria-pressed", "true")
+		expect(within(sw).getByRole("button", { name: "Ingresos" })).toHaveAttribute("aria-pressed", "false")
+		// one control per type: the zipper's sliders on the fold are only drawn
+		expect(screen.getAllByRole("button", { name: "Ingresos" })).toHaveLength(1)
+	})
+
+	it("the closed pack's Gastos and Ingresos wait while categories load", () => {
+		setup({ loading: true })
+		expect(screen.getByRole("button", { name: "Gastos" })).toBeDisabled()
+		expect(screen.getByRole("button", { name: "Ingresos" })).toBeDisabled()
+	})
+
+	it("Nueva categoría asks the host for a category of the type that's open", async () => {
+		const onCreateCategory = jest.fn()
+		const { user } = setup({ onCreateCategory })
+		await user.click(screen.getByRole("button", { name: "Gastos" }))
+		await user.click(await screen.findByRole("button", { name: "+ Nueva categoría" }))
+		expect(onCreateCategory).toHaveBeenLastCalledWith(TxType.EXPENSE)
+
+		await user.click(screen.getByRole("button", { name: "Ingresos" }))
+		await user.click(await screen.findByRole("button", { name: "+ Nueva categoría" }))
+		expect(onCreateCategory).toHaveBeenLastCalledWith(TxType.INCOME)
+	})
+
+	it("pick() opens a just-created category as soon as it arrives, on its own type", async () => {
+		const ref = createRef<MochilaHandle>()
+		const { user, rerender, onSave, onUndo } = setup({ ref })
+		await user.click(screen.getByRole("button", { name: "Gastos" }))
+		await screen.findByRole("button", { name: /^Comestibles/ })
+
+		act(() => ref.current?.pick("c-premio"))
+		expect(screen.queryByRole("textbox", { name: "¿En qué?" })).not.toBeInTheDocument()
+
+		const premio: MochilaCategory = { id: "c-premio", name: "Premios", icon: "Gift", type: TxType.INCOME, budget: 0, spent: 0 }
+		rerender(<MochilaView ref={ref} categories={[...CATS, premio]} tags={TAGS} onSave={onSave} onUndo={onUndo} />)
+
+		expect(await screen.findByRole("button", { name: "Premios, elegir otra categoría" })).toBeInTheDocument()
+		expect(await description()).toHaveValue("")
 		expect(screen.getByRole("button", { name: "Ingresos" })).toHaveAttribute("aria-pressed", "true")
 	})
 

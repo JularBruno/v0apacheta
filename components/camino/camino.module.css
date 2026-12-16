@@ -59,6 +59,24 @@
 	);
 }
 
+/* the same wash, centred and fading out before its edges, behind the closing call to start */
+.ctaWash {
+	position: relative;
+}
+.ctaWash::before {
+	content: "";
+	position: absolute;
+	inset: -35% -25%;
+	z-index: -1;
+	pointer-events: none;
+	background: radial-gradient(
+		closest-side,
+		var(--map-parchment-light) 0%,
+		color-mix(in srgb, var(--map-parchment-light) 75%, transparent) 50%,
+		transparent 100%
+	);
+}
+
 /* the trail section: an isolated layer so the path sits under the stations */
 .trail {
 	position: relative;
@@ -91,7 +109,15 @@
 	opacity: 0.95;
 }
 
-/* hand-drawn landmarks dropped between chapters, in the trail flow */
+/* hand-drawn landmarks: feathered edges, so they melt into the ground instead of
+   sitting on it like stickers (no drop shadow) */
+.milestone img,
+.art {
+	-webkit-mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.75) 70%, rgb(0 0 0 / 0.3) 86%, transparent 100%);
+	mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.75) 70%, rgb(0 0 0 / 0.3) 86%, transparent 100%);
+}
+
+/* landmarks dropped between stops, in the trail flow */
 .milestone {
 	position: relative;
 	z-index: 0;
@@ -100,9 +126,8 @@
 	pointer-events: none;
 }
 .milestone img {
-	width: min(var(--mw, 320px), 78vw);
+	width: min(var(--mw, 320px), 96vw);
 	height: auto;
-	filter: drop-shadow(0 10px 16px rgba(27, 14, 19, 0.16));
 }
 .shift_center { justify-content: center; }
 .shift_left { justify-content: flex-start; padding-left: 3%; }
@@ -114,11 +139,39 @@
 	.milestone {
 		margin: -13vh 0;
 	}
+	/* the last one (the summit) sits above the closing words, not under them */
+	.milestone:last-child {
+		margin-bottom: 2vh;
+	}
 	.milestone img {
-		width: min(var(--mw, 320px), 34vw);
+		width: min(var(--mw, 320px), 44vw);
 	}
 	.shift_left { padding-left: 8%; }
 	.shift_right { padding-right: 8%; }
+}
+
+/* the summit, where the trail ends (it covers the trail's last stretch, so the line climbs into it) */
+.trailEnd {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+	padding-top: 4vh;
+	pointer-events: none;
+}
+/* the lighter feather (like the fork's), so the clouds over the summit still show */
+.trailEnd .art {
+	width: min(var(--aw, 360px), 96vw);
+	-webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 70%, rgb(0 0 0 / 0.6) 86%, transparent 100%);
+	mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 70%, rgb(0 0 0 / 0.6) 86%, transparent 100%);
+}
+
+/* a place's drawing that belongs to its stop (Casas nuevas, the fork's sides) */
+.art {
+	display: block;
+	width: min(var(--aw, 360px), 100%);
+	height: auto;
+	pointer-events: none;
 }
 
 .station {
@@ -192,10 +245,8 @@
 	50% { transform: scale(1.4); opacity: 0; }
 }
 
-.card {
-	position: absolute;
-	top: 50%;
-	width: min(330px, 60vw);
+/* the card's look, shared by the floating cards and the two at the fork */
+.panel {
 	background: hsl(var(--card) / 0.86);
 	backdrop-filter: blur(7px);
 	border: 1px solid var(--map-parchment-edge);
@@ -203,8 +254,14 @@
 	padding: 15px 16px 16px;
 	box-shadow: 0 2px 0 var(--map-parchment-edge), 0 18px 36px -20px rgba(27, 14, 19, 0.3);
 	opacity: 0;
-	transform: translateY(-42%);
 	transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.card {
+	position: absolute;
+	top: 50%;
+	width: min(330px, 60vw);
+	transform: translateY(-42%);
 }
 .card.in {
 	opacity: 1;
@@ -217,6 +274,231 @@
 .left .card.in,
 .right .card.in { transform: translate(0, -42%); }
 
+/* the opening stop: its drawing with the cairn standing at its foot, a bit left of the middle
+   (--cx), and the card below them to the right. The trail runs in under the drawing (its
+   feathered top lets the line fade in), comes out at the cairn and runs down beside the card. */
+.station.center {
+	--cx: 40%;
+	min-height: 0;
+	padding: 2vh 0 5vh;
+}
+.center .art {
+	--w: min(var(--aw, 360px), 88vw);
+	width: var(--w);
+	margin-left: max(8px, calc(var(--cx) - var(--w) / 2));
+}
+.center .cairn {
+	position: relative;
+	top: auto;
+	left: var(--cx);
+	margin-top: -58px;
+	transform: translateX(-50%);
+}
+.center .card {
+	position: relative;
+	top: auto;
+	width: min(360px, calc(100% - var(--cx) - 52px));
+	margin: -22px 0 0 calc(var(--cx) + 40px);
+	transform: translateY(14px);
+}
+.center .card.in {
+	transform: none;
+}
+
+/* the fork: a small sign on the trail, then two lanes with a cairn each; the picked place
+   (drawing + card) shows between them */
+.fork {
+	min-height: 0;
+	max-width: 880px;
+	margin: 0 auto;
+	padding: 6vh 14px 4vh;
+}
+
+.sign {
+	position: relative;
+	width: max-content;
+	margin: 0 auto;
+	padding: 7px 8px 8px;
+	border: 1px solid var(--map-parchment-edge);
+	border-radius: 10px;
+	background: hsl(var(--card) / 0.92);
+	box-shadow: 0 2px 0 var(--map-parchment-edge), 0 10px 22px -14px rgba(27, 14, 19, 0.35);
+	text-align: center;
+}
+.signAsk {
+	font-size: 0.95rem;
+	font-weight: 800;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+.signBtns {
+	display: flex;
+	justify-content: center;
+	gap: 2px;
+	margin-top: 2px;
+}
+/* the button is a plain box (so its focus ring isn't clipped); the arrow inside is the board */
+.signBtn {
+	display: grid;
+	place-items: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 4px;
+	border-radius: 6px;
+	background: none;
+	cursor: pointer;
+}
+.signBtn:focus-visible {
+	outline: 2px solid hsl(var(--primary));
+	outline-offset: 0;
+}
+/* the picked answer is a solid board with a check; the other stays pale */
+.arrow {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	height: 30px;
+	min-width: 80px;
+	font-size: 0.9rem;
+	font-weight: 700;
+	background: var(--map-parchment-light);
+	color: hsl(var(--muted-foreground));
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+.check {
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 3.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	display: none;
+}
+.arrowLeft {
+	padding: 0 12px 0 20px;
+	clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+}
+.arrowRight {
+	padding: 0 20px 0 12px;
+	clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+.signBtn:hover .arrow {
+	background: hsl(var(--primary) / 0.22);
+	color: hsl(var(--foreground));
+}
+.signBtn[aria-pressed="true"] {
+	filter: drop-shadow(0 2px 3px rgba(27, 14, 19, 0.3));
+}
+.signBtn[aria-pressed="true"] .arrow {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-weight: 800;
+}
+.signBtn[aria-pressed="true"] .check {
+	display: block;
+}
+
+/* lane | place | lane; the lanes stretch so the trail can run down beside the place */
+.forkBody {
+	display: grid;
+	grid-template-columns: minmax(64px, 1fr) minmax(0, 560px) minmax(64px, 1fr);
+	min-height: 120px;
+	padding-top: 44px;
+}
+.lane {
+	display: flex;
+	justify-content: center;
+}
+.fork .cairn {
+	position: relative;
+	top: auto;
+	transform: none;
+}
+/* both places share one grid cell, so switching never changes the page's height (nor its
+   scenery); the hidden one stays laid out but invisible */
+.places {
+	position: relative;
+	display: grid;
+	min-width: 0;
+}
+.place {
+	grid-area: 1 / 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	transition: opacity 0.45s ease, transform 0.45s ease, filter 0.3s ease;
+}
+.place[hidden] {
+	display: flex;
+	visibility: hidden;
+	opacity: 0;
+	transform: translateY(10px);
+	transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+/* the fork's drawings show big, with a lighter feather than the other landmarks */
+.fork .art {
+	width: min(var(--aw, 360px), 100%);
+	-webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 70%, rgb(0 0 0 / 0.6) 86%, transparent 100%);
+	mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 70%, rgb(0 0 0 / 0.6) 86%, transparent 100%);
+}
+.placeCard {
+	width: min(100%, 380px);
+	margin-top: -18px;
+	opacity: 1;
+}
+
+/* switching sides: the place fades out while a little cairn stacks up, then the other comes in */
+.switching .place:not([hidden]) {
+	opacity: 0.12;
+	filter: blur(3px);
+}
+.loader {
+	position: absolute;
+	inset: 0 0 30%;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: hsl(var(--foreground) / 0.7);
+	pointer-events: none;
+}
+.stones {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: center;
+	gap: 3px;
+}
+.stones span {
+	display: block;
+	height: 11px;
+	border-radius: 50%;
+	background: hsl(var(--primary));
+	animation: stoneStack 1.1s ease-in-out infinite both;
+}
+.stones span:nth-child(1) { width: 40px; }
+.stones span:nth-child(2) { width: 29px; animation-delay: 0.15s; }
+.stones span:nth-child(3) { width: 18px; animation-delay: 0.3s; }
+@keyframes stoneStack {
+	0% { opacity: 0; transform: translateY(-12px); }
+	30%, 80% { opacity: 1; transform: none; }
+	100% { opacity: 0; transform: none; }
+}
+
+/* the side not taken: its trail and cairn fade, but stay on the map */
+.svg .notTaken {
+	opacity: 0.3;
+}
+.fork .cairn.notTaken {
+	opacity: 0.4;
+}
+
 /* phones: pull cairns to the edges and cards off them so they don't overlap */
 @media (max-width: 560px) {
 	.cairn {
@@ -228,13 +510,43 @@
 	.left .card { left: 33%; }
 	.right .card { right: 33%; }
 	.card { width: 62vw; }
+	.station.center { --cx: 17%; }
+	.center .card {
+		width: calc(100% - var(--cx) - 46px);
+		margin-left: calc(var(--cx) + 34px);
+	}
+	.fork {
+		padding-left: 4px;
+		padding-right: 4px;
+	}
+	.forkBody {
+		grid-template-columns: 56px minmax(0, 1fr) 56px;
+	}
+	/* the drawing reaches a little into the lanes' columns; its feathered edge stays clear of the trail */
+	.fork .art {
+		width: calc(100% + 40px);
+		max-width: none;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.card {
+	.panel {
 		opacity: 1;
-		transform: translateY(-42%) !important;
 		transition: none;
+	}
+	.card {
+		transform: translateY(-42%) !important;
+	}
+	.center .card {
+		transform: none !important;
+	}
+	.place,
+	.place[hidden] {
+		transform: none;
+		transition: none;
+	}
+	.stones span {
+		animation: none;
 	}
 	.station.here .halo {
 		animation: none;

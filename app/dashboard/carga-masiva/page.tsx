@@ -21,8 +21,7 @@ import {
 import { cn } from "@/lib/utils"
 import { formatDateInputLocal, getCurrentDateTimeInfo, getLastNDays } from "@/lib/dateUtils"
 import { useMovements } from "@/lib/hooks/use-movements"
-import { useDashboard } from "@/app/dashboard/dashboardContext"
-import { buildAiPrompt, type PromptContext } from "@/lib/carga-masiva/prompt"
+import { buildAiPrompt } from "@/lib/carga-masiva/prompt"
 import { extractMovements, readFields, type ParsedMovement } from "@/lib/carga-masiva/parse"
 import Pizarron from "@/components/pizarron/pizarron"
 
@@ -34,7 +33,6 @@ import Pizarron from "@/components/pizarron/pizarron"
  */
 export default function CargaMasivaPage() {
 	const { toast } = useToast()
-	const { cats, allTags } = useDashboard()
 
 	// "Hasta" is always today — the bank AI has nothing newer than that anyway.
 	const hasta = useMemo(() => getCurrentDateTimeInfo().dateInput, [])
@@ -76,18 +74,7 @@ export default function CargaMasivaPage() {
 		[lastMovementDate],
 	)
 
-	// the person's own categories and tags (most recently used first), so the bank's AI can pick theirs
-	const promptContext = useMemo<PromptContext>(() => {
-		const catName = new Map(cats.map((c) => [c.id, c.name]))
-		return {
-			categories: cats.map((c) => ({ name: c.name, type: c.type })),
-			tags: [...allTags]
-				.filter((t) => catName.has(t.categoryId))
-				.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
-				.map((t) => ({ name: t.name, category: catName.get(t.categoryId) as string })),
-		}
-	}, [cats, allTags])
-	const aiPrompt = useMemo(() => buildAiPrompt(desde, hasta, promptContext), [desde, hasta, promptContext])
+	const aiPrompt = useMemo(() => buildAiPrompt(desde, hasta), [desde, hasta])
 
 	const [promptCopied, setPromptCopied] = useState(false)
 	const [jsonInput, setJsonInput] = useState("")

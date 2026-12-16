@@ -5,6 +5,7 @@ import SkillsSection from "@/components/portfolio/skills-section"
 import CoursesSection from "@/components/portfolio/courses-section"
 import ExperienceSection from "@/components/portfolio/experience-section"
 import EducationSection from "@/components/portfolio/education-section"
+import ContactSection from "@/components/portfolio/contact-section"
 import { projects } from "@/lib/portfolio/projects"
 
 export default function PortfolioPage() {
@@ -12,7 +13,10 @@ export default function PortfolioPage() {
 		<main>
 			<PortfolioHero />
 
-			<AboutSection />
+			<ContactSection />
+			<div className="mt-16">
+				<AboutSection />
+			</div>
 			<div className="mt-16">
 				<SkillsSection />
 			</div>

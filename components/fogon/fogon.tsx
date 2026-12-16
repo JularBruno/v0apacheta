@@ -10,7 +10,9 @@ import { getDateStringsForFilter, getLastNMonths } from "@/lib/dateUtils"
 import { fogon } from "@/lib/fogon/fogon-model"
 import { useMovements } from "@/lib/hooks/use-movements"
 import { TxType } from "@/lib/schemas/definitions"
+import type { Movement } from "@/lib/schemas/movement"
 
+import type { FireHandle } from "./fire"
 import { FogonView } from "./fogon-view"
 
 /**
@@ -46,6 +48,7 @@ export default function FogonPage() {
 	}, [])
 	const { data: movements = [], isLoading: loadingMovements } = useMovements(filters)
 	const packRef = useRef<MochilaHandle>(null)
+	const fireRef = useRef<FireHandle>(null)
 
 	const [lastVisit, setLastVisit] = useState<Date | undefined>()
 	useEffect(() => {
@@ -84,5 +87,13 @@ export default function FogonPage() {
 		document.getElementById("fogon-mochila")?.scrollIntoView({ behavior: "smooth", block: "start" })
 	}
 
-	return <FogonView data={data} money={fmt} onLog={onLog} pack={<Mochila ref={packRef} />} />
+	// every movement feeds the fire; a gasto throws firewood in, so it flares higher. "now" moves
+	// up too, so the habit counts the movement right away and a low fire relights
+	function onAdd(movement: Movement) {
+		setNow(new Date())
+		fireRef.current?.kick(movement.type === TxType.EXPENSE ? 1 : 0.7)
+	}
+	const pack = <Mochila ref={packRef} onAdd={onAdd} />
+
+	return <FogonView data={data} money={fmt} onLog={onLog} pack={pack} fireRef={fireRef} />
 }

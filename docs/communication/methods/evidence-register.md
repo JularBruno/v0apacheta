@@ -49,6 +49,7 @@ then with its "as of" date.
 | E19 | Mobile access to account data lowered spending by 15,7% on average. | ◐ | Levi and Benartzi, "Mind the App". SSRN working paper; check whether it was published. |
 | E20 | Habit formation took a median of 66 days, between 18 and 254. | ◐ | Lally et al. (2010), *European Journal of Social Psychology*. Search summary only; the PDF returned 403. |
 | E21 | Paying by card raised willingness to pay compared with cash, up to 100%. | ◐ | Prelec and Simester (2001), *Marketing Letters*. One auction of Celtics tickets. |
+| E22 | Apenas 1 de cada 10 adultos en Argentina dice que usaría sus ahorros ante una emergencia. Un 85% podría conseguir fondos en 30 días por alguna vía (familia, trabajo, préstamo, ventas); a un 33% le resultaría muy difícil. | ✅ | BCRA, *Informe de Inclusión Financiera*, abril 2024, p. 45. Data: World Bank Global Findex 2021 (surveys 2021/22). Read in the PDF 2026-12-14. It is **not** a "40% has an emergency fund" figure. Check Findex 2025 (2024 data) before publishing. |
 
 ## What we can say publicly today
 
