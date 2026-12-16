@@ -1,119 +1,130 @@
 'use server'
 
+/**
+ * The map's checks: what the app can see on its own to let a step through ("[auto]" in
+ * `docs/communication/map-steps.md`). Each one answers from the user's own data. Which step uses
+ * which check is in `app/dashboard/mapa/map-context.json`; the registry is
+ * `lib/map-validation-registry.ts`.
+ */
+
 import { getProfile } from './user'
 import { getMovementsByUserAndFilter } from './movements'
 import { getSubscriptionNotifications } from './notifications'
-import { getBudgetByUserAndPeriod } from './categories'
-import { TxType } from '../schemas/definitions'
+import { getFinancialElementsByUser } from './financialElements'
+import { getBudgetMonth } from './budget-month'
+import { TxType, FinancialElementType } from '../schemas/definitions'
+import type { BudgetMonth } from '../schemas/budget-month'
+import { argentinaMonth, looseStones, shiftMonth } from '@/components/piedras/piedras-model'
 
-// ─── Individual validators ────────────────────────────────────────────────────
+const DAY = 24 * 60 * 60 * 1000
 
-/** 1.0 — pwa_or_acknowledged: at least 1 push subscription registered */
-export async function validateStep_1_0(): Promise<boolean> {
-	const subscriptions = await getSubscriptionNotifications()
-	return subscriptions.length >= 1
+async function expenseCount(): Promise<number> {
+	const movements = await getMovementsByUserAndFilter()
+	return movements.filter((m) => m.type === TxType.EXPENSE).length
 }
 
-/** 1.1.1 — api: user has set a non-zero starting balance */
-// export async function validateStep_1_1_1(): Promise<boolean> {
-// 	const user = await getProfile()
-// 	return user.balance !== 0
-// }
-
-// /** 1.1.2 — api: at least 1 income movement recorded this calendar month */
-// export async function validateStep_1_1_2(): Promise<boolean> {
-// 	const now = new Date()
-// 	const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-// 	const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString()
-
-// 	const movements = await getMovementsByUserAndFilter({ startDate: startOfMonth, endDate: endOfMonth })
-// 	return movements.some(m => m.type === TxType.INCOME)
-// }
-
-/** 1.1.3 — api: at least 1 expense recorded (all time) */
-export async function validateStep_1_1_2(): Promise<boolean> {
-	const movements = await getMovementsByUserAndFilter()
-	return movements.some(m => m.type === TxType.EXPENSE)
+async function currentPlan(): Promise<BudgetMonth | null> {
+	return (await getBudgetMonth(argentinaMonth())).plan
 }
 
-/** 1.1.4 — api: 5 or more expense movements recorded in total */
-export async function validateStep_1_1_3(): Promise<boolean> {
-	const movements = await getMovementsByUserAndFilter()
-	return movements.filter(m => m.type === TxType.EXPENSE).length >= 5
+const hasBalance = (amount: number) => Math.abs(amount) > 0
+
+/**
+ * Patrimonio as the person loaded it. Every account starts with an empty «Mi reserva» (where the
+ * Reserva's transfers go): until money reaches it, it isn't something they loaded.
+ */
+async function loadedElements() {
+	const [{ elements }, user] = await Promise.all([getFinancialElementsByUser(), getProfile()])
+	return elements.filter((e) => e.id !== user.reserveFinancialElementId || hasBalance(e.currentAmount))
+}
+
+/** 1.2, B.2: at least one push subscription */
+export async function checkNotifications(): Promise<boolean> {
+	return (await getSubscriptionNotifications()).length >= 1
+}
+
+/** 1.3: movements loaded, or a starting balance */
+export async function checkHasMoney(): Promise<boolean> {
+	const [user, movements] = await Promise.all([getProfile(), getMovementsByUserAndFilter()])
+	return movements.length > 0 || hasBalance(user.balance ?? 0)
+}
+
+/** 1.4: an expense noted */
+export async function checkOneExpense(): Promise<boolean> {
+	return (await expenseCount()) >= 1
+}
+
+/** A.1, B.1: five expenses noted */
+export async function checkFiveExpenses(): Promise<boolean> {
+	return (await expenseCount()) >= 5
+}
+
+/** 1.5: this month's plan has an income and a stone value */
+export async function checkIncomeAndStone(): Promise<boolean> {
+	const plan = await currentPlan()
+	return !!plan && plan.incomeTotal > 0 && plan.stoneValue > 0
+}
+
+/** 1.6: this month's stones are all placed, in 3 piles or more */
+export async function checkStonesPlaced(): Promise<boolean> {
+	const plan = await currentPlan()
+	if (!plan || plan.stoneValue <= 0) return false
+	const piles = plan.piles.filter((p) => p.stones > 0).length
+	return piles >= 3 && looseStones(plan) <= 0
+}
+
+/** A.3, B.6: a closed month whose next month is already planned (looks at the last few months) */
+export async function checkMonthClosed(): Promise<boolean> {
+	const now = argentinaMonth()
+	const months = [-3, -2, -1, 0, 1].map((by) => shiftMonth(now, by))
+	const plans = await Promise.all(months.map(async (m) => (await getBudgetMonth(m)).plan))
+	return plans.some((plan, i) => plan?.status === 'closed' && !!plans[i + 1])
+}
+
+/** 1.7: something loaded in Patrimonio, an asset or a debt (the empty «Mi reserva» doesn't count) */
+export async function checkPatrimonyLoaded(): Promise<boolean> {
+	return (await loadedElements()).length > 0
+}
+
+/** B.7 (first exit): no debt left with a balance */
+export async function checkNoLiabilities(): Promise<boolean> {
+	const { elements } = await getFinancialElementsByUser()
+	return !elements.some((e) => e.type === FinancialElementType.LIABILITY && hasBalance(e.currentAmount))
+}
+
+/** 3.1: the Reserva's asset («Mi reserva», or the one picked at a close) holds money */
+export async function checkReserveHasMoney(): Promise<boolean> {
+	const user = await getProfile()
+	if (!user.reserveFinancialElementId) return false
+	const { elements } = await getFinancialElementsByUser()
+	const reserve = elements.find((e) => e.id === user.reserveFinancialElementId)
+	return !!reserve && reserve.currentAmount > 0
 }
 
 /**
- * 1.1 — children_completed: all sub-steps 1.1.1 → 1.1.4 pass.
- * Runs the three data fetches in parallel to avoid sequential round-trips.
+ * 3.4: money really set apart this month. The Reserva's stones are only a plan until a transfer
+ * moves their money to the reserve asset; `reserveMoved` is what moved this month (the close's own
+ * transfer isn't counted, it belongs to the month that ended).
  */
-// export async function validateStep_1_1(): Promise<boolean> {
-// 	const now = new Date()
-// 	const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-// 	const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString()
-
-// 	const [user, allMovements, monthMovements] = await Promise.all([
-// 		getProfile(),
-// 		getMovementsByUserAndFilter(),
-// 		getMovementsByUserAndFilter({ startDate: startOfMonth, endDate: endOfMonth }),
-// 	])
-
-// 	const hasBalance = user.balance !== 0
-// 	const hasIncomeThisMonth = monthMovements.some(m => m.type === TxType.INCOME)
-// 	const expenses = allMovements.filter(m => m.type === TxType.EXPENSE)
-
-// 	return hasBalance && hasIncomeThisMonth && expenses.length >= 1 && expenses.length >= 5
-// }
-
-/** 2.1 — api: at least 3 categories have a budget set */
-export async function validateStep_2_1(): Promise<boolean> {
-	const budgets = await getBudgetByUserAndPeriod()
-	return budgets.filter(c => c.budget > 0).length >= 3
+export async function checkReserveMoved(): Promise<boolean> {
+	return (await getBudgetMonth(argentinaMonth())).reserveMoved > 0
 }
 
-// ─── Aggregate ────────────────────────────────────────────────────────────────
-
-export type Stage1Status = {
-	'1.0': boolean
-	'1.1': boolean
-	'1.1.1': boolean
-	'1.1.2': boolean
-	'1.1.3': boolean
-	'1.1.4': boolean
+/** 5.1: three assets or more (the empty «Mi reserva» doesn't count) */
+export async function checkThreeAssets(): Promise<boolean> {
+	return (await loadedElements()).filter((e) => e.type === FinancialElementType.ASSET).length >= 3
 }
 
-/**
- * Returns validation status for all API-checked steps in Stage 1.
- * Makes exactly 3 parallel fetches (user, subscriptions, movements).
- * Steps with `acknowledged` validation (1.2) are not included — those are
- * handled client-side via localStorage.
- */
-export async function getStage1ValidationStatus(): Promise<Stage1Status> {
-	const now = new Date()
-	const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-	const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString()
+/** 5.3: an asset for retirement (its name says "retiro") */
+export async function checkRetirement(): Promise<boolean> {
+	const { elements } = await getFinancialElementsByUser()
+	return elements.some((e) => e.type === FinancialElementType.ASSET && /retiro/i.test(e.name))
+}
 
-	const [user, subscriptions, allMovements, monthMovements] = await Promise.all([
-		getProfile(),
-		getSubscriptionNotifications(),
-		getMovementsByUserAndFilter(),
-		getMovementsByUserAndFilter({ startDate: startOfMonth, endDate: endOfMonth }),
-	])
-
-	const expenses = allMovements.filter(m => m.type === TxType.EXPENSE)
-	const hasBalance = user.balance !== 0
-	const hasIncomeThisMonth = monthMovements.some(m => m.type === TxType.INCOME)
-
-	const v_1_1_1 = hasBalance
-	const v_1_1_2 = hasIncomeThisMonth
-	const v_1_1_3 = expenses.length >= 1
-	const v_1_1_4 = expenses.length >= 5
-
-	return {
-		'1.0': subscriptions.length >= 1,
-		'1.1.1': v_1_1_1,
-		'1.1.2': v_1_1_2,
-		'1.1.3': v_1_1_3,
-		'1.1.4': v_1_1_4,
-		'1.1': v_1_1_1 && v_1_1_2 && v_1_1_3 && v_1_1_4,
-	}
+/** 5.4: a positive net worth and at least 90 days of movements */
+export async function checkNetWorthAndTime(): Promise<boolean> {
+	const [{ netWorth }, movements] = await Promise.all([getFinancialElementsByUser(), getMovementsByUserAndFilter()])
+	if (netWorth <= 0 || movements.length === 0) return false
+	const firstAt = Math.min(...movements.map((m) => new Date(m.createdAt).getTime()))
+	return Date.now() - firstAt >= 90 * DAY
 }

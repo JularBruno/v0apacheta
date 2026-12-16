@@ -12,6 +12,10 @@
  * Reads the untouched originals from docs/design/scenery-originals/ (so a
  * rerun gives the same files) and writes public/scenery/.
  *
+ * The station milestones (originals in docs/design/hitos/, keyed with
+ * slice-sprite-sheet.mjs) move only part of the way, so they keep some of their
+ * warmth: the tabaquillos keep their red bark almost as drawn.
+ *
  * Usage: node scripts/recolor-scenery.mjs
  */
 import sharp from "sharp"
@@ -22,9 +26,19 @@ import { fileURLToPath } from "node:url"
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..")
 const SCENERY = path.join(ROOT, "public", "scenery")
 const ORIGINALS = path.join(ROOT, "docs", "design", "scenery-originals")
+/** How far a sprite moves toward the ink: 1 is all the way (the default). */
+const PARTIAL = {
+	"milestones/casas-nuevas.webp": 0.55,
+	"milestones/sendero-norte.webp": 0.55,
+	"milestones/cuesta-del-perro.webp": 0.55,
+	"milestones/vertiente.webp": 0.55,
+	"milestones/bosque-tabaquillos.webp": 0.2,
+	"milestones/cumbre.webp": 0.55,
+}
 const TARGETS = [
 	...readdirSync(path.join(ORIGINALS, "bushes")).map((f) => `bushes/${f}`),
 	"milestones/river.webp",
+	...Object.keys(PARTIAL),
 ]
 
 const lum = (r, g, b) => Math.round(0.299 * r + 0.587 * g + 0.114 * b)
@@ -59,11 +73,12 @@ async function referenceTable() {
 const table = await referenceTable()
 for (const rel of TARGETS) {
 	const { data, info } = await pixels(path.join(ORIGINALS, rel))
+	const k = PARTIAL[rel] ?? 1
 	for (let i = 0; i < data.length; i += 4) {
 		const [r, g, b] = table[lum(data[i], data[i + 1], data[i + 2])]
-		data[i] = r
-		data[i + 1] = g
-		data[i + 2] = b
+		data[i] = Math.round(data[i] + (r - data[i]) * k)
+		data[i + 1] = Math.round(data[i + 1] + (g - data[i + 1]) * k)
+		data[i + 2] = Math.round(data[i + 2] + (b - data[i + 2]) * k)
 	}
 	await sharp(data, { raw: info }).webp({ quality: 90, alphaQuality: 100 }).toFile(path.join(SCENERY, rel))
 	console.log("recolored", rel)

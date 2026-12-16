@@ -250,6 +250,8 @@ export async function putUser(
 		balance?: number;
 		notificationFrequency?: NotificationFrequency;
 		mapLevel?: string;
+		mapRoute?: "A" | "B";
+		mapVersion?: number;
 		preferredCurrency?: string;
 	},
 ): Promise<User> {

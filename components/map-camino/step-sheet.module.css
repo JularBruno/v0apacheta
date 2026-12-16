@@ -29,11 +29,15 @@
 	border-top: 1px solid var(--map-parchment-edge);
 	border-radius: 20px 20px 0 0;
 	box-shadow: 0 -12px 40px -12px rgba(27, 14, 19, 0.35);
-	transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
-	--peek: 258px;
+	transition:
+		transform 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+		height 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+	/* half-open = almost hidden: the handle, the step's number and its title (--top is set by
+	   the sheet), nothing else until it's tapped */
+	--peek: min(calc(var(--top, 64px) + 30px + 2px + 8px), 40%);
 }
-.sheet[data-state="closed"] { transform: translateY(100%); }
-.sheet[data-state="peek"] { transform: translateY(calc(100% - var(--peek))); }
+.sheet[data-state="closed"] { transform: translateY(100%); height: var(--peek); }
+.sheet[data-state="peek"] { height: var(--peek); }
 .sheet[data-state="open"] { transform: translateY(0); }
 
 .handle {
@@ -74,18 +78,35 @@
 	background: rgba(27, 14, 19, 0.06);
 }
 
-.head {
-	flex: none;
-	padding: 2px 20px 14px;
-}
-.body {
+/* the whole card: one area that scrolls as a whole */
+.scroll {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	-webkit-overflow-scrolling: touch;
+}
+/* half-open it doesn't scroll: a tap opens the card instead */
+.sheet[data-state="peek"] .scroll {
+	overflow: hidden;
+	cursor: pointer;
+}
+.head {
+	padding: 2px 20px 16px;
+}
+/* under the buttons: the lesson and what to do if it doesn't work out */
+.body {
 	border-top: 1px solid var(--map-parchment-edge);
-	padding: 16px 20px 28px;
+	padding: 16px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.label {
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: hsl(var(--primary));
+	margin-bottom: 6px;
 }
 
 .meta {
@@ -134,26 +155,31 @@
 }
 .lead {
 	margin-top: 8px;
-	font-size: 0.98rem;
+	font-size: 1rem;
 	font-weight: 600;
 	line-height: 1.4;
 	color: hsl(var(--primary));
 }
 
+/* how you go on, right under what to do */
 .action {
 	margin-top: 14px;
 	display: grid;
 	gap: 8px;
+}
+.action:empty {
+	display: none;
 }
 .primaryBtn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
+	min-height: 50px;
 	border: 0;
 	border-radius: 12px;
 	padding: 12px 18px;
-	font-size: 0.95rem;
+	font-size: 1rem;
 	font-weight: 700;
 	background: hsl(var(--primary));
 	color: hsl(var(--primary-foreground));
@@ -166,18 +192,33 @@
 	opacity: 0.5;
 	cursor: default;
 }
+/* the other way on ("Ahora no", "Continuar sin instalar"): a real button, quieter than the main one */
 .ghostBtn {
-	border: 0;
-	background: none;
-	padding: 8px;
-	font-size: 0.85rem;
-	font-weight: 600;
+	min-height: 48px;
+	border: 1.5px solid var(--map-parchment-edge);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--map-parchment-mid) 30%, transparent);
+	padding: 10px 16px;
+	font-size: 0.95rem;
+	font-weight: 700;
 	color: var(--map-ink);
-	opacity: 0.75;
 	cursor: pointer;
 }
-.ghostBtn:hover {
-	opacity: 1;
+.ghostBtn:hover:not(:disabled) {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+}
+.ghostBtn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+/* 1.1: installing is the main thing to do */
+.installBtn.installBtn {
+	min-height: 52px;
+	border-radius: 12px;
+	font-size: 1.02rem;
+	font-weight: 800;
+	box-shadow: 0 6px 16px -8px hsl(var(--primary) / 0.7);
 }
 .doneRow {
 	display: flex;
@@ -191,7 +232,7 @@
 }
 .subNote {
 	text-align: center;
-	font-size: 0.8rem;
+	font-size: 0.85rem;
 	color: var(--map-ink);
 	opacity: 0.7;
 	padding: 6px;
@@ -216,8 +257,8 @@
 }
 
 .long {
-	font-size: 0.92rem;
-	line-height: 1.6;
+	font-size: 1rem;
+	line-height: 1.55;
 	color: hsl(var(--muted-foreground));
 }
 .long strong,
@@ -243,7 +284,7 @@
 	margin-bottom: 6px;
 }
 .appPara {
-	font-size: 0.86rem;
+	font-size: 0.92rem;
 	line-height: 1.5;
 	color: hsl(var(--foreground) / 0.85);
 	white-space: pre-line;
@@ -297,12 +338,14 @@
 		border-radius: 0;
 		box-shadow: -12px 0 40px -16px rgba(27, 14, 19, 0.3);
 	}
-	.sheet[data-state="closed"] { transform: translateX(100%); }
+	.sheet[data-state="closed"] { transform: translateX(100%); height: 100%; }
 	.sheet[data-state="peek"],
-	.sheet[data-state="open"] { transform: translateX(0); }
+	.sheet[data-state="open"] { transform: translateX(0); height: 100%; }
+	.sheet[data-state="peek"] .scroll { overflow-y: auto; cursor: auto; }
 	.handle { display: none; }
 	.head { padding-top: 46px; }
 	.backdrop { display: none; }
+	.long { font-size: 0.95rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -310,4 +353,38 @@
 	.backdrop {
 		transition: none;
 	}
+}
+
+/* a step's lead is what to do: plain text, not the teal phrase of a stage */
+.leadAction {
+	font-weight: 500;
+	color: hsl(var(--foreground) / 0.88);
+}
+/* links to the screens the step uses, under what to do */
+.tools {
+	margin-top: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.tool {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 36px;
+	padding: 6px 12px;
+	border-radius: 999px;
+	border: 1px solid var(--map-parchment-edge);
+	background: color-mix(in srgb, var(--map-parchment-mid) 25%, transparent);
+	font-size: 0.85rem;
+	font-weight: 700;
+	color: var(--map-ink);
+	text-decoration: none;
+}
+.tool:hover {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+}
+.long + .long {
+	margin-top: 10px;
 }

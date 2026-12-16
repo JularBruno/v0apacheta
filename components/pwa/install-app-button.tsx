@@ -9,14 +9,14 @@ import { useInstallApp } from "@/lib/hooks/use-install-app"
  * Edge, Samsung Internet), a short hint where it doesn't (iOS, Firefox), and
  * a confirmation once Apacheta is installed. Never a button that does nothing.
  */
-export function InstallAppButton() {
+export function InstallAppButton({ className }: { className?: string } = {}) {
 	const { status, install } = useInstallApp()
 
 	switch (status) {
 		case "can-install":
 			return (
-				<Button type="button" className="w-full gap-2" onClick={() => void install()}>
-					<Download className="h-4 w-4" />
+				<Button type="button" className={className ? `w-full gap-2 ${className}` : "w-full gap-2"} onClick={() => void install()}>
+					<Download className="h-5 w-5" />
 					Instalar la app
 				</Button>
 			)
