@@ -60,7 +60,7 @@ type Props = {
  * @param setShowManageCategories Function to set the visibility of the manage categories dialog
  * @param deleteCategory Function to delete a category
  * @param onCreated Called with the new category after it's created
- * @param renderIcon Draws an icon in the picker instead of its lucide icon
+ * @param renderIcon Draws an icon (in the picker and the manage list) instead of its lucide icon
  * @param onSubmit Function to handle the submission of a new or edited category
  */
 export function QuickSpendCategoryDialogs({
@@ -312,11 +312,15 @@ export function QuickSpendCategoryDialogs({
 							return (
 								<div key={cat.id} className="flex items-center justify-between p-3 border rounded-lg">
 									<div className="flex items-center gap-3 min-w-0 flex-1">
-										<span
-											className={cn("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0", cat.color)}
-										>
-											<IconComponent icon={cat?.icon} className="w-4 h-4 text-white" />
-										</span>
+										{renderIcon ? (
+											<span className="flex flex-shrink-0">{renderIcon(cat.icon)}</span>
+										) : (
+											<span
+												className={cn("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0", cat.color)}
+											>
+												<IconComponent icon={cat?.icon} className="w-4 h-4 text-white" />
+											</span>
+										)}
 										<div className="min-w-0 flex-1">
 											<p className="font-medium truncate">{cat.name}</p>
 											<p className="text-sm">

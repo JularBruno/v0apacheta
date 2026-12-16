@@ -282,6 +282,7 @@
 	border-radius: 8px 8px 46px 46px;
 	padding: 16px 18px 18px;
 	transform-origin: 50% 0;
+	scroll-margin: 12px;
 }
 .zip {
 	position: absolute;
@@ -485,6 +486,8 @@
 .ticket {
 	position: relative;
 	z-index: 1;
+	/* scrolled to after a save: the strap above it shows too */
+	scroll-margin: 40px 0 16px;
 	margin: -21px 6px 14px;
 	padding: 18px 12px 8px;
 	rotate: -.6deg;
@@ -525,6 +528,35 @@
 .ticket .link {
 	padding: 4px 6px;
 	font-size: .8125rem;
+}
+.ticket li {
+	flex-wrap: wrap;
+}
+/* the API hasn't answered yet: the line is already on the ticket */
+.lineSaving {
+	padding: 4px 6px;
+	font-size: .8125rem;
+	font-weight: 700;
+	color: var(--ink-soft);
+	animation: lineSaving 1.2s ease-in-out infinite alternate;
+}
+@keyframes lineSaving {
+	from { opacity: .45; }
+	to { opacity: 1; }
+}
+/* it didn't reach the API: the line stays, with a way to send it again */
+.lineFailed {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 4px;
+	padding-left: 2px;
+	font-size: .8125rem;
+	font-weight: 700;
+	color: #a5502f;
+}
+.lineFailed > span {
+	flex: 1;
 }
 .fresh {
 	animation: fresh 1.6s ease-out;
@@ -680,6 +712,8 @@
 	display: flex;
 	gap: 4px;
 	overflow-x: auto;
+	/* the row scrolls inside the pack: its width must never push the page wider */
+	contain: inline-size;
 	padding: 6px 2px 2px;
 	scrollbar-width: none;
 }
@@ -892,6 +926,7 @@
 	display: flex;
 	gap: 6px;
 	overflow-x: auto;
+	contain: inline-size;
 	padding-bottom: 2px;
 	scrollbar-width: none;
 }
@@ -960,10 +995,11 @@
 .strap::after {
 	right: 3px;
 }
+/* the watch takes the strap's whole width (taller, easier to read); its buttons go in a row below */
 .watchRow {
 	display: flex;
+	flex-direction: column;
 	gap: 8px;
-	align-items: center;
 }
 .watch {
 	position: relative;
@@ -977,17 +1013,17 @@
 }
 .watchText {
 	font-family: var(--font-sans), sans-serif;
-	font-size: 7px;
+	font-size: 8px;
 	font-weight: 800;
 }
 .watchSide {
 	display: flex;
-	flex-direction: column;
-	gap: 6px;
+	gap: 10px;
 }
 .wbtn {
-	min-width: 58px;
-	min-height: 38px;
+	flex: 1;
+	min-width: 60px;
+	min-height: 46px;
 	padding: 6px 10px;
 	border-radius: 10px;
 	border: 1px solid #000;
@@ -1007,8 +1043,8 @@
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: 14%;
-	height: 52%;
+	width: 16%;
+	height: 28%;
 	border: 0;
 	border-radius: 12px;
 	background: transparent;
@@ -1032,7 +1068,7 @@
 }
 .lcdDay {
 	font-family: var(--font-mono), ui-monospace, monospace;
-	font-size: 11px;
+	font-size: 15px;
 	font-weight: 600;
 	fill: var(--lcd-ink);
 }
@@ -1183,7 +1219,8 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.colon,
-	.fresh {
+	.fresh,
+	.lineSaving {
 		animation: none;
 	}
 	.key,

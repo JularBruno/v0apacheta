@@ -1,13 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 
 import { useDashboard } from "@/app/dashboard/dashboardContext"
 import { GearStamp } from "@/components/mochila/gear-icons"
 import { mochilaPalette } from "@/components/mochila/palette"
 import { QuickSpendCategoryDialogs } from "@/components/movements/quick-spend-category-dialogs"
 import { useBudget } from "@/lib/hooks/use-budget"
-import { useBudgetMonth, useCloseBudgetMonth, useSaveBudgetMonth } from "@/lib/hooks/use-budget-month"
+import { refreshSharedBudgets, useBudgetMonth, useCloseBudgetMonth, useSaveBudgetMonth } from "@/lib/hooks/use-budget-month"
 import { useCreateFinancialElement } from "@/lib/hooks/use-create-financial-element"
 import { useFinancialElements } from "@/lib/hooks/use-financial-elements"
 import { copy } from "@/lib/piedras/copy"
@@ -16,6 +17,7 @@ import { FinancialElementType, TxType } from "@/lib/schemas/definitions"
 
 import { draftPlan, planFromApi, referenceFrom, spentByCategory, toPayload, toPiedrasCategories, withCategories } from "./piedras-mappers"
 import { argentinaMonth, isClosable, looseStones, monthRange, shiftMonth, type Group, type Plan } from "./piedras-model"
+import { ReservaDialog } from "@/components/reserva/reserva-dialog"
 import { PiedrasView, type PiedrasHandle, type PiedrasMode, type Vista } from "./piedras-view"
 import styles from "./piedras.module.css"
 
@@ -25,7 +27,7 @@ const SAVE_DELAY = 600
  * The stone budget wired to the dashboard and the API. Which screen it shows:
  * - last month still open: its close first ("Después" sets it aside);
  * - this month never started: the setup (from its draft, last month or today's budgets);
- * - this month running: the piles (or "En números"), with the close from its last day on;
+ * - this month running: the piles (or "Distribución"), with the close from its last day on;
  * - this month closed: the way to set up the next one.
  * Must render inside DashboardProvider.
  */
@@ -33,11 +35,17 @@ export default function Piedras({
 	vista = "piedras",
 	onVista,
 	numbersExtra,
+	chart,
+	reminders,
 }: {
 	vista?: Vista
 	onVista?: (vista: Vista) => void
-	/** under "En números": the chart and payment reminders */
+	/** inside "Distribución", after the rows: links to Historial and the trail */
 	numbersExtra?: ReactNode
+	/** the spending chart: below "Distribución", and in the previous version */
+	chart?: ReactNode
+	/** the payment reminders: below "Distribución", and in the previous version */
+	reminders?: ReactNode
 }) {
 	const { user, cats, allTags, budgetedCats, loadingCats, budgetLoading } = useDashboard()
 	const today = argentinaMonth()
@@ -71,12 +79,35 @@ export default function Piedras({
 	const shownMonth = closeFor ?? target
 
 	// ---------- saving: every change, at most every 600 ms; a pending one is sent on the way out ----------
+	// Only real changes go out: the same plan as the last one saved (or the one the screen
+	// started from) isn't sent again. A running month's save rewrites the category budgets the
+	// rest of the app reads; they're refetched once, when the page is left.
+	const queryClient = useQueryClient()
 	const save = useSaveBudgetMonth()
 	const [saveState, setSaveState] = useState<"idle" | "saving" | "error">("idle")
 	const pending = useRef<{ month: string; plan: Plan } | null>(null)
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const saveRef = useRef(save)
 	saveRef.current = save
+	const lastSent = useRef<string | null>(null)
+	const sharedStale = useRef(false)
+	const alive = useRef(true)
+	useEffect(() => {
+		alive.current = true
+		return () => {
+			alive.current = false
+			if (sharedStale.current) refreshSharedBudgets(queryClient)
+			sharedStale.current = false
+		}
+	}, [queryClient])
+
+	const saved = useCallback((json: string, status: string) => {
+		lastSent.current = json
+		if (status !== "open") return
+		// left the page before this save came back: refresh now
+		if (alive.current) sharedStale.current = true
+		else refreshSharedBudgets(queryClient)
+	}, [queryClient])
 
 	const flush = useCallback(async () => {
 		if (timer.current) clearTimeout(timer.current)
@@ -89,13 +120,20 @@ export default function Piedras({
 			setSaveState("idle")
 			return
 		}
+		const data = toPayload(next.plan)
+		const json = JSON.stringify(data)
+		if (json === lastSent.current) {
+			if (!pending.current) setSaveState("idle")
+			return
+		}
 		try {
-			await saveRef.current.mutateAsync({ month: next.month, data: toPayload(next.plan) })
+			const plan = await saveRef.current.mutateAsync({ month: next.month, data })
+			saved(json, plan.status)
 			if (!pending.current) setSaveState("idle")
 		} catch {
 			setSaveState("error")
 		}
-	}, [])
+	}, [saved])
 
 	const onChange = useCallback((plan: Plan) => {
 		pending.current = { month: target, plan }
@@ -111,7 +149,9 @@ export default function Piedras({
 		if (timer.current) clearTimeout(timer.current)
 		setSaveState("saving")
 		try {
-			await save.mutateAsync({ month: target, data: toPayload(plan, "open") })
+			const data = toPayload(plan, "open")
+			const started = await save.mutateAsync({ month: target, data })
+			saved(JSON.stringify(toPayload(plan)), started.status)
 			setSaveState("idle")
 		} catch {
 			setSaveState("error")
@@ -133,7 +173,8 @@ export default function Piedras({
 		if (closed === today || mode === "closed") setTarget(shiftMonth(closed ?? target, 1))
 	}
 
-	const { data: patrimony } = useFinancialElements()
+	// the assets only matter for the close (where the reserve goes)
+	const { data: patrimony } = useFinancialElements(mode === "close")
 	const assets = useMemo(
 		() => (patrimony?.elements ?? [])
 			.filter((e) => e.type === FinancialElementType.ASSET && e.currency === (user?.preferredCurrency ?? "ARS"))
@@ -152,6 +193,7 @@ export default function Piedras({
 
 	// ---------- new categories, from the usual dialog with the Mochila's stamps ----------
 	const viewRef = useRef<PiedrasHandle>(null)
+	const [reserveOpen, setReserveOpen] = useState(false)
 	const [createType, setCreateType] = useState<TxType | null>(null)
 	const createGroup = useRef<Group | undefined>(undefined)
 
@@ -168,6 +210,11 @@ export default function Piedras({
 		// the view keeps its own copy once it starts; only a new screen takes a new plan
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [loading, mode, shownMonth])
+
+	// what the screen starts from counts as saved: opening the page sends nothing
+	useEffect(() => {
+		lastSent.current = initialPlan ? JSON.stringify(toPayload(initialPlan)) : null
+	}, [initialPlan])
 
 	if (targetQ.isError || beforeQ.isError) {
 		return <div className={styles.root}><p className={styles.sub} style={{ padding: 20 }}>{copy.loadFailed}</p></div>
@@ -191,6 +238,7 @@ export default function Piedras({
 				initialPlan={initialPlan}
 				reference={reference}
 				reserveMoved={(mode === "close" ? closeQ.data?.reserveMoved : targetQ.data?.reserveMoved) ?? 0}
+				onApartarReserva={() => setReserveOpen(true)}
 				assets={assets}
 				defaultAssetId={user?.reserveFinancialElementId}
 				canClose={mode === "month" && isClosable(target)}
@@ -209,7 +257,10 @@ export default function Piedras({
 				onDone={onDone}
 				saveState={saveState}
 				numbersExtra={numbersExtra}
+				chart={chart}
+				reminders={reminders}
 			/>
+			<ReservaDialog open={reserveOpen} onOpenChange={setReserveOpen} />
 			<QuickSpendCategoryDialogs
 				allTags={allTags}
 				showCreateCategory={createType !== null}

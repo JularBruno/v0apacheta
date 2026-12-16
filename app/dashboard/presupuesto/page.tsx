@@ -13,21 +13,23 @@ import styles from "@/components/piedras/piedras.module.css"
 import { copy } from "@/lib/piedras/copy"
 
 /**
- * El presupuesto: the month in stones. "En números" (`?vista=numeros`) shows the same piles in
- * pesos, with the chart and the payment reminders that lived on this page before.
+ * El presupuesto: the month in stones. "Distribución" (`?vista=numeros` on a phone, always beside
+ * the piles on desktop) shows the same piles in pesos, with the chart and the payment reminders.
+ * "Versión anterior" (`?vista=anterior`) is this page as it was before the stones, on the same plan.
  */
 function Presupuesto() {
 	const params = useSearchParams()
 	const router = useRouter()
 	const pathname = usePathname()
 	const { budgetedCats } = useDashboard()
-	const vista: Vista = params.get("vista") === "numeros" ? "numeros" : "piedras"
+	const asked = params.get("vista")
+	const vista: Vista = asked === "numeros" || asked === "anterior" ? asked : "piedras"
 
 	return (
 		<div className="space-y-6">
 			<Piedras
 				vista={vista}
-				onVista={(next) => router.replace(next === "numeros" ? `${pathname}?vista=numeros` : pathname, { scroll: false })}
+				onVista={(next) => router.replace(next === "piedras" ? pathname : `${pathname}?vista=${next}`, { scroll: false })}
 				numbersExtra={
 					<div className={styles.extras}>
 						<Link href="/dashboard/historial">{copy.numeros.history}</Link>
@@ -36,13 +38,9 @@ function Presupuesto() {
 						</span>
 					</div>
 				}
+				chart={<TransactionChart />}
+				reminders={<PaymentReminder cats={budgetedCats} />}
 			/>
-			{vista === "numeros" && (
-				<>
-					<TransactionChart />
-					<PaymentReminder cats={budgetedCats} />
-				</>
-			)}
 		</div>
 	)
 }

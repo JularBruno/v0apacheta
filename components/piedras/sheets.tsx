@@ -1,13 +1,14 @@
 "use client"
 
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 
 import { GearStamp } from "@/components/mochila/gear-icons"
 import { mochilaPalette } from "@/components/mochila/palette"
 import { copy, GROUP_NAME, money } from "@/lib/piedras/copy"
 import { cn } from "@/lib/utils"
 
-import type { Group } from "./piedras-model"
+import { AmountInput } from "./numeros"
+import { MIN_STONE_VALUE, wholeStones, type Group } from "./piedras-model"
 import styles from "./piedras.module.css"
 
 /** A sheet that rises from the bottom, over a scrim. Escape and the scrim close it. */
@@ -169,3 +170,75 @@ export function ApartarSheet({
 }
 
 export const groupTitle = (group: Group) => GROUP_NAME[group]
+
+/**
+ * The value of a stone, typed: the one there is now, how many stones it gives, and "Usar" for a
+ * new one (Enter works too). Nothing changes while typing, so the piles never jump around.
+ */
+export function StoneValueField({
+	value,
+	income,
+	onPick,
+}: {
+	value: number
+	/** what comes in: how many stones the value gives */
+	income: number
+	onPick: (value: number) => void
+}) {
+	const [typed, setTyped] = useState(value)
+	// picked here or elsewhere: show the value there is now
+	useEffect(() => setTyped(value), [value])
+	const tooSmall = typed > 0 && typed < MIN_STONE_VALUE
+	const can = typed >= MIN_STONE_VALUE && typed !== value
+	const counted = typed >= MIN_STONE_VALUE ? typed : value
+	return (
+		<form
+			className={styles.valueField}
+			onSubmit={(e) => {
+				e.preventDefault()
+				if (can) onPick(typed)
+			}}
+		>
+			<div className={styles.valueFieldRow}>
+				<AmountInput label={copy.value.label} value={typed} onChange={setTyped} />
+				<button type="submit" className={cn(styles.btn2, styles.useBtn)} disabled={!can}>
+					{copy.value.use(can ? typed : 0)}
+				</button>
+			</div>
+			<span className={cn(styles.hint, styles.mono, tooSmall && styles.asks)} aria-live="polite">
+				{tooSmall ? copy.value.min(MIN_STONE_VALUE) : copy.value.gives(counted, wholeStones(income, counted), income)}
+			</span>
+		</form>
+	)
+}
+
+/**
+ * "¿Cuánto vale una piedra?" → change it: any amount from $1.000 up. The piles keep their money;
+ * what changes is how many stones that is.
+ */
+export function ValueSheet({
+	value,
+	income,
+	running,
+	onPick,
+	onClose,
+}: {
+	value: number
+	/** what comes in: how many stones the value gives */
+	income: number
+	/** the month is running (spending recounts with the new value) */
+	running: boolean
+	onPick: (value: number) => void
+	onClose: () => void
+}) {
+	return (
+		<Sheet
+			title={copy.value.title}
+			sub={running ? copy.value.subMonth : copy.value.subSetup}
+			onClose={onClose}
+			foot={<button type="button" className={styles.btn2} onClick={onClose}>{copy.add.close}</button>}
+		>
+			<StoneValueField value={value} income={income} onPick={onPick} />
+		</Sheet>
+	)
+}

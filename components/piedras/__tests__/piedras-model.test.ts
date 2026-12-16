@@ -25,10 +25,13 @@ describe("counting stones", () => {
 		expect(looseStones(plan())).toBe(100 - 68)
 	})
 
-	it("a started stone is no longer whole", () => {
-		expect(stonesFor(1, 15000)).toBe(1)
+	it("a stone counts as spent once more than half of it is", () => {
+		expect(stonesFor(1, 15000)).toBe(0)
+		expect(stonesFor(7500, 15000)).toBe(0)
+		expect(stonesFor(7501, 15000)).toBe(1)
 		expect(stonesFor(15000, 15000)).toBe(1)
-		expect(stonesFor(15001, 15000)).toBe(2)
+		expect(stonesFor(22500, 15000)).toBe(1)
+		expect(stonesFor(22501, 15000)).toBe(2)
 	})
 
 	it("stones carried from last month count apart, so the parts add up", () => {
@@ -43,9 +46,12 @@ describe("the stone value", () => {
 		expect(suggestStoneValues(0)).toEqual([10000, 15000, 20000])
 	})
 
-	it("keeps the value already chosen when it is still offered", () => {
+	it("keeps the value the person chose, any amount from $1.000; else $30.000", () => {
 		expect(defaultStoneValue(1500000, 20000)).toBe(20000)
-		expect(defaultStoneValue(1500000, 100000)).toBe(15000)
+		expect(defaultStoneValue(1500000, 12000)).toBe(12000)
+		expect(defaultStoneValue(1500000, null)).toBe(30000)
+		expect(defaultStoneValue(1500000, 500)).toBe(30000)
+		expect(defaultStoneValue(0, undefined)).toBe(30000)
 	})
 
 	it("a new value keeps each pile's money, and never more stones than there are", () => {
@@ -122,10 +128,30 @@ describe("the month", () => {
 		expect(leftoverPreview(plan(), { super: 180000, regalo: 30000 })).toBe(100 - 10 - 12 - 2)
 	})
 
+	it("half stones that didn't count never make the close more than the money left", () => {
+		// 3 × $7.000 take no stone each, but $21.000 did go: 1.500.000 - 21.000 - 150.000 = 88,6 stones
+		expect(leftoverPreview(plan(), { a: 7000, b: 7000, c: 7000 })).toBe(88)
+	})
+
 	it("the reserve still to set aside, after what was moved by hand", () => {
 		expect(reservePending(plan(), 0)).toBe(10)
 		expect(reservePending(plan(), 75000)).toBe(5)
 		expect(reservePending(plan(), 200000)).toBe(0)
+	})
+})
+
+describe("a pile set to an amount of stones (the previous version)", () => {
+	it("sets the pile, never past the loose stones; a category without a pile joins El resto", () => {
+		const p = plan()
+		const loose = looseStones(p)
+		const up = planReducer(p, { type: "setPile", categoryId: "super", stones: 21 })
+		expect(up.piles.find((x) => x.categoryId === "super")?.stones).toBe(21)
+		const capped = planReducer(p, { type: "setPile", categoryId: "super", stones: 500 })
+		expect(looseStones(capped)).toBe(0)
+		expect(capped.piles.find((x) => x.categoryId === "super")?.stones).toBe(20 + loose)
+		const fresh = planReducer(p, { type: "setPile", categoryId: "regalos", stones: 2 })
+		expect(fresh.piles.find((x) => x.categoryId === "regalos")).toEqual({ categoryId: "regalos", group: "flexible", stones: 2 })
+		expect(planReducer(p, { type: "setPile", categoryId: "super", stones: 20 })).toBe(p)
 	})
 })
 

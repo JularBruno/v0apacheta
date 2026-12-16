@@ -52,3 +52,6 @@ export type CloseBudgetMonthResult = {
 	transfer: { transferGroupId: string; amount: number } | null;
 	next: BudgetMonth | null;
 };
+
+/** The caller's reserve asset: where the Reserva's money goes, by a transfer from the balance. */
+export type ReserveAsset = { id: string; name: string; created: boolean };

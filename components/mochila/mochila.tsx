@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import { useDashboard } from "@/app/dashboard/dashboardContext"
 import { QuickSpendCategoryDialogs } from "@/components/movements/quick-spend-category-dialogs"
+import { ReservaDialog } from "@/components/reserva/reserva-dialog"
 import { useCreateMovement } from "@/lib/hooks/use-create-movements"
 import { useDeleteMovement } from "@/lib/hooks/use-delete-movement"
 import { TxType } from "@/lib/schemas/definitions"
@@ -42,6 +43,7 @@ export default function Mochila({
 	const deleteMovement = useDeleteMovement()
 	const queryClient = useQueryClient()
 	const [createType, setCreateType] = useState<TxType | null>(null)
+	const [reserveOpen, setReserveOpen] = useState(false)
 	const viewRef = useRef<MochilaHandle>(null)
 	useImperativeHandle(ref, () => ({
 		open: (type) => viewRef.current?.open(type),
@@ -74,7 +76,10 @@ export default function Mochila({
 				onUndo={onUndo}
 				onClose={onClose}
 				onCreateCategory={setCreateType}
+				// the Reserva moves money out of the main balance: not offered on an asset's pack
+				onReserve={financialElementId ? undefined : () => setReserveOpen(true)}
 			/>
+			{!financialElementId && <ReservaDialog open={reserveOpen} onOpenChange={setReserveOpen} />}
 			<QuickSpendCategoryDialogs
 				allTags={allTags}
 				showCreateCategory={createType !== null}

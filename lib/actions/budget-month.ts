@@ -6,6 +6,7 @@ import {
 	BudgetMonthResponse,
 	CloseBudgetMonth,
 	CloseBudgetMonthResult,
+	ReserveAsset,
 	UpsertBudgetMonth,
 } from '../schemas/budget-month';
 
@@ -46,4 +47,9 @@ export async function putBudgetMonth(month: string, data: UpsertBudgetMonth): Pr
 export async function closeBudgetMonth(month: string, data: CloseBudgetMonth): Promise<BudgetMonthResult<CloseBudgetMonthResult>> {
 	if (!isMonth(month)) throw new Error('month must look like 2026-12');
 	return refusalAsData(() => postMethod<CloseBudgetMonthResult>(`${url}/${month}/close`, data));
+}
+
+/** The caller's reserve asset, created as «Mi reserva» if they have none yet (accounts from before). */
+export async function ensureReserve(): Promise<ReserveAsset> {
+	return await postMethod<ReserveAsset>(`${url}/reserve`, {});
 }

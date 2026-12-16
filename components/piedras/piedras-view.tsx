@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react"
+import { Fragment, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from "react"
+import { History, Pencil } from "lucide-react"
 
 import { GearStamp } from "@/components/mochila/gear-icons"
 import { mochilaPalette } from "@/components/mochila/palette"
@@ -15,14 +16,15 @@ import { referenceStones, withCategories, type PiedrasCategory, type Reference }
 import {
 	availableStones, carriedStones, dayOfMonth, incomeStones, incomeTotal, leftoverPreview, LOOSE, looseStones, monthName,
 	overInfo, PILE_MAX, PILE_ROWS, pileState, planReducer, RESERVE, reservePending, ROW_MAX, ROW_ROWS, shiftMonth, stonesFor,
-	stonesLeft, stonesOf, suggestStoneValues, wholeStones, type Group, type Plan, type PlanAction,
+	stonesLeft, stonesOf, wholeStones, type Group, type Plan, type PlanAction,
 } from "./piedras-model"
-import { AddSheet, ApartarSheet, NEW_ASSET } from "./sheets"
+import { Anterior } from "./anterior"
+import { AddSheet, ApartarSheet, NEW_ASSET, StoneValueField, ValueSheet } from "./sheets"
 import styles from "./piedras.module.css"
 import { useFlights } from "./use-flights"
 
 export type PiedrasMode = "setup" | "month" | "close" | "closed"
-export type Vista = "piedras" | "numeros"
+export type Vista = "piedras" | "numeros" | "anterior"
 type Step = "entra" | "fijo" | "resto"
 type Stage = "end" | "gathered" | "moving" | "apartar" | "done"
 
@@ -44,6 +46,11 @@ export type PiedrasViewProps = {
 	reference?: Reference
 	/** money moved by hand to the reserve asset this month */
 	reserveMoved?: number
+	/**
+	 * month: "Apartar $X" under the Reserva while its money is still in the balance (the pile is
+	 * only a plan); the host opens the transfer to the reserve asset
+	 */
+	onApartarReserva?: () => void
 	/** assets the reserve can go to (in the balance's currency) */
 	assets?: Array<{ id: string; name: string }>
 	defaultAssetId?: string | null
@@ -68,10 +75,31 @@ export type PiedrasViewProps = {
 	saveState?: "idle" | "saving" | "error"
 	/** goes under the numbers view: the chart, payment reminders */
 	numbersExtra?: ReactNode
+	/** the spending chart: below "Distribución", and in the previous version */
+	chart?: ReactNode
+	/** the payment reminders: below "Distribución", and in the previous version */
+	reminders?: ReactNode
 	ref?: Ref<PiedrasHandle>
 }
 
 const STEPS: Step[] = ["entra", "fijo", "resto"]
+
+/** From this width of the page the piles and "Distribución" sit side by side (desktop). */
+const SPLIT_MIN = 800
+
+/** Whether the view's host has room for two columns. Without ResizeObserver (jsdom): no. */
+function useRoomForTwo(rootRef: RefObject<HTMLElement | null>, away: boolean) {
+	const [wide, setWide] = useState(false)
+	useEffect(() => {
+		// `away`: the view isn't on screen (the previous version is); look again when it comes back
+		const host = rootRef.current?.parentElement
+		if (away || !host || typeof ResizeObserver === "undefined") return
+		const observer = new ResizeObserver(([entry]) => setWide(entry.contentRect.width >= SPLIT_MIN))
+		observer.observe(host)
+		return () => observer.disconnect()
+	}, [rootRef, away])
+	return wide
+}
 const STEP_GROUP: Record<Step, Group | null> = { entra: null, fijo: "fixed", resto: "flexible" }
 
 export function PiedrasView({
@@ -82,6 +110,7 @@ export function PiedrasView({
 	initialPlan,
 	reference = null,
 	reserveMoved = 0,
+	onApartarReserva,
 	assets = [],
 	defaultAssetId,
 	canClose,
@@ -97,10 +126,16 @@ export function PiedrasView({
 	onDone,
 	saveState = "idle",
 	numbersExtra,
+	chart,
+	reminders,
 	ref,
 }: PiedrasViewProps) {
 	const rootRef = useRef<HTMLDivElement>(null)
 	const { register, at, launch, later, flights } = useFlights(rootRef)
+	const editableMode = mode === "setup" || mode === "month"
+	// the budget page as it was, on the same plan (only while it can be changed)
+	const anterior = vista === "anterior" && editableMode
+	const wide = useRoomForTwo(rootRef, anterior)
 
 	const [plan, setPlan] = useState(initialPlan)
 	const planRef = useRef(plan)
@@ -119,6 +154,8 @@ export function PiedrasView({
 	const [sheet, setSheet] = useState<{ group: Group } | null>(null)
 	const [live, setLive] = useState("")
 	const [busy, setBusy] = useState(false)
+	const [valueOpen, setValueOpen] = useState(false)
+	const [valueNote, setValueNote] = useState(false)
 
 	// the close
 	const [stage, setStage] = useState<Stage>("end")
@@ -137,7 +174,7 @@ export function PiedrasView({
 	const tintOf = (id: string) => (id === RESERVE ? null : byId.get(id)?.tint ?? null)
 	const ciOf = (id: string) => (id === RESERVE ? 0 : byId.get(id)?.ci ?? 0)
 	const refStones = useMemo(() => referenceStones(reference, v), [reference, v])
-	const editable = mode === "setup" || mode === "month"
+	const editable = editableMode
 
 	// report every change of the plan (not the first render) so the host can save it
 	const onChangeRef = useRef(onChange)
@@ -166,6 +203,11 @@ export function PiedrasView({
 
 	const bump = useCallback((id: string, d: number) => setIncoming((m) => ({ ...m, [id]: Math.max(0, (m[id] ?? 0) + d) })), [])
 
+	// where a stone sits in a heap as drawn: heaps stop growing at PILE_MAX / ROW_MAX stones, so
+	// past that a stone comes from (or lands on) the top of the drawn heap, never a slot above it
+	const bandAt = useCallback((i: number, n: number) => at(LOOSE, Math.min(i, PILE_MAX - 1), Math.min(n, PILE_MAX), PILE_ROWS), [at])
+	const rowAt = useCallback((id: string, i: number, n: number) => at(id, Math.min(i, ROW_MAX - 1), Math.min(n, ROW_MAX), ROW_ROWS), [at])
+
 	// ---------- what's on screen ----------
 	const loose = looseStones(plan)
 	const over = mode === "month" ? overInfo(plan, spent, skip) : null
@@ -187,6 +229,10 @@ export function PiedrasView({
 	}, [mode, plan, gathered, toReserveN, spent, v])
 
 	const inSetup = mode === "setup"
+	// desktop: the piles on the left, "Distribución" always on the right (no tabs)
+	const split = wide && editable
+	// "Distribución" in place of the piles: the same plan in pesos (setup or month, on a phone)
+	const numbers = vista === "numeros" && editable && !split
 	const layoutN = (id: string) => {
 		const stones = stonesOf(shown, id)
 		if (inSetup) return Math.min(Math.max(stones, refStones[id] ?? 0), ROW_MAX)
@@ -257,7 +303,7 @@ export function PiedrasView({
 		bandSub = loose < 0 ? copy.pile.overAssigned(-loose) : bandN > 0 ? copy.pile.looseMoney(bandN * v) : copy.pile.allPlaced
 		if (loose === 0) bandTone = styles.ok
 	}
-	const showBand = mode !== "closed" && !(mode === "month" && (vista === "numeros" || bandN <= 0))
+	const showBand = mode !== "closed" && !numbers && !(mode === "month" && bandN <= 0)
 
 	// ---------- moving stones ----------
 	const announce = (text: string) => setLive(text)
@@ -271,23 +317,23 @@ export function PiedrasView({
 			return
 		}
 		const stones = stonesOf(p, id)
-		const from = at(LOOSE, L - 1, L, PILE_ROWS)
-		const to = at(id, stones, Math.max(stones + 1, refStones[id] ?? 0), ROW_ROWS)
+		const from = bandAt(L - 1, L)
+		const to = rowAt(id, stones, Math.max(stones + 1, refStones[id] ?? 0))
 		bump(id, 1)
 		dispatch({ type: "add", id })
 		setEmpty(false)
 		announce(copy.live.added(nameOf(id), stones + 1))
 		launch(from, to, { look: { i: L - 1, ci: 0 }, onLand: () => bump(id, -1) })
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [at, bump, dispatch, launch, refStones])
+	}, [bandAt, rowAt, bump, dispatch, launch, refStones])
 
 	const removeOne = (id: string) => {
 		const stones = stonesOf(plan, id)
 		if (stones <= 0) return
 		if (mode === "month" && id !== RESERVE && pileState(stones, spent[id] ?? 0, v).free <= 0) return
 		const L = Math.max(0, loose)
-		const from = at(id, stones - 1, layoutN(id), ROW_ROWS)
-		const to = at(LOOSE, L, L + 1, PILE_ROWS)
+		const from = rowAt(id, stones - 1, layoutN(id))
+		const to = bandAt(L, L + 1)
 		setBack((b) => b + 1)
 		dispatch({ type: "remove", id })
 		setEmpty(false)
@@ -330,7 +376,7 @@ export function PiedrasView({
 		for (const [id, d] of adds) {
 			const n = Math.max(stonesOf(after, id), refStones[id] ?? 0)
 			for (let j = 0; j < d; j++) {
-				launch(at(LOOSE, L - 1 - k, L, PILE_ROWS), at(id, stonesOf(before, id) + j, n, ROW_ROWS), {
+				launch(bandAt(L - 1 - k, L), rowAt(id, stonesOf(before, id) + j, n), {
 					delay: k * 22, look: { i: L - 1 - k, ci: 0, reserve: id === RESERVE }, onLand: () => bump(id, -1),
 				})
 				k++
@@ -349,10 +395,11 @@ export function PiedrasView({
 		bump(o, n)
 		dispatch({ type: "move", from: donor, to: o, n })
 		setMoved({ n, from: nameOf(donor), to: nameOf(o) })
+		setValueNote(false)
 		announce(copy.live.moved(n, nameOf(donor), nameOf(o)))
 		for (let j = 0; j < n; j++) {
-			const from = donor === LOOSE ? at(LOOSE, L - 1 - j, L, PILE_ROWS) : at(donor, donorFree - 1 - j, layoutN(donor), ROW_ROWS)
-			const to = at(o, oStones + j, oN, ROW_ROWS)
+			const from = donor === LOOSE ? bandAt(L - 1 - j, L) : rowAt(donor, donorFree - 1 - j, layoutN(donor))
+			const to = rowAt(o, oStones + j, oN)
 			launch(from, to && { x: to.x, y: to.y - 5 }, {
 				delay: j * 160,
 				look: { i: donorFree - 1 - j, ci: donor === LOOSE ? 0 : ciOf(donor), reserve: donor === RESERVE },
@@ -369,9 +416,16 @@ export function PiedrasView({
 	useEffect(() => {
 		if (mode !== "month" || vista !== "piedras") return
 		const key = `piedras:seen:${month}`
+		const value = planRef.current.stoneValue
 		let seen: Record<string, number> | null = null
+		// a stone value changed since: every pile was recounted, nothing to crumble
+		let recounted = false
 		try {
-			seen = JSON.parse(localStorage.getItem(key) ?? "null")
+			const stored = JSON.parse(localStorage.getItem(key) ?? "null")
+			if (stored && typeof stored.v === "number") {
+				if (stored.v === value) seen = stored.used
+				else recounted = true
+			} else seen = stored
 		} catch {
 			seen = null
 		}
@@ -381,7 +435,7 @@ export function PiedrasView({
 		for (const p of planRef.current.piles) {
 			const st = pileState(p.stones, spent[p.categoryId] ?? 0, planRef.current.stoneValue)
 			now[p.categoryId] = st.used
-			const was = Math.min(seen?.[p.categoryId] ?? 0, st.used)
+			const was = recounted ? st.used : Math.min(seen?.[p.categoryId] ?? 0, st.used)
 			if (st.used > was) {
 				const m: Record<number, number> = {}
 				for (let i = st.free; i < st.free + (st.used - was); i++) m[i] = order * 120 + (i - st.free) * 35
@@ -391,7 +445,7 @@ export function PiedrasView({
 		}
 		setCrumble(cr)
 		try {
-			localStorage.setItem(key, JSON.stringify(now))
+			localStorage.setItem(key, JSON.stringify({ v: value, used: now }))
 		} catch {
 			// private mode: the crumble just plays again next time
 		}
@@ -405,8 +459,8 @@ export function PiedrasView({
 		for (const p of plan.piles) {
 			const st = pileState(p.stones, spent[p.categoryId] ?? 0, v)
 			for (let j = 0; j < st.free && k < cap; j++) {
-				const from = at(p.categoryId, st.free - 1 - j, layoutN(p.categoryId), ROW_ROWS)
-				const to = at(LOOSE, L + k, L + k + 1, PILE_ROWS)
+				const from = rowAt(p.categoryId, st.free - 1 - j, layoutN(p.categoryId))
+				const to = bandAt(L + k, L + k + 1)
 				setBack((b) => b + 1)
 				launch(from, to, { delay: k * 110, look: { i: st.free - 1 - j, ci: ciOf(p.categoryId) }, tint: tintOf(p.categoryId), onLand: () => setBack((b) => Math.max(0, b - 1)) })
 				k++
@@ -457,7 +511,7 @@ export function PiedrasView({
 		setToReserveN(L)
 		setStage("moving")
 		for (let k = 0; k < L; k++) {
-			const f = launch(at(LOOSE, L - 1 - k, L, PILE_ROWS), at(RESERVE, base + k, base + L, ROW_ROWS), {
+			const f = launch(bandAt(L - 1 - k, L), rowAt(RESERVE, base + k, base + L), {
 				delay: k * 120, look: { i: L - 1 - k, ci: 0, reserve: true }, onLand: () => bump(RESERVE, -1),
 			})
 			if (f) flew++
@@ -495,7 +549,10 @@ export function PiedrasView({
 	let sub = ""
 	let subTone: string | undefined
 	if (inSetup) {
-		if (step === "entra") {
+		if (numbers) {
+			title = copy.month.titleNumbers(name)
+			sub = copy.setup.numbersSub(v)
+		} else if (step === "entra") {
 			title = copy.entra.title
 			sub = copy.entra.sub(name)
 		} else if (step === "fijo") {
@@ -505,10 +562,10 @@ export function PiedrasView({
 			title = copy.resto.title
 			sub = copied && reference ? copy.resto.copied(reference.from === "previous" ? prev : copy.setup.todayLabel) : copy.resto.sub
 		}
-		if (step !== "entra" && loose < 0) {
+		if ((numbers || step !== "entra") && loose < 0) {
 			sub = copy.setup.overAssigned(-loose)
 			subTone = styles.asks
-		} else if (step !== "entra" && empty) {
+		} else if (!numbers && step !== "entra" && empty) {
 			sub = copy.setup.empty
 			subTone = styles.asks
 		}
@@ -520,6 +577,9 @@ export function PiedrasView({
 				? numbers ? copy.month.asksNumbers(nameOf(over.id), over.n, v) : copy.month.asks(nameOf(over.id), over.n, v)
 				: copy.month.asksNoDonor(nameOf(over.id), over.n, v)
 			subTone = styles.asks
+		} else if (valueNote) {
+			sub = copy.value.changed(v)
+			subTone = styles.ok
 		} else if (moved) {
 			sub = copy.month.moved(moved.n, moved.from, moved.to)
 			subTone = styles.ok
@@ -558,25 +618,27 @@ export function PiedrasView({
 	let second: { label: string; go: () => void } | null = null
 	const total = availableStones(plan)
 	const stepIndex = STEPS.indexOf(step)
+	const start = {
+		label: copy.setup.start(Math.max(0, loose), name),
+		off: loose < 0 || total <= 0 || busy,
+		go: async () => {
+			setBusy(true)
+			try {
+				await onStart?.(planRef.current)
+			} finally {
+				setBusy(false)
+			}
+		},
+	}
 	if (inSetup) {
-		if (step === "entra") main = { label: copy.entra.main(total), off: total <= 0, go: () => setStep("fijo") }
+		if (numbers) main = start
+		else if (step === "entra") main = { label: copy.entra.main(total), off: total <= 0, go: () => setStep("fijo") }
 		else if (step === "fijo") {
 			second = { label: copy.setup.back, go: () => setStep("entra") }
 			main = { label: copy.setup.next, go: () => setStep("resto") }
 		} else {
 			second = { label: copy.setup.back, go: () => setStep("fijo") }
-			main = {
-				label: copy.setup.start(Math.max(0, loose), name),
-				off: loose < 0 || busy,
-				go: async () => {
-					setBusy(true)
-					try {
-						await onStart?.(planRef.current)
-					} finally {
-						setBusy(false)
-					}
-				},
-			}
+			main = start
 		}
 	} else if (mode === "month" && over && vista === "piedras") {
 		const d = over.donors[0]
@@ -609,12 +671,18 @@ export function PiedrasView({
 		let right = ""
 		let rightClass: string | undefined
 		let state = ""
+		let reserveGo = 0
+		// the month: what this pile spent so far, under what's left
+		const spentLine = mode === "month" && !reserve ? copy.month.rowSpent(spent[id] ?? 0) : null
 		if (inSetup) {
 			rowSub = stones > 0 ? copy.setup.rowSub(stones, v) : copy.setup.rowEmpty
 		} else if (reserve) {
 			rowSub = money(stones * v)
-			right = copy.reserve.apartadas(stones)
-			subClass = rightClass = styles.ok
+			// a plan until the money is moved: only then are the stones "apartadas"
+			const toMove = mode === "month" ? Math.max(0, stones * v - reserveMoved) : 0
+			right = toMove > 0 ? copy.reserve.planned(stones) : copy.reserve.apartadas(stones)
+			if (toMove > 0 && onApartarReserva) reserveGo = toMove
+			subClass = rightClass = toMove > 0 ? undefined : styles.ok
 			state = right
 		} else {
 			const st = pileState(stones, spent[id] ?? 0, v)
@@ -641,69 +709,80 @@ export function PiedrasView({
 		}
 		const act = () => (inSetup ? addOne(id) : moveFrom(id))
 		return (
-			<div key={id} className={cn(styles.row, rowClass)}>
-				<div className={styles.who}>
-					<span className={mochilaPalette}>
-						<GearStamp icon={reserve ? "PiggyBank" : c?.icon ?? "Wallet"} className={cn(styles.stamp30, reserve && styles.reserveStamp)} />
-					</span>
-					<div className={styles.whoText}>
-						<b className={styles.whoName}>{name}</b>
-						<span className={cn(styles.whoSub, styles.mono, subClass)}>{rowSub}</span>
+			<Fragment key={id}>
+				<div className={cn(styles.row, rowClass, reserveGo > 0 && styles.rowWithLine)}>
+					<div className={styles.who}>
+						<span className={mochilaPalette}>
+							<GearStamp icon={reserve ? "PiggyBank" : c?.icon ?? "Wallet"} className={cn(styles.stamp30, reserve && styles.reserveStamp)} />
+						</span>
+						<div className={styles.whoText}>
+							<b className={styles.whoName}>{name}</b>
+							<span className={cn(styles.whoSub, styles.mono, subClass)}>{rowSub}</span>
+							{spentLine && <span className={cn(styles.whoSub, styles.whoSpent, styles.mono)}>{spentLine}</span>}
+						</div>
 					</div>
+					<button
+						type="button"
+						className={cn(styles.heapBtn, heapClass)}
+						disabled={!active}
+						aria-label={aria}
+						onPointerDown={(e) => {
+							if (!active || (e.pointerType === "mouse" && e.button !== 0)) return
+							act()
+							if (inSetup) startRepeat(id)
+						}}
+						onPointerUp={stopRepeat}
+						onPointerLeave={stopRepeat}
+						onPointerCancel={stopRepeat}
+						onClick={(e) => {
+							// pointers already acted on pointerdown; this is the keyboard
+							if (active && e.detail === 0) act()
+						}}
+					>
+						<Heap anchor={id} stones={rowStones(id)} maxR={ROW_ROWS} ci={ciOf(id)} tint={tintOf(id)} register={register} />
+					</button>
+					{inSetup ? (
+						<div className={styles.pms}>
+							<button type="button" className={styles.pm} disabled={stones <= 0} aria-label={copy.setup.dec(name)} onClick={() => removeOne(id)}>−</button>
+							<button
+								type="button"
+								className={styles.pm}
+								disabled={loose <= 0}
+								aria-label={copy.setup.inc(name)}
+								onPointerDown={(e) => {
+									if (e.pointerType === "mouse" && e.button !== 0) return
+									addOne(id)
+									startRepeat(id)
+								}}
+								onPointerUp={stopRepeat}
+								onPointerLeave={stopRepeat}
+								onPointerCancel={stopRepeat}
+								onClick={(e) => {
+									if (e.detail === 0) addOne(id)
+								}}
+							>
+								+
+							</button>
+						</div>
+					) : (
+						<span className={cn(styles.right, styles.mono, rightClass)}>{right}</span>
+					)}
 				</div>
-				<button
-					type="button"
-					className={cn(styles.heapBtn, heapClass)}
-					disabled={!active}
-					aria-label={aria}
-					onPointerDown={(e) => {
-						if (!active || (e.pointerType === "mouse" && e.button !== 0)) return
-						act()
-						if (inSetup) startRepeat(id)
-					}}
-					onPointerUp={stopRepeat}
-					onPointerLeave={stopRepeat}
-					onPointerCancel={stopRepeat}
-					onClick={(e) => {
-						// pointers already acted on pointerdown; this is the keyboard
-						if (active && e.detail === 0) act()
-					}}
-				>
-					<Heap anchor={id} stones={rowStones(id)} maxR={ROW_ROWS} ci={ciOf(id)} tint={tintOf(id)} register={register} />
-				</button>
-				{inSetup ? (
-					<div className={styles.pms}>
-						<button type="button" className={styles.pm} disabled={stones <= 0} aria-label={copy.setup.dec(name)} onClick={() => removeOne(id)}>−</button>
-						<button
-							type="button"
-							className={styles.pm}
-							disabled={loose <= 0}
-							aria-label={copy.setup.inc(name)}
-							onPointerDown={(e) => {
-								if (e.pointerType === "mouse" && e.button !== 0) return
-								addOne(id)
-								startRepeat(id)
-							}}
-							onPointerUp={stopRepeat}
-							onPointerLeave={stopRepeat}
-							onPointerCancel={stopRepeat}
-							onClick={(e) => {
-								if (e.detail === 0) addOne(id)
-							}}
-						>
-							+
+				{reserveGo > 0 && (
+					<div className={styles.reserveLine}>
+						<span>{copy.reserve.planLine}</span>
+						<button type="button" className={styles.reserveGo} aria-label={copy.reserve.apartarAria(reserveGo)} onClick={onApartarReserva}>
+							{copy.reserve.apartar(reserveGo)}
 						</button>
 					</div>
-				) : (
-					<span className={cn(styles.right, styles.mono, rightClass)}>{right}</span>
 				)}
-			</div>
+			</Fragment>
 		)
 	}
 
 	const groupIds = (g: Group) => plan.piles.filter((p) => p.group === g).map((p) => p.categoryId)
 	const stepGroup = STEP_GROUP[step]
-	// in the month, a pile with no stones and nothing spent has nothing to show ("En números" still lists it)
+	// in the month, a pile with no stones and nothing spent has nothing to show ("Distribución" still lists it)
 	// (the close keeps the reserve: what's left flies there)
 	const worthShowing = (id: string) => stonesOf(plan, id) > 0 || (spent[id] ?? 0) > 0 || (id === RESERVE && mode === "close")
 	const visible = inSetup
@@ -712,46 +791,114 @@ export function PiedrasView({
 	const missing = stepGroup ? visible.some((id) => stonesOf(plan, id) < (refStones[id] ?? 0)) : false
 	const incomeCats = categories.filter((c) => c.type === TxType.INCOME)
 	const amountOf = (id: string) => plan.incomes.find((i) => i.categoryId === id)?.amount ?? 0
-	const values = suggestStoneValues(incomeTotal(plan))
+	const pickValue = (value: number) => {
+		dispatch({ type: "setStoneValue", value })
+		if (mode === "month") {
+			setValueNote(true)
+			setMoved(null)
+		}
+		announce(copy.value.changed(value))
+	}
+
+	const numerosEl = (
+		<Numeros
+			plan={plan}
+			categories={categories}
+			spent={spent}
+			onStep={(id, d) => (d > 0 ? dispatch({ type: "add", id }) : removeOneQuiet(id))}
+			onIncome={(categoryId, amount) => dispatch({ type: "setIncome", categoryId, amount })}
+		>
+			{numbersExtra}
+		</Numeros>
+	)
+
+	if (anterior) {
+		return (
+			<Anterior
+				month={month}
+				plan={plan}
+				categories={categories}
+				spent={spent}
+				onSetPile={(categoryId, stones) => dispatch({ type: "setPile", categoryId, stones })}
+				onSetIncome={(categoryId, amount) => dispatch({ type: "setIncome", categoryId, amount })}
+				onBack={() => onVista?.("piedras")}
+				chart={chart}
+				reminders={reminders}
+			/>
+		)
+	}
 
 	return (
-		<div ref={rootRef} className={styles.root} onPointerUp={stopRepeat} onPointerCancel={stopRepeat}>
+		<>
+		<div ref={rootRef} className={cn(styles.root, split && styles.split)} onPointerUp={stopRepeat} onPointerCancel={stopRepeat}>
 			<div className={styles.head}>
 				<div className={cn(styles.headTop, styles.mono)}>
 					<span>{mode === "close" ? copy.head.close(name) : copy.head.month(name)}</span>
-					<span>{copy.head.unit(v)}</span>
+					{editable && (
+						<button type="button" className={styles.oldBtn} onClick={() => onVista?.("anterior")}>
+							<History aria-hidden="true" />
+							{copy.anterior.open}
+						</button>
+					)}
 				</div>
-				{inSetup && (
-					<nav className={styles.chips} aria-label={copy.head.stepsLabel}>
-						{STEPS.map((s, i) => (
-							<button
-								key={s}
-								type="button"
-								className={cn(styles.chip, i < stepIndex && styles.past)}
-								aria-current={i === stepIndex ? "step" : undefined}
-								disabled={i > 0 && total <= 0}
-								onClick={() => {
-									setStep(s)
-									setEmpty(false)
-								}}
-							>
-								{copy.head.steps[i]}
+				{inSetup && step === "entra" && !numbers ? null : editable ? (
+					<button type="button" className={styles.valueBtn} aria-label={copy.head.valueAria(v)} onClick={() => setValueOpen(true)}>
+						<span className={cn(styles.valueStone, styles.s0, styles.t1)} aria-hidden="true" />
+						<span className={styles.valueText}>
+							<span className={styles.valueAsk}>{copy.head.valueAsk}</span>
+							<b className={styles.valueAmt}>{money(v)}</b>
+						</span>
+						<span className={styles.valueGo} aria-hidden="true">
+							<Pencil />
+							{copy.head.valueChange}
+						</span>
+					</button>
+				) : (
+					<div className={cn(styles.valueBtn, styles.valueStatic)}>
+						<span className={cn(styles.valueStone, styles.s0, styles.t1)} aria-hidden="true" />
+						<span className={styles.valueText}>
+							<span className={styles.valueAsk}>{copy.head.valueIs}</span>
+							<b className={styles.valueAmt}>{money(v)}</b>
+						</span>
+					</div>
+				)}
+				{editable && !split && (
+					<div className={styles.chips} role="group" aria-label={copy.head.tabsLabel}>
+						{(["piedras", "numeros"] as const).map((t) => (
+							<button key={t} type="button" className={styles.chip} aria-pressed={vista === t} onClick={() => onVista?.(t)}>
+								{copy.head.tabs[t]}
 							</button>
 						))}
+					</div>
+				)}
+				{inSetup && !numbers && (
+					<nav className={styles.stepper} aria-label={copy.head.stepsLabel}>
+						<ol>
+							{STEPS.map((s, i) => {
+								const state = i < stepIndex ? "done" : i === stepIndex ? "now" : "next"
+								return (
+									<li key={s} className={cn(styles.stepItem, i <= stepIndex && styles.stepReached)}>
+										<button
+											type="button"
+											className={cn(styles.stepBtn, state === "done" && styles.stepDone, state === "now" && styles.stepNow)}
+											aria-current={state === "now" ? "step" : undefined}
+											aria-label={copy.head.stepAria(i + 1, copy.head.stepNames[i], state)}
+											disabled={i > 0 && total <= 0}
+											onClick={() => {
+												setStep(s)
+												setEmpty(false)
+											}}
+										>
+											<span className={styles.stepDot} aria-hidden="true">{state === "done" ? "✓" : i + 1}</span>
+											<span className={styles.stepName} aria-hidden="true">{copy.head.steps[i]}</span>
+										</button>
+									</li>
+								)
+							})}
+						</ol>
 					</nav>
 				)}
-				{mode === "month" && (
-					<>
-						<div className={styles.chips} role="group" aria-label={copy.head.tabsLabel}>
-							{(["piedras", "numeros"] as Vista[]).map((t) => (
-								<button key={t} type="button" className={styles.chip} aria-pressed={vista === t} onClick={() => onVista?.(t)}>
-									{copy.head.tabs[t]}
-								</button>
-							))}
-						</div>
-						<p className={styles.monthLine}>{copy.head.monthLine(day, days, leftInMonth, v)}</p>
-					</>
-				)}
+				{mode === "month" && <p className={styles.monthLine}>{copy.head.monthLine(day, days, leftInMonth, v)}</p>}
 			</div>
 
 			{showBand && (
@@ -765,11 +912,29 @@ export function PiedrasView({
 				</div>
 			)}
 
+			<div className={split ? styles.cols : styles.contents}>
 			<div className={styles.body}>
-				<h1 className={styles.title}>{title}</h1>
+				{mode === "month" ? (
+					<div className={styles.titleRow}>
+						<h1 className={styles.title}>{title}</h1>
+						<MonthTotal
+							left={leftInMonth}
+							total={Math.max(0, availableStones(plan) - plan.reserveStones)}
+							reserve={plan.reserveStones}
+							spent={Object.values(spentAll).reduce((sum, amount) => sum + amount, 0)}
+						/>
+					</div>
+				) : (
+					<>
+						{inSetup && !numbers && (
+							<p className={cn(styles.stepOf, styles.mono)}>{copy.head.stepOf(stepIndex + 1, STEPS.length, copy.head.stepNames[stepIndex])}</p>
+						)}
+						<h1 className={styles.title}>{title}</h1>
+					</>
+				)}
 				<p key={sub} className={cn(styles.sub, styles.fade, subTone)}>{sub}</p>
 
-				{inSetup && step === "entra" && (
+				{inSetup && !numbers && step === "entra" && (
 					<div className={styles.list}>
 						{incomeCats.map((c) => (
 							<div key={c.id} className={styles.incomeRow}>
@@ -788,20 +953,13 @@ export function PiedrasView({
 						</div>
 						<div className={styles.values}>
 							<b style={{ fontSize: 15 }}>{copy.entra.valueTitle}</b>
-							<div className={styles.valueRow} role="group" aria-label={copy.entra.valueLabel}>
-								{values.map((value) => (
-									<button key={value} type="button" className={styles.val} aria-pressed={value === v} onClick={() => dispatch({ type: "setStoneValue", value })}>
-										{money(value)}
-										<small>{piedras(wholeStones(incomeTotal(plan), value))}</small>
-									</button>
-								))}
-							</div>
-							<span className={cn(styles.hint, styles.mono)}>{copy.entra.valueHint(next)}</span>
+							<StoneValueField value={v} income={incomeTotal(plan)} onPick={pickValue} />
+							<span className={cn(styles.hint, styles.mono)}>{copy.entra.valueHint}</span>
 						</div>
 					</div>
 				)}
 
-				{((inSetup && step !== "entra") || mode === "close" || (mode === "month" && vista === "piedras")) && (
+				{((inSetup && !numbers && step !== "entra") || mode === "close" || (mode === "month" && !numbers)) && (
 					<div className={styles.list}>
 						{visible.map(row)}
 						{stepGroup && (
@@ -818,17 +976,15 @@ export function PiedrasView({
 					</div>
 				)}
 
-				{mode === "month" && vista === "numeros" && (
-					<Numeros
-						plan={plan}
-						categories={categories}
-						spent={spent}
-						onStep={(id, d) => (d > 0 ? dispatch({ type: "add", id }) : removeOneQuiet(id))}
-						onIncome={(categoryId, amount) => dispatch({ type: "setIncome", categoryId, amount })}
-					>
-						{numbersExtra}
-					</Numeros>
-				)}
+				{numbers && numerosEl}
+			</div>
+			{split && (
+				<aside className={styles.side} aria-labelledby={`numeros-${month}`}>
+					<h2 id={`numeros-${month}`} className={styles.title}>{copy.month.titleNumbers(name)}</h2>
+					<p className={styles.sub}>{inSetup ? copy.setup.numbersSub(v) : copy.month.subNumbers(v)}</p>
+					{numerosEl}
+				</aside>
+			)}
 			</div>
 
 			{(main || second || saveState !== "idle") && (
@@ -862,6 +1018,19 @@ export function PiedrasView({
 				/>
 			)}
 
+			{valueOpen && (
+				<ValueSheet
+					value={v}
+					income={incomeTotal(plan)}
+					running={mode === "month"}
+					onPick={(value) => {
+						pickValue(value)
+						setValueOpen(false)
+					}}
+					onClose={() => setValueOpen(false)}
+				/>
+			)}
+
 			{mode === "close" && stage === "apartar" && (
 				<ApartarSheet
 					assets={assets}
@@ -879,6 +1048,13 @@ export function PiedrasView({
 				/>
 			)}
 		</div>
+		{(numbers || split) && (
+			<>
+				{chart}
+				{reminders}
+			</>
+		)}
+		</>
 	)
 
 	function removeOneQuiet(id: string) {
@@ -889,3 +1065,30 @@ export function PiedrasView({
 	}
 }
 
+/** At most this many stones are drawn in the month's total; the numbers say the rest. */
+const TOTAL_MAX = 45
+const TOTAL_ROWS = 7
+
+/**
+ * Next to "Tus pilas de diciembre": all the month's stones in one small heap, the ones still whole
+ * and the spent ones as outlines, with "Te quedan 85 de 100 piedras" and what was spent so far (in
+ * pesos, every expense category, with a pile or not). Past TOTAL_MAX the heap keeps the same share
+ * of outlines.
+ */
+function MonthTotal({ left, total, reserve, spent }: { left: number; total: number; reserve: number; spent: number }) {
+	const drawn = Math.min(total, TOTAL_MAX)
+	const whole = total > 0 ? Math.round((Math.min(left, total) / total) * drawn) : 0
+	const stones: StoneSpec[] = Array.from({ length: drawn }, (_, i) => ({ kind: i < whole ? "whole" : "spent" }))
+	return (
+		<div className={styles.monthTotal}>
+			<span className={styles.monthTotalHeap}>
+				<Heap anchor="month-total" stones={stones} maxR={TOTAL_ROWS} />
+			</span>
+			<p className={styles.monthTotalText}>
+				<span>{copy.month.totalLeft}</span> <b>{left}</b> <span>{copy.month.totalOf(total)}</span>
+				{reserve > 0 && <span className={styles.monthTotalReserve}> {copy.month.totalReserve(reserve)}</span>}
+			</p>
+			<p className={styles.monthTotalSpent}>{copy.month.totalSpent(spent)}</p>
+		</div>
+	)
+}

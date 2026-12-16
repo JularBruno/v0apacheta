@@ -5,7 +5,7 @@
  *
  * A plan splits what comes in into stones of one value. Each expense category holds a pile;
  * the reserve holds its own; what no pile holds is loose. Spending takes whole stones: a stone
- * that was started is no longer whole.
+ * goes once more than half of it is spent.
  */
 
 export type Group = "fixed" | "flexible"
@@ -36,9 +36,17 @@ export function wholeStones(amount: number, stoneValue: number): number {
 	return amount > 0 && stoneValue > 0 ? Math.floor(amount / stoneValue + 1e-9) : 0
 }
 
-/** Stones a spent amount takes: a started stone is no longer whole ($1 of $15.000 is one stone). */
+/**
+ * Stones a spent amount takes: a stone counts as spent once more than half of it is gone (with
+ * stones of $15.000, $7.500 takes none and $7.501 takes one).
+ */
 export function stonesFor(spent: number, stoneValue: number): number {
-	return spent > 0 && stoneValue > 0 ? Math.ceil(spent / stoneValue - 1e-9) : 0
+	return spent > 0 && stoneValue > 0 ? Math.floor(spent / stoneValue + 0.5 - 1e-9) : 0
+}
+
+/** Stones an amount of money reaches, a started one included: for money still to move. */
+export function stonesUpTo(amount: number, stoneValue: number): number {
+	return amount > 0 && stoneValue > 0 ? Math.ceil(amount / stoneValue - 1e-9) : 0
 }
 
 export const incomeTotal = (plan: Plan) => plan.incomes.reduce((sum, income) => sum + income.amount, 0)
@@ -66,7 +74,7 @@ export function stonesOf(plan: Plan, id: string): number {
 
 // ---------- the stone value ----------
 
-/** Round stone values; the three around 1 % of what comes in are offered. */
+/** Round stone values; the one nearest 1 % of what comes in is where a first plan starts. */
 export const NICE = [1000, 2000, 2500, 5000, 10000, 15000, 20000, 25000, 50000, 100000, 200000, 500000]
 
 export function suggestStoneValues(total: number): [number, number, number] {
@@ -80,10 +88,15 @@ export function suggestStoneValues(total: number): [number, number, number] {
 	return [NICE[k - 1], NICE[k], NICE[k + 1]]
 }
 
-/** The value to start from: the one already chosen if it is still offered, else the middle one. */
-export function defaultStoneValue(total: number, chosen?: number | null): number {
-	const options = suggestStoneValues(total)
-	return chosen && options.includes(chosen) ? chosen : options[1]
+/** Below this a stone stops meaning anything (the API takes 100 and up). */
+export const MIN_STONE_VALUE = 1000
+
+/** What a stone is worth until the person picks another value. */
+export const DEFAULT_STONE_VALUE = 30000
+
+/** The value to start from: the one the person chose, if any; else $30.000. */
+export function defaultStoneValue(_total: number, chosen?: number | null): number {
+	return chosen && chosen >= MIN_STONE_VALUE ? chosen : DEFAULT_STONE_VALUE
 }
 
 // ---------- changing a plan ----------
@@ -95,6 +108,8 @@ export type PlanAction =
 	| { type: "remove"; id: string; n?: number }
 	| { type: "move"; from: string; to: string; n: number }
 	| { type: "join"; categoryId: string; group: Group }
+	/** a pile to this many stones (it joins "El resto" if it had none): never more than the loose stones allow */
+	| { type: "setPile"; categoryId: string; stones: number }
 	| { type: "copy"; group: Group; reference: Record<string, number> }
 	| { type: "reset"; plan: Plan }
 
@@ -178,6 +193,14 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
 				: [...plan.piles, { categoryId: action.categoryId, group: action.group, stones: 0 }]
 			return { ...plan, piles }
 		}
+		case "setPile": {
+			const has = plan.piles.some((pile) => pile.categoryId === action.categoryId)
+			const base = has ? plan : { ...plan, piles: [...plan.piles, { categoryId: action.categoryId, group: "flexible" as Group, stones: 0 }] }
+			const now = stonesOf(base, action.categoryId)
+			const want = Math.max(0, Math.round(action.stones))
+			const stones = want > now ? now + Math.min(want - now, Math.max(0, looseStones(base))) : want
+			return stones === now && has ? plan : withStones(base, action.categoryId, stones)
+		}
 		case "copy":
 			return copy(plan, action.group, action.reference)
 		case "reset":
@@ -239,17 +262,21 @@ export function stonesLeft(plan: Plan, spent: Record<string, number>): number {
 
 /**
  * What the close will find, as the API counts it: every expense category's spending takes whole
- * stones, pile or not, so spending past a pile eats what others saved. The API has the last word
- * (it also counts transfers to other assets); this is the preview.
+ * stones, pile or not, so spending past a pile eats what others saved. Half stones that didn't
+ * count never make it more than the money really left. The API has the last word (it also counts
+ * transfers to other assets); this is the preview.
  */
 export function leftoverPreview(plan: Plan, spentByExpenseCategory: Record<string, number>): number {
-	const used = Object.values(spentByExpenseCategory).reduce((sum, spent) => sum + stonesFor(spent, plan.stoneValue), 0)
-	return Math.max(0, availableStones(plan) - plan.reserveStones - used)
+	const spending = Object.values(spentByExpenseCategory)
+	const used = spending.reduce((sum, spent) => sum + stonesFor(spent, plan.stoneValue), 0)
+	const byStones = availableStones(plan) - plan.reserveStones - used
+	const moneyLeft = incomeTotal(plan) + plan.carriedAmount - spending.reduce((sum, spent) => sum + spent, 0) - plan.reserveStones * plan.stoneValue
+	return Math.max(0, Math.min(byStones, wholeStones(moneyLeft, plan.stoneValue)))
 }
 
 /** Reserve stones not yet set aside by hand this month. */
 export function reservePending(plan: Plan, reserveMoved: number): number {
-	return stonesFor(Math.max(0, plan.reserveStones * plan.stoneValue - reserveMoved), plan.stoneValue)
+	return stonesUpTo(Math.max(0, plan.reserveStones * plan.stoneValue - reserveMoved), plan.stoneValue)
 }
 
 // ---------- drawing a heap ----------

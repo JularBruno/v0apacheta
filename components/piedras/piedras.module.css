@@ -34,19 +34,87 @@
 .mono { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; }
 
 .head { padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--band); border-bottom: 1px solid rgba(45, 26, 14, .16); }
-.headTop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
-.headTop span:last-child { letter-spacing: 0; text-transform: none; }
+.headTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+/* "Versión anterior": the budget page as it was, one tap away */
+.oldBtn {
+	flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+	border: 1.5px solid var(--ink); background: var(--paper-hi); color: var(--ink); box-shadow: 0 2px 0 rgba(45, 26, 14, .28);
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 700;
+	letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.oldBtn svg { width: 16px; height: 16px; flex: none; }
+@media (hover: hover) { .oldBtn:hover { background: #fff; } }
+.oldBtn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(45, 26, 14, .28); }
+.oldBtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .chips { display: flex; gap: 6px; }
-.chip { flex: 1; min-height: 34px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent; color: var(--ink); border: 1.5px solid rgba(45, 26, 14, .3); }
-.chip[aria-pressed="true"], .chip[aria-current="step"] { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
-.chip.past { background: #d9c9a3; border-color: #d9c9a3; }
+/* the setup's steps sit under the Piedras / Distribución tabs: a lighter row */
+/* the setup's parts: 3 numbered dots on a line (done ✓, current dark, next outlined) */
+.stepper ol { list-style: none; margin: 0; padding: 0; display: flex; }
+.stepItem { flex: 1; position: relative; display: flex; justify-content: center; }
+.stepItem + .stepItem::before {
+	content: ""; position: absolute; top: 16px; left: -50%; width: 100%; height: 2px; background: rgba(45, 26, 14, .22);
+}
+.stepItem.stepReached + .stepItem.stepReached::before { background: var(--ink); }
+.stepBtn {
+	position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 44px;
+	padding: 0 4px; border: 0; background: none; color: var(--ink-soft); cursor: pointer;
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.stepBtn:disabled { opacity: .45; cursor: default; }
+.stepBtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
+.stepDot {
+	display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; font-size: 15px; font-weight: 800;
+	background: var(--paper-hi); border: 1.5px solid var(--ink); color: var(--ink);
+}
+.stepDone .stepDot { background: #d9c9a3; border-color: #b9a57c; }
+.stepNow .stepDot { background: var(--ink); color: var(--paper-hi); box-shadow: 0 0 0 4px rgba(45, 26, 14, .14); }
+.stepName { font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; }
+.stepNow .stepName, .stepDone .stepName { color: var(--ink); }
+.stepOf { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+/* what a stone is worth: a full row you can read at a glance; tap it to change the value */
+.valueBtn {
+	display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px 14px;
+	border-radius: 14px; border: 1.5px solid rgba(45, 26, 14, .3); background: var(--paper-hi);
+	color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+@media (hover: hover) {
+	.valueBtn:hover { border-color: var(--ink); }
+	.valueBtn:hover .valueGo { background: #000; }
+}
+.valueBtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.valueStatic { min-height: 0; padding: 0; border: 0; background: none; cursor: default; }
+.valueStone { flex: 0 0 auto; width: 26px; height: 20px; box-shadow: inset 0 -2px 0 rgba(45, 26, 14, .18); }
+.valueText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+.valueAsk { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.valueAmt { font-size: 19px; font-weight: 800; }
+/* "Cambiar" looks like the button it is: dark, filled */
+.valueGo {
+	flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px;
+	background: var(--ink); color: var(--paper-hi); font-size: 14px; font-weight: 700;
+}
+.valueGo svg { width: 15px; height: 15px; flex: none; }
+/* tabs and steps: filled and outlined in ink, so they read as buttons; the chosen one is dark */
+.chip {
+	flex: 1; min-height: 40px; padding: 0 6px; border-radius: 999px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+	background: var(--paper-hi); color: var(--ink); border: 1.5px solid rgba(45, 26, 14, .7); box-shadow: 0 2px 0 rgba(45, 26, 14, .22);
+}
+/* hover only where there is a mouse (a phone keeps it after a tap), and never on the chosen one */
+@media (hover: hover) {
+	.chip:hover:not(:disabled):not([aria-pressed="true"]):not([aria-current="step"]) { background: #fff; border-color: var(--ink); }
+}
+.chip:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 rgba(45, 26, 14, .22); }
+.chip:disabled { opacity: .5; cursor: default; box-shadow: none; }
+.chip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.chip[aria-pressed="true"], .chip[aria-current="step"] { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); box-shadow: none; }
+.chip.past { background: #d9c9a3; border-color: #b9a57c; }
 .monthLine { margin: 0; font-size: 14px; font-weight: 600; }
 
 /* the loose pile on top; it stays in view while the list scrolls */
-.band { position: sticky; top: 0; z-index: 5; height: 112px; background: var(--paper-hi); border-bottom: 1px solid rgba(45, 26, 14, .16); }
+.band { position: sticky; top: 0; z-index: 5; min-height: 112px; background: var(--paper-hi); border-bottom: 1px solid rgba(45, 26, 14, .16); }
 /* doubled class: it must beat the heap's own centring (left: 50%) */
 .bandHeap.bandHeap { left: 110px; bottom: 12px; }
-.bandText { position: absolute; left: 214px; right: 16px; top: 14px; display: flex; flex-direction: column; gap: 3px; }
+/* in the flow, so a long label makes the band taller instead of spilling out of it */
+.bandText { position: relative; margin-left: 214px; padding: 14px 16px 12px 0; display: flex; flex-direction: column; gap: 3px; }
 .bandN { font-size: 34px; line-height: 1; font-weight: 800; }
 .bandLabel { font-size: 14px; font-weight: 700; }
 .bandSub { font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
@@ -54,7 +122,25 @@
 .asks { color: var(--ask); }
 
 .body { padding: 16px 20px 10px; display: flex; flex-direction: column; gap: 6px; }
+
+/* desktop (the view measures its host, see SPLIT_MIN): the piles on the left, "Distribución" on
+   the right, under one head and one loose pile; on a phone the wrapper steps aside */
+.contents { display: contents; }
+.root.split { max-width: 1120px; }
+.split .chips, .split .valueBtn { max-width: 560px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.side { min-width: 0; padding: 16px 20px 14px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--line); }
+.side .title { font-size: 22px; }
 .title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+/* the month: its title, and next to it every stone of the month in one small heap */
+.titleRow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.titleRow .title { flex: 1; min-width: 0; padding-bottom: 4px; }
+.monthTotal { flex: none; width: 128px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.monthTotalHeap { position: relative; display: block; width: 128px; height: 66px; }
+.monthTotalText { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 4px; font-size: 13px; line-height: 1.25; text-align: center; color: var(--ink-soft); }
+.monthTotalText b { font-size: 20px; line-height: 1; color: var(--ink); }
+.monthTotalReserve { flex-basis: 100%; font-size: 12px; }
+.monthTotalSpent { margin: 0; font-size: 13px; line-height: 1.25; text-align: center; color: var(--ink); font-weight: 600; }
 .sub { margin: 0 0 6px; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
 .fade { animation: fade .35s ease-out both; }
 @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -62,11 +148,26 @@
 .list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .groupTitle { margin: 0; padding: 14px 0 6px; font-size: 15px; font-weight: 700; border-bottom: 1px solid var(--line); }
 
-.row { display: flex; align-items: center; gap: 8px; height: 64px; border-bottom: 1px solid var(--line); transition: opacity .3s; }
-.who { width: 138px; flex: none; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.row { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 6px 0; box-sizing: border-box; border-bottom: 1px solid var(--line); transition: opacity .3s; }
+.who { width: 150px; flex: none; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .whoText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .whoName { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .whoSub { font-size: 12px; white-space: nowrap; color: var(--ink-soft); }
+/* what a pile spent so far: a long amount may wrap rather than be cut */
+.whoSpent { white-space: normal; }
+/* under the Reserva while it's only a plan: the reminder, and the transfer to the reserve asset */
+.rowWithLine { border-bottom: 0; }
+.reserveLine {
+	display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 10px 38px;
+	border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 1.35; color: var(--ink-soft);
+}
+.reserveGo {
+	flex: none; white-space: nowrap; min-height: 34px; padding: 4px 14px; border-radius: 999px;
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; font-weight: 700; line-height: 1.1; color: var(--paper-hi);
+	background: var(--teal-ink); border: 1px solid var(--teal-ink); box-shadow: 0 2px 0 rgba(45, 26, 14, .22); cursor: pointer;
+}
+.reserveGo:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(45, 26, 14, .22); }
+.reserveGo:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .right { width: 96px; flex: none; text-align: right; font-size: 12px; color: var(--ink-soft); }
 .soft { opacity: .5; }
 /* a category just added to the list slides in */
@@ -94,15 +195,13 @@
 .money { display: flex; align-items: baseline; gap: 2px; font-family: var(--font-mono), ui-monospace, monospace; font-size: 17px; }
 .total { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1.5px solid rgba(45, 26, 14, .5); font-weight: 700; }
 .values { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
-.valueRow { display: flex; gap: 8px; }
-.val {
-	flex: 1; min-height: 58px; margin: 0; padding: 6px 4px; border-radius: 14px; cursor: pointer;
-	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-	font-size: 15px; font-weight: 700; border: 1.5px solid rgba(45, 26, 14, .3); background: transparent; color: var(--ink);
-}
-.val small { font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; font-weight: 500; color: var(--ink-soft); }
-.val[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper-hi); }
-.val[aria-pressed="true"] small { color: #e9dcc0; }
+/* the stone value, typed: the amount and "Usar" on one line, how many stones it gives below */
+.valueField { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.valueFieldRow { display: flex; align-items: center; gap: 12px; }
+.valueFieldRow .money { font-size: 20px; }
+.valueFieldRow .amt { font-size: 20px; width: 140px; text-align: left; }
+.useBtn { flex: 0 0 auto; min-height: 44px; padding: 0 16px; }
+.useBtn:disabled { opacity: .45; cursor: default; }
 .hint { font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
 
 .link {
@@ -129,7 +228,16 @@
 .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 0 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .totalCell { display: flex; flex-direction: column; gap: 2px; }
 .totalLabel { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
-.totalValue { font-family: var(--font-mono), ui-monospace, monospace; font-size: 17px; font-weight: 500; }
+.totalValue { font-family: var(--font-mono), ui-monospace, monospace; font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+/* a phone has no room for three amounts side by side: one line each, the label left and the amount right */
+@media (max-width: 600px) {
+	.totals { grid-template-columns: 1fr; gap: 6px; }
+	.totalCell { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; }
+	.totalLabel { font-size: 15px; }
+	.totalValue { font-size: 18px; }
+	/* the title shares its line with the month's heap */
+	.titleRow .title { font-size: 21px; }
+}
 .segs { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(45, 26, 14, .08); }
 .seg { border-right: 1.5px solid var(--paper); }
 .numRow { display: flex; align-items: center; gap: 10px; min-height: 72px; border-top: 1px solid var(--line); }

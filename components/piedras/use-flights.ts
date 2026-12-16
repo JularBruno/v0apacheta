@@ -70,7 +70,12 @@ export function useFlights(rootRef: RefObject<HTMLElement | null>) {
 		const dist = Math.hypot(to.x - from.x, to.y - from.y)
 		const duration = Math.round(340 + Math.min(260, dist * 0.55))
 		const delay = opts.delay ?? 0
-		const peak = Math.min(from.y, to.y) - (20 + Math.min(60, Math.abs(to.x - from.x) * 0.2 + dist * 0.06))
+		// going up to a heap (a stone back to the loose pile): a low hop that drops onto it, so it
+		// doesn't fly over the heap into the header; across or down: the full arc
+		const lift = to.y < from.y - 20
+			? 8 + Math.min(12, Math.abs(to.x - from.x) * 0.08)
+			: 20 + Math.min(60, Math.abs(to.x - from.x) * 0.2 + dist * 0.06)
+		const peak = Math.min(from.y, to.y) - lift
 		const id = ++nextId.current
 		setFlights((all) => [...all, { id, from, to, peak, delay, duration, look: opts.look, tint: opts.tint ?? null }])
 		later(delay + duration + 20, () => {

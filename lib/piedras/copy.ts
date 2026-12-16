@@ -16,13 +16,20 @@ export const copy = {
 		setup: (month: string) => `Presupuesto · ${month}`,
 		month: (month: string) => `Presupuesto · ${month}`,
 		close: (month: string) => `Cierre · ${month}`,
-		unit: (value: number) => `1 piedra = ${money(value)}`,
+		valueAsk: "¿Cuánto vale una piedra?",
+		valueIs: "Cada piedra vale",
+		valueChange: "Cambiar",
+		valueAria: (value: number) => `¿Cuánto vale una piedra? ${money(value)}. Cambiar`,
 		steps: ["Lo que entra", "No se negocia", "El resto"] as const,
+		/** the same steps, with their whole names, over the title */
+		stepNames: ["Lo que entra", "Lo que no se negocia", "El resto"] as const,
+		stepOf: (n: number, of: number, name: string) => `Paso ${n} de ${of} · ${name}`,
+		stepAria: (n: number, name: string, state: "done" | "now" | "next") =>
+			`Paso ${n}: ${name}${state === "done" ? " (listo, tocá para volver)" : state === "now" ? " (estás acá)" : ""}`,
 		stepsLabel: "Pasos para armar el mes",
-		tabs: { piedras: "Piedras", numeros: "En números" },
+		tabs: { piedras: "Piedras", numeros: "Distribución" },
 		tabsLabel: "Cómo ver el mes",
-		monthLine: (day: number, days: number, left: number, value: number) =>
-			`Día ${day} de ${days} · quedan ${piedras(left)} (${money(left * value)})`,
+		monthLine: (day: number, days: number, left: number, value: number) => `Día ${day} de ${days} · quedan ${money(left * value)}`,
 	},
 
 	pile: {
@@ -45,24 +52,24 @@ export const copy = {
 
 	entra: {
 		title: "¿Qué entra este mes?",
-		sub: (month: string) => `Anotá lo que vas a cobrar en ${month}. De ahí salen tus piedras.`,
+		sub: (month: string) =>
+			`Anotá lo que vas a cobrar en ${month}. De acá salen tus piedras; después las repartís en dos partes: lo que no se negocia y el resto.`,
 		nameLabel: (name: string) => `Cuánto entra por ${name}`,
 		stones: (n: number) => piedras(n),
 		addIncome: "+ Sumar otro ingreso",
 		total: "Total",
 		valueTitle: "¿Cuánto vale una piedra?",
-		valueLabel: "Valor de una piedra",
-		valueHint: (next: string) => `Más chica, más piedras para repartir. Lo podés cambiar cuando armes ${next}.`,
-		main: (n: number) => (n > 0 ? `Repartir ${piedras(n)}` : "Anotá lo que entra"),
+		valueHint: "Más chica, más piedras para repartir. La podés cambiar cuando quieras, también con el mes empezado.",
+		main: (n: number) => (n > 0 ? `Repartir ${piedras(n)} → Lo que no se negocia` : "Anotá lo que entra"),
 	},
 
 	fijo: {
 		title: GROUP_NAME.fixed,
-		sub: "Lo que pagás sí o sí. Tocá una pila para sumarle una piedra, o mantenela apretada.",
+		sub: "Primero lo que pagás sí o sí: alquiler, servicios, impuestos. Tocá una pila para sumarle una piedra, o mantenela apretada. Después sigue el resto.",
 	},
 	resto: {
 		title: GROUP_NAME.flexible,
-		sub: "Repartí lo que queda. La reserva es lo que apartás: no se gasta.",
+		sub: "Repartí lo que queda entre las demás pilas y la Reserva, que es lo que apartás: no se gasta. Con esto empezás el mes.",
 		copied: (from: string) => `Copiamos ${from}. Cambiá lo que quieras.`,
 	},
 
@@ -70,7 +77,7 @@ export const copy = {
 		empty: "No quedan piedras sueltas. Sacá alguna con el − de otra pila.",
 		overAssigned: (n: number) => `Entra menos de lo que repartiste: sacá ${piedras(n)} de alguna pila.`,
 		back: "Volver",
-		next: "Seguir",
+		next: "Seguir: El resto →",
 		start: (loose: number, month: string) =>
 			loose <= 0 ? `Empezar ${month}` : `Empezar con ${loose} ${loose === 1 ? "suelta" : "sueltas"}`,
 		addTo: (group: keyof typeof GROUP_NAME) => `Sumar a ${GROUP_NAME[group]}`,
@@ -82,20 +89,44 @@ export const copy = {
 		rowAria: (name: string, n: number) => `${name}: ${n > 0 ? piedras(n) : "vacía"}. Tocá para sumar una piedra.`,
 		dec: (name: string) => `Sacar una piedra de ${name}`,
 		inc: (name: string) => `Sumar una piedra a ${name}`,
+		numbersSub: (value: number) => `Acá armás tu presupuesto: distribuí lo que entra entre tus pilas, en pesos. Cada + o − mueve una piedra de ${money(value)}.`,
 		saving: "Guardando…",
 		saveFailed: "No pudimos guardar el último cambio. Probá de nuevo en un rato.",
 	},
 
 	reserve: {
 		name: "Reserva",
+		/** the money of these stones is already in the reserve asset */
 		apartadas: (n: number) => `${n} apartadas`,
+		/** still only a plan: the money is in the balance */
+		planned: (n: number) => `${n} en plan`,
+		planLine: "Es un plan: la plata sigue en tu saldo hasta que la pasás a tu reserva.",
+		apartar: (amount: number) => `Apartar ${money(amount)}`,
+		apartarAria: (amount: number) => `Apartar ${money(amount)}: pasarlos de tu saldo a tu reserva con una transferencia`,
+	},
+
+	/** The Reserva's transfer, from the stones and from the Mochila. */
+	reserva: {
+		title: "Apartá tu reserva",
+		plan: (asset: string) =>
+			`La Reserva de tu presupuesto es un plan: separa piedras, pero la plata sigue en tu saldo. Para apartarla de verdad, pasala a «${asset}» con una transferencia. Después la ves en Patrimonio.`,
+		pending: (amount: number) => `Este mes te falta pasar ${money(amount)}.`,
+		loading: "Buscando tu reserva…",
+		failed: "No pudimos traer tu reserva. Probá de nuevo en un rato.",
+		assetName: "Mi reserva",
+		gear: "Reserva",
+		gearMeta: "transferencia",
 	},
 
 	month: {
 		title: (month: string) => `Tus pilas de ${month}`,
-		titleNumbers: (month: string) => `${month[0].toUpperCase()}${month.slice(1)} en números`,
+		titleNumbers: (month: string) => `Distribución de ${month}`,
+		totalLeft: "Te quedan",
+		totalOf: (total: number) => `de ${piedras(total)}`,
+		totalReserve: (n: number) => `y ${n} en la reserva`,
+		totalSpent: (spent: number) => `Gastado hasta ahora: ${money(spent)}`,
 		sub: "Cada gasto desmorona piedras de su pila. Lo punteado ya se usó.",
-		subNumbers: (value: number) => `Lo mismo que tus pilas, en pesos. Cada + o − mueve una piedra de ${money(value)}.`,
+		subNumbers: (value: number) => `Acá ajustás tu presupuesto: tus pilas, en pesos. Cada + o − mueve una piedra de ${money(value)}.`,
 		asks: (name: string, n: number, value: number) =>
 			`${name} pidió ${piedras(n)} más (${money(n * value)}). Tocá una pila que brilla para pasárselas.`,
 		asksNumbers: (name: string, n: number, value: number) =>
@@ -106,7 +137,8 @@ export const copy = {
 		looseName: "las sueltas",
 		pass: (n: number, from: string) => `Pasar ${n} de ${from}`,
 		letBe: "Dejarlo así por ahora",
-		rowFree: (free: number, value: number) => (free > 0 ? money(free * value) : "sin piedras"),
+		rowFree: (free: number, value: number) => (free > 0 ? `queda ${money(free * value)}` : "sin piedras"),
+		rowSpent: (spent: number) => `gastado ${money(spent)}`,
 		rowRight: (free: number, stones: number) => `${free} de ${stones}`,
 		rowAsks: (owe: number, value: number) => `pide ${money(owe * value)}`,
 		rowAsksRight: (owe: number) => `pide ${owe} más`,
@@ -185,6 +217,46 @@ export const copy = {
 		create: "Crear una categoría nueva",
 		close: "Cerrar",
 		none: "Todas tus categorías ya están acá.",
+	},
+
+	value: {
+		title: "¿Cuánto vale una piedra?",
+		subSetup: "Más chica, más piedras para repartir. Lo que pusiste en cada pila no cambia: cambia cuántas piedras son.",
+		subMonth: "Tus pilas guardan la misma plata: cambia cuántas piedras son. Lo gastado se vuelve a contar con el valor nuevo.",
+		label: "Valor de una piedra",
+		use: (value: number) => (value > 0 ? `Usar ${money(value)}` : "Usar este valor"),
+		gives: (value: number, n: number, income: number) =>
+			income > 0 ? `Con ${money(value)} por piedra, son ${piedras(n)}.` : "Anotá lo que entra para ver cuántas piedras son.",
+		min: (min: number) => `Una piedra vale al menos ${money(min)}.`,
+		changed: (value: number) => `Listo: ahora cada piedra vale ${money(value)}. Tus pilas guardan la misma plata.`,
+	},
+
+	/** the budget page as it was before the stones, on the same plan */
+	anterior: {
+		open: "Versión anterior",
+		banner: "Estás viendo la versión anterior del presupuesto. Lo que cambies acá se guarda en tus piedras.",
+		back: "Volver a las piedras",
+		title: (month: string) => `Presupuesto personal ${month}`,
+		total: "Presupuesto Total",
+		spent: "Gastado",
+		left: "Restante",
+		incomes: "Fuentes de Ingreso",
+		expenses: (month: string) => `Presupuesto por Categoría de ${month}`,
+		distributed: (amount: number, n: number) => `Total distribuido: ${money(amount)} (${piedras(n)})`,
+		inStones: (value: number) => `Cada presupuesto se guarda en piedras enteras de ${money(value)}.`,
+		saved: "Presupuesto actualizado",
+		incomeSaved: (name: string, amount: number) => `${name}: entran ${money(amount)}.`,
+		pileSaved: (name: string, n: number, value: number) => `${name}: ${piedras(n)} (${money(n * value)}).`,
+		pileRounded: (name: string, n: number, value: number) =>
+			`${name} quedó en ${piedras(n)} (${money(n * value)}): se guarda en piedras enteras.`,
+		pileCapped: (name: string, n: number, value: number) =>
+			`${name} quedó en ${piedras(n)} (${money(n * value)}): no había más piedras sueltas.`,
+		historyTitle: "Meses anteriores",
+		history: "Lo que pasó en otros meses está en",
+		historyLink: "Historial",
+		trailTitle: "¡No olvides tu camino!",
+		trail: "Tu mapa financiero te espera.",
+		trailLink: "Ir al Mapa",
 	},
 
 	live: {

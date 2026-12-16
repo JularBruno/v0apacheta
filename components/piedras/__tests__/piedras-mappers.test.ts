@@ -37,7 +37,7 @@ describe("draftPlan", () => {
 	it("a first month starts from today's income budgets, every expense category gets an empty pile", () => {
 		const plan = draftPlan({ categories: CATS, saved: null, previous: null })
 		expect(plan.incomes).toEqual([{ categoryId: "sueldo", amount: 1200000 }])
-		expect(plan.stoneValue).toBe(10000) // 1 % of 1.200.000 rounds to 10.000
+		expect(plan.stoneValue).toBe(30000) // nothing chosen yet: $30.000
 		expect(plan.piles).toEqual([
 			{ categoryId: "hogar", group: "fixed", stones: 0 }, // a house is paid no matter what
 			{ categoryId: "super", group: "flexible", stones: 0 },
@@ -75,4 +75,10 @@ it("the payload drops nothing the API needs and nothing it would refuse", () => 
 		reserveStones: 2,
 		status: "open",
 	})
+})
+
+it("categories that already match leave the plan as it was (the same object), so nothing is taken for an edit", () => {
+	const synced = withCategories({ stoneValue: 15000, incomes: [], piles: [], reserveStones: 0, carriedAmount: 0 }, CATS)
+	expect(withCategories(synced, CATS)).toBe(synced)
+	expect(withCategories(synced, [...CATS, cat("nueva", TxType.EXPENSE)])).not.toBe(synced)
 })

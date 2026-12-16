@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { GearStamp } from "@/components/mochila/gear-icons"
 import { mochilaPalette } from "@/components/mochila/palette"
 import { copy, GROUP_NAME, money } from "@/lib/piedras/copy"
+import { TxType } from "@/lib/schemas/definitions"
 import { cn } from "@/lib/utils"
 
 import { stoneClass, tintStyle } from "./heap"
@@ -13,8 +14,9 @@ import { GROUPS, incomeTotal, looseStones, pileState, RESERVE, type Plan } from 
 import styles from "./piedras.module.css"
 
 /**
- * "En números": the same piles in pesos. Expense budgets move a whole stone at a time (so there
- * is one truth); what comes in is typed freely. `children` goes below (chart, payment reminders).
+ * "Distribución": the same piles in pesos. What comes in goes first and is typed freely; expense
+ * budgets move a whole stone at a time (so there is one truth). `children` goes below (chart,
+ * payment reminders).
  */
 export function Numeros({
 	plan,
@@ -33,6 +35,9 @@ export function Numeros({
 }) {
 	const v = plan.stoneValue
 	const byId = new Map(categories.map((c) => [c.id, c]))
+	// every income category, typed or not (setting up the month in pesos starts here)
+	const incomeCats = categories.filter((c) => c.type === TxType.INCOME)
+	const amountOf = (id: string) => plan.incomes.find((i) => i.categoryId === id)?.amount ?? 0
 	const loose = looseStones(plan)
 	const spentAll = plan.piles.reduce((sum, p) => sum + (spent[p.categoryId] ?? 0), 0)
 	// what's left in the piles plus the loose stones, in exact pesos (the band counts whole stones)
@@ -89,6 +94,16 @@ export function Numeros({
 					</div>
 				))}
 			</div>
+			<div style={{ display: "flex", flexDirection: "column", paddingTop: 14 }}>
+				<b style={{ fontSize: 15, paddingBottom: 6 }}>{copy.numeros.incomes}</b>
+				{incomeCats.map((c) => (
+					<div key={c.id} className={styles.incomeRow} style={{ borderTop: "1px solid var(--line)", borderBottom: 0 }}>
+						<span className={mochilaPalette}><GearStamp icon={c.icon} className={styles.stamp30} /></span>
+						<span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600 }}>{c.name}</span>
+						<AmountInput label={copy.entra.nameLabel(c.name)} value={amountOf(c.id)} onChange={(amount) => onIncome(c.id, amount)} />
+					</div>
+				))}
+			</div>
 			{segs.length > 0 && (
 				<div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "12px 0 4px" }}>
 					<b style={{ fontSize: 15 }}>{copy.numeros.barTitle}</b>
@@ -107,18 +122,6 @@ export function Numeros({
 					{g === "flexible" && row(RESERVE, ci++)}
 				</div>
 			))}
-			<div style={{ display: "flex", flexDirection: "column", paddingTop: 14 }}>
-				<b style={{ fontSize: 15, paddingBottom: 6 }}>{copy.numeros.incomes}</b>
-				{plan.incomes.map((income) => {
-					const name = byId.get(income.categoryId)?.name ?? ""
-					return (
-						<div key={income.categoryId} className={styles.incomeRow} style={{ borderTop: "1px solid var(--line)", borderBottom: 0 }}>
-							<span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600 }}>{name}</span>
-							<AmountInput label={copy.entra.nameLabel(name)} value={income.amount} onChange={(amount) => onIncome(income.categoryId, amount)} />
-						</div>
-					)
-				})}
-			</div>
 			{children}
 		</>
 	)

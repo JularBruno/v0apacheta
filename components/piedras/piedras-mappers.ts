@@ -16,6 +16,8 @@ export type PiedrasCategory = {
 	type: TxType
 	/** the category's colour, as a hex, to tint its stones (null: plain stone) */
 	tint: string | null
+	/** the category's colour as the app stores it (`bg-*-500`), for the previous version's cards */
+	color?: string
 	/** where the category says it sits, if it says */
 	group: Group | null
 	/** this month's budget in pesos, as the rest of the app has it */
@@ -42,6 +44,7 @@ export function toPiedrasCategories(cats: Category[], budgeted: CategoryBudget[]
 			icon: c.icon,
 			type: c.type,
 			tint: tintFor(c.color),
+			color: c.color ?? undefined,
 			group: c.budgetGroup ?? null,
 			// Postgres sums and decimals can arrive as strings
 			budget: Number(b?.budget ?? 0) || 0,
@@ -80,11 +83,11 @@ export function withCategories(plan: Plan, categories: PiedrasCategory[]): Plan 
 	for (const c of categories) {
 		if (c.type === TxType.EXPENSE && !seen.has(c.id)) piles.push({ categoryId: c.id, group: guessGroup(c), stones: 0 })
 	}
-	return {
-		...plan,
-		incomes: plan.incomes.filter((i) => isType(i.categoryId, TxType.INCOME) && once(i.categoryId)),
-		piles,
-	}
+	const incomes = plan.incomes.filter((i) => isType(i.categoryId, TxType.INCOME) && once(i.categoryId))
+	// nothing to change: the same plan, so the view doesn't take it for an edit (and save it)
+	const same = <T,>(a: T[], b: T[]) => a.length === b.length && a.every((x, i) => x === b[i])
+	if (same(piles, plan.piles) && same(incomes, plan.incomes)) return plan
+	return { ...plan, incomes, piles }
 }
 
 export function toPayload(plan: Plan, status?: "draft" | "open"): UpsertBudgetMonth {
