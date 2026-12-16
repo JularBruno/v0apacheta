@@ -25,7 +25,7 @@ describe("FogonView", () => {
 			money,
 		})
 		const onLog = jest.fn()
-		render(<FogonView data={data} money={money} onLog={onLog} pack={<div>la mochila</div>} />)
+		const { container } = render(<FogonView data={data} money={money} onLog={onLog} pack={<div>la mochila</div>} />)
 
 		expect(screen.getByText("noviembre · día 23 de 30")).toBeInTheDocument()
 		expect(screen.getByText("$810.000")).toBeInTheDocument()
@@ -34,6 +34,10 @@ describe("FogonView", () => {
 		expect(screen.getByRole("status")).toHaveTextContent("Te alcanza.")
 		expect(screen.getByText("Fogón encendido")).toBeInTheDocument()
 		expect(screen.getByText("5,4 leños")).toBeInTheDocument()
+		// the fire stands between its two cards, at the habit's level
+		const scene = container.querySelector('[data-slot="escena"]')!
+		expect(Array.from(scene.children).map((c) => c.textContent)).toEqual(["Fogón encendidoAnotaste hoy", "", "5,4 leños1 leño = $150.000"])
+		expect(scene.querySelector('[data-level="lit"] img')).toHaveAttribute("src", "/fogon/fogon-noche.webp")
 		expect(screen.getByText("Ocio: te queda el 10%")).toBeInTheDocument()
 		expect(screen.getByText("la mochila")).toBeInTheDocument()
 

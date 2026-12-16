@@ -1,0 +1,41 @@
+/* The fogón's fire (fire.tsx): the bonfire engraving at night. The still picture shows until
+   the WebGL canvas draws its first frame, then hands over (data-gl="on"); without WebGL it
+   stays, dimmed by the habit's level. */
+
+.fire {
+	position: relative;
+	aspect-ratio: 500 / 400;
+}
+.still,
+.canvas {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.still {
+	transition: opacity .3s ease-out, filter .9s ease-out;
+}
+.canvas {
+	opacity: 0;
+	transition: opacity .3s ease-out;
+}
+.fire[data-gl="on"] .canvas {
+	opacity: 1;
+}
+.fire[data-gl="on"] .still {
+	opacity: 0;
+}
+
+/* without WebGL, the still at least follows the fire's level */
+.fire[data-level="calm"] .still {
+	filter: brightness(.85);
+}
+.fire[data-level="low"] .still {
+	filter: brightness(.68) saturate(.85);
+}
+.fire[data-level="embers"] .still,
+.fire:not([data-level]) .still {
+	filter: brightness(.5) saturate(.7);
+}

@@ -52,13 +52,21 @@ export type Fogon = {
 	sinceVisit?: { count: number; total: number }
 }
 
+/**
+ * How far ahead of `now` a movement may be stamped and still count. The API stamps a new
+ * movement with the server's clock, and the page's `now` can be up to a minute old: without
+ * this, a movement logged a moment ago would look like the future and the fire wouldn't relight.
+ */
+const CLOCK_SLACK_MS = 5 * 60 * 1000
+const notFuture = (d: Date, now: Date) => d.getTime() <= now.getTime() + CLOCK_SLACK_MS
+
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 const daysBetween = (a: Date, b: Date) => Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / 864e5)
 
 /** Days since the last movement, and how many days in a row (up to today or yesterday) had one. */
 export function habitFrom(movements: FogonInput["movements"], now: Date): { daysSince: number | null; streak: number } {
-	const dates = movements.map((m) => new Date(m.createdAt)).filter((d) => !Number.isNaN(d.getTime()) && d <= now)
+	const dates = movements.map((m) => new Date(m.createdAt)).filter((d) => !Number.isNaN(d.getTime()) && notFuture(d, now))
 	if (!dates.length) return { daysSince: null, streak: 0 }
 	const last = dates.reduce((a, b) => (b > a ? b : a))
 	const daysSince = Math.max(0, daysBetween(last, now))
@@ -101,13 +109,14 @@ export function fogon(input: FogonInput): Fogon {
 	if (base === "none") forecast = { tone: "warn", text: "Cargá tu presupuesto o un ingreso del mes para saber cuánto te queda." }
 	else if (remaining <= 0) forecast = { tone: "warn", text: base === "budget" ? `Ya usaste todo el presupuesto de ${monthName}.` : "Se terminó la leña de este mes. Anotá un ingreso para sumar." }
 	else if (pace <= 0) forecast = { tone: "ok", text: `Todavía no gastaste nada en ${monthName}.` }
-	// a pace from one or two days says little: early in the month, just the day's share
-	else if (day <= 3) forecast = { tone: "ok", text: `Recién empieza ${monthName}: para llegar al ${daysInMonth}, gastá hasta ${money(perDay)} por día.` }
+	// a pace from one or two days says little: early in the month, no verdict yet.
+	// The day's share is already on the line above the forecast, so it isn't repeated here.
+	else if (day <= 3) forecast = { tone: "ok", text: `Recién empieza ${monthName}: en unos días vas a saber si te alcanza.` }
 	else {
 		const lasts = Math.floor(remaining / pace)
 		forecast = lasts >= nightsLeft
 			? { tone: "ok", text: `Te alcanza. A tu ritmo, la leña dura ${lasts} noches y quedan ${nightsLeft}.` }
-			: { tone: "warn", text: `A tu ritmo, la leña se termina el ${Math.min(daysInMonth, day + lasts)}. Para llegar al ${daysInMonth}, gastá ${money(perDay)} por día.` }
+			: { tone: "warn", text: `A tu ritmo, la leña se termina el ${Math.min(daysInMonth, day + lasts)}.` }
 	}
 
 	const { daysSince, streak } = habitFrom(input.movements, now)
@@ -124,7 +133,7 @@ export function fogon(input: FogonInput): Fogon {
 	}
 
 	const since = input.lastVisit
-		? input.movements.filter((m) => new Date(m.createdAt) > input.lastVisit! && new Date(m.createdAt) <= now)
+		? input.movements.filter((m) => new Date(m.createdAt) > input.lastVisit! && notFuture(new Date(m.createdAt), now))
 		: undefined
 
 	return {
