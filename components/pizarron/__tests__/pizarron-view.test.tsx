@@ -148,6 +148,17 @@ describe("PizarronView", () => {
 		expect(screen.getByText("Se anota: sáb 21/11, 08:05, como dijo el banco")).toBeInTheDocument()
 	})
 
+	it("an address without coordinates shows as it came: its street in the queue, all of it on the table, and no map", () => {
+		setup([
+			{ id: 0, titulo: "DEXTER", comercio: "Dexter", amount: 52000, type: TxType.EXPENSE, date: D(20, 18, 30), direccion: "Av. Colón 1200, Córdoba, Córdoba, Argentina" },
+			{ id: 1, titulo: "NETFLIX.COM", comercio: "Netflix", amount: 8999, type: TxType.EXPENSE, date: D(19, 10, 0) },
+		])
+		expect(within(table()).getByText("Av. Colón 1200, Córdoba, Córdoba, Argentina")).toBeInTheDocument()
+		expect(within(queue()).getByText(/· Av\. Colón 1200$/)).toBeInTheDocument()
+		expect(within(queue()).getByText(/· sin lugar$/)).toBeInTheDocument()
+		expect(screen.queryByRole("group", { name: "Mapa de los lugares de esta carga" })).not.toBeInTheDocument()
+	})
+
 	it("when nothing is left, the board is clean and offers another load", async () => {
 		const { user, onReset } = setup([SLIPS[0]])
 		await user.click(saveButton())

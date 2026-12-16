@@ -75,7 +75,8 @@ const FLAGS = {
 }
 const PIN_ICON = "M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
 const clean = (name: string) => name.replace(/­/g, "")
-const shortPlace = (s: Slip) => s.lugar?.split(",")[0]?.trim() || undefined
+/** the place in a few words: the barrio if the AI sent one, else the address's street and number */
+const shortPlace = (s: Slip) => s.lugar?.split(",")[0]?.trim() || s.direccion?.split(",")[0]?.trim() || undefined
 
 /** Tally marks in chalk: four strokes and a diagonal per five. */
 function Tally({ n }: { n: number }) {
