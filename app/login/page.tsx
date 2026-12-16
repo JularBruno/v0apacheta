@@ -20,10 +20,10 @@ function LoginForm() {
 
 	/**
 	 * @description callbackUrl because form POST requires an input with name="redirectTo" value={callbackUrl}
-	 * @notes goes to dashboard/mapa
+	 * @notes goes to dashboard/fogon, the first page of the app
 	 */
 	const searchParams = useSearchParams();
-	const callbackUrl = searchParams.get('callbackUrl') || '/dashboard/mapa';
+	const callbackUrl = searchParams.get('callbackUrl') || '/dashboard/fogon';
 
 	/**
 	 * Does user come to login from a 401? Just searchParams contains expired true display toast of sesion expired

@@ -37,6 +37,7 @@ jest.mock("@/app/dashboard/dashboardContext", () => ({ useDashboard: () => ({ ca
 // charts aren't under test here (and recharts needs a real layout)
 jest.mock("@/components/history/category-budget-list", () => () => null)
 jest.mock("@/components/dashboard/category-donut-chart", () => () => null)
+jest.mock("@/components/history/monthly-flower-chart", () => () => null)
 
 // Radix Select / DropdownMenu need these, jsdom doesn't have them
 Element.prototype.scrollIntoView = jest.fn()

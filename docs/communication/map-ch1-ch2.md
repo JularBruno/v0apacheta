@@ -1,5 +1,7 @@
 # Map steps — chapters 1 and 2 (draft 2026-10-19)
 
+> **Superseded on 2026-12-16 by [map-steps.md](map-steps.md).** Kept as history (D2). Stage names changed: El vado is now La cuesta del perro and La aguada is La vertiente.
+
 Full course model for the first two chapters: every step has a **lesson**, a **real action in the
 app**, a **signal that it worked**, and a **when to change course** (perseverance vs. obstinacy).
 Titles are action-first, in vos, max 5 words. Chapter names live in

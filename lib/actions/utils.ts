@@ -233,6 +233,51 @@ export async function putMethod<T>(
 }
 
 /**
+ * @title PUT (or another verb) with a JSON body, to a full path
+ * @notes putMethod sends PATCH to url/id; the stone budget saves a whole month with PUT
+ * @param method - HTTP verb
+ * @param url - path after the API root
+ * @param body - JSON body
+ * @returns response or error (with statusCode and the API's response, like postMethod)
+ */
+export async function sendJsonMethod<T>(
+	method: 'PUT' | 'POST' | 'PATCH',
+	url: string,
+	body?: object,
+): Promise<T> {
+	const session = await getSession();
+	if (!session?.user?.id || !session?.accessToken) {
+		await signOut({ redirect: false });
+		redirect('/login?expired=true');
+	}
+
+	const response = await fetch(`${urlDev}/${url}`, {
+		method,
+		headers: {
+			Authorization: `Bearer ${session?.accessToken}`,
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify(body),
+	});
+
+	if (response.status === 401) {
+		await signOut({ redirect: false });
+		redirect('/login?expired=true');
+	}
+
+	if (!response.ok) {
+		const errorData = await response.json().catch(() => ({}));
+		const error = new Error(errorData.message || 'API Error') as any;
+		error.statusCode = errorData.statusCode || response.status;
+		error.status = response.status;
+		error.response = errorData;
+		throw error;
+	}
+
+	return await response.json();
+}
+
+/**
  * @title Default deleteMethod
  * @param url - url to object for deletion
  * @param id - id to identify object

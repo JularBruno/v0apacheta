@@ -1,12 +1,13 @@
 "use client"
 
-import { Fragment, useRef, type ReactNode } from "react"
+import { Fragment, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { CHAPTERS, CLOSING, HERO, MILESTONES } from "@/lib/trail/chapters"
+import PortfolioLink from "@/components/content/portfolio-link"
+import { CLOSING, FORK, HERO, STOPS, milestonesAfter, type Chapter, type Milestone } from "@/lib/trail/chapters"
 import CaminoNav from "./nav"
 import CaminoFooter from "./camino-footer"
-import ChapterStation from "./chapter-station"
+import ChapterStation, { Art } from "./chapter-station"
 import Scenery from "./scenery"
 import { useTrail } from "./use-trail"
 import styles from "./camino.module.css"
@@ -31,17 +32,41 @@ function CtaButton({ children }: { children: ReactNode }) {
 	)
 }
 
+function MilestoneFigure({ m }: { m: Milestone }) {
+	return (
+		<figure
+			data-clear
+			className={cn(styles.milestone, styles[`shift_${m.shift}` as const])}
+			style={{ ["--mw" as string]: `${m.width}px` }}
+		>
+			<img src={m.src} width={m.w} height={m.h} alt="" />
+		</figure>
+	)
+}
+
+/** The landmarks right after a stop. */
+function Milestones({ stop }: { stop: Chapter[] }) {
+	return milestonesAfter(stop).map((m) => <MilestoneFigure key={m.src} m={m} />)
+}
+
 export default function CaminoLanding() {
 	const pageRef = useRef<HTMLDivElement>(null)
 	const trailRef = useRef<HTMLDivElement>(null)
 	const fullRef = useRef<SVGPathElement>(null)
 	const walkedRef = useRef<SVGPathElement>(null)
+	const branchFullRef = useRef<SVGPathElement>(null)
+	const branchWalkedRef = useRef<SVGPathElement>(null)
+	// the answer to "¿Tenés deudas?" at the fork ("Sí" to start with); nothing is kept once you leave the page
+	const [forkSide, setForkSide] = useState<0 | 1>(FORK.start)
 
 	const { activeIndex, reachedCount, inView, geometry } = useTrail({
 		trailRef,
 		fullRef,
 		walkedRef,
-		count: CHAPTERS.length,
+		branchFullRef,
+		branchWalkedRef,
+		forkSide,
+		count: STOPS.length,
 	})
 
 	return (
@@ -59,10 +84,10 @@ export default function CaminoLanding() {
 					</h1>
 					<p className="mb-7 max-w-[42ch] text-lg leading-relaxed text-muted-foreground">{HERO.body}</p>
 					<CtaButton>{HERO.cta}</CtaButton>
-					<div className="mt-8 flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground">
+					<div className="mt-8 flex items-center gap-2 font-mono text-base tracking-wide text-muted-foreground">
 						<svg
-							width="15"
-							height="15"
+							width="20"
+							height="20"
 							viewBox="0 0 24 24"
 							fill="none"
 							stroke="currentColor"
@@ -80,44 +105,45 @@ export default function CaminoLanding() {
 					<svg className={styles.svg} aria-hidden="true">
 						<path ref={fullRef} className={styles.full} />
 						<path ref={walkedRef} className={styles.walked} />
+						{/* the side of the fork not taken fades */}
+						<path ref={branchFullRef} className={cn(styles.full, styles.notTaken)} />
+						<path ref={branchWalkedRef} className={cn(styles.walked, styles.notTaken)} />
 					</svg>
 
-					{CHAPTERS.map((chapter, i) => (
-						<Fragment key={chapter.n}>
+					{STOPS.map((stop, i) => (
+						<Fragment key={stop[0].id}>
 							<ChapterStation
-								chapter={chapter}
+								stop={stop}
 								index={i}
 								reached={i < reachedCount}
 								here={i === activeIndex}
 								inView={inView[i]}
+								side={forkSide}
+								onPick={setForkSide}
 							/>
-							{MILESTONES.filter((m) => m.after === chapter.n).map((m) => (
-								<figure
-									key={m.src}
-									data-clear
-									className={cn(styles.milestone, styles[`shift_${m.shift}` as const])}
-									style={{ ["--mw" as string]: `${m.width}px` }}
-								>
-									<img src={m.src} alt="" />
-								</figure>
-							))}
+							<Milestones stop={stop} />
 						</Fragment>
 					))}
+
+					{/* the summit: the trail climbs into it and ends there */}
+					<div data-trail-end className={styles.trailEnd}>
+						<Art art={CLOSING.art} />
+					</div>
 				</div>
 
-				<section
-					data-clear
-					id="empezar"
-					className={`mx-auto max-w-2xl px-5 pb-4 pt-10 text-center sm:px-6 ${styles.textZone}`}
-				>
-					<h2 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl">
-						{CLOSING.title}
-					</h2>
-					<p className="mx-auto mb-7 max-w-[34ch] text-muted-foreground">{CLOSING.body}</p>
+				{/* at the summit's foot, in a soft wash: the title, the call to start and who made it */}
+				<section data-clear id="empezar" className={`mx-auto max-w-2xl px-5 pb-6 pt-2 text-center sm:px-6 ${styles.ctaWash}`}>
+					<h2 className="mb-7 text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl">{CLOSING.title}</h2>
 					<CtaButton>{CLOSING.cta}</CtaButton>
+					<p className="mx-auto mt-8 max-w-[40ch] text-sm text-muted-foreground">
+						{CLOSING.byline}{" "}
+						<PortfolioLink place="landing-end" className="font-bold text-foreground underline underline-offset-4 hover:text-primary">
+							{CLOSING.portfolio} →
+						</PortfolioLink>
+					</p>
 				</section>
 
-				<section data-clear className="mx-auto max-w-4xl px-5 py-12 sm:px-6">
+				<section data-clear className="mx-auto mt-[18vh] max-w-4xl px-5 py-12 sm:px-6">
 					<a href="https://malvinas.argentinadatos.com/" target="_blank" rel="noopener noreferrer">
 						{/* eslint-disable-next-line @next/next/no-img-element */}
 						<img

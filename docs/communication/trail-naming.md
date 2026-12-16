@@ -1,47 +1,61 @@
 # Trail naming — canonical map
 
-One list of chapter and step names, in vos, that every surface uses. Source today is
-`app/dashboard/mapa/map-context.json` (full content) and `lib/trail/chapters.ts` (landing).
-This file **proposes** the canonical names and lists conflicts. Nothing here is in code yet.
+One list of stage and step names, in vos, that every surface uses. The **landing** already shows
+the names below (`lib/trail/chapters.ts`, D23). The **app map**
+(`app/dashboard/mapa/map-context.json`) still shows the previous ones.
 
-Legend: ✅ keep · ✏️ rename proposed · ⚠️ conflict/bug · ➕ missing (from [methods/](methods/README.md))
+## The stages (D23, 2026-12-14)
 
-## The chapters (agreed 2026-09-30, copy still draft)
+The trail is told as a walk. Each card has four texts, in this order of size: **lugar** (the big
+title), **frase**, **bajada** and **qué hacés** (the description).
 
-Each chapter has three parts: a **place on the trail** (small label above the title, replaces
-"Capítulo N"), an **action title** in vos (max 5 words), and a **bajada** (one line). Details of
-the naming system are in [decisions.md](decisions.md) D13.
+| # | Lugar | Frase | Bajada | Qué hacés |
+|---|---|---|---|---|
+| 1 | **Casas nuevas** | Punto de no retorno | Comenzá a recorrer el increíble camino: tenés que estar muy atento, ajustá tu paso y revisá tu ruta. | Pudiendo rastrear tus ingresos y gastos, continuá por el Sendero Norte o la cuesta del perro. |
+| A (sin deudas) | **Sendero Norte** | Creí que era un carancho | Continuá por el camino que venís: las apachetas guían el camino con vistas al imponente macizo. | Ordená tus presupuestos. |
+| B (con deudas) | **La cuesta del perro** | ¿A que no sabés por qué le dicen así? | Este sendero lleno de tabaquillos y arroyos es muy empinado, te va a dejar con la lengua afuera. | Anotá todos tus gastos y ordená tus deudas para pagarlas lo antes posible. |
+| 3 | **La vertiente** | Llená la cantimplora | Los senderos con agua son de lo mejor: rellená la botella con agua fresca. | Armá un fondo de emergencia a través del análisis de tus gastos, presupuestos y oportunidades. Apenas 1 de cada 10 adultos en Argentina dice que usaría sus ahorros ante una emergencia.¹ |
+| 4 | **El bosque de tabaquillos** | Qué bueno almorzar al reparo | Estás en el mejor lugar de la montaña: cerca están el refugio y la canilla, y la cueva de los pobres es buen lugar para frenar. | Usá tu propia información y criterio y apuntá a invertir el 25% de tus ahorros, para que tu plata no pierda tanto valor. |
+| 5 | **La cumbre** | Banquito IGM | El antiguo Instituto Geográfico Militar dice que esto es la cima, las vistas son preciosas con estas nubes. | Pensá en tu retiro y en qué querés construir. |
 
-| # | Place | Title | Bajada | Landing desc (draft, one line) | Replaces |
-|---|---|---|---|---|---|
-| 1 | Al pie del camino | **Sabé dónde estás parado** | Sacá la brújula: tus números dicen dónde estás. | Cargás lo que entra, lo que gastás, lo que tenés y lo que debés. Conocés la app entera y por dónde sigue tu ruta. | "Conocé el camino" |
-| 2 | La huella | **Cada peso, en su lugar** | Marcá el rumbo antes de gastar. | Decidís en papel, antes de que arranque el mes, adónde va tu plata. | "Presupuesto" |
-| 3 (ruta B only) | El vado | **Cruzá las deudas de a una** | Una piedra por vez, sin apuro. | Ordenás tus deudas y las cruzás de a una, a tu ritmo y sin culpa. | part of "Protección" (3.2, 3.4, 3.5) |
-| 3 | La aguada | **Llená la cantimplora** | Un colchón para cuando no llueva. | Armás un fondo de emergencia para que un imprevisto no te mande a cero. | "Protección" |
-| 4 | La cuesta | **Despacio, pero sin parar** | El interés compuesto no perdona, ni a favor ni en contra. | Ahorrás e invertís de a poco, mes a mes, y aprendés cuánta caída aguantás. | "Lo que enseña el camino" |
-| 5 | La cumbre | **Construí lo que dura** | Desde arriba, elegís. | Diversificás, pensás en tu retiro y en qué querés construir. | "La cima" / "Libertad" |
+¹ BCRA, *Informe de Inclusión Financiera*, abril 2024 (datos de 2021). Row E22 of the
+[evidence register](methods/evidence-register.md). The 25% is a goal Apacheta proposes, not a
+statistic.
 
-Notes:
-- **Chapter 1 place ("Al pie del camino") is assumed:** Bruno picked the title "Sabé dónde estás
-  parado" and didn't confirm the place label.
-- **Order of 3 (El vado) vs. 3 (La aguada) is open:** whether debts come before or after the full
-  emergency fund. It changes numbering, not titles. See [decisions.md](decisions.md) Open.
-- **"La cima" is kept** as the name of the last apacheta (5.3) and of the summit scenery.
-- Bajadas and descs are drafts: no numbers, no promises, check again before they reach any page.
+**Pending on these texts**
+- "Creí que era un carancho": the draft said "Crea". Confirm.
+- Sendero Norte's "qué hacés" was unfinished ("Ordená tus presupuestos y …"). Finish it.
 
-### Previous chapter names (superseded, kept for old → new tracking)
+## Steps by stage
 
-| # | Title | Tagline |
-|---|---|---|
-| 1 | Conocé el camino (`map-context` had "Conoce") | El primer paso es mirar. |
-| 2 | Presupuesto | Dale un nombre a cada peso. |
-| 3 | Protección | Construí el escudo. Después escalá. |
-| 4 | Lo que enseña el camino | El interés compuesto no perdona, ni a favor ni en contra. |
-| 5 | La cima ("Libertad — La cima" in `map-context`) | Libertad: tus activos cubren tu vida. |
+The full model (lesson, action, confirmation, change of course) is in [map-steps.md](map-steps.md),
+v1 2026-12-16. Old → new ids are at the end of that file.
 
-## Old → new ids, chapters 1–2 (draft 2026-10-19, nothing deleted)
+| Stage | Steps |
+|---|---|
+| 1 Casas nuevas (the start, chapter 1) | 1.1 Instalá la app · 1.2 Activá los avisos · 1.3 Traé tu plata de antes · 1.4 Anotá, aunque sea poco · 1.5 Contá lo que entra · 1.6 Repartí tus piedras. Then the question "¿Tenés deudas?" |
+| A Sendero Norte (sin deudas) | A.1 Anotá lo que tenés · A.2 Anotá durante un mes · A.3 Mirá adónde fue tu plata · A.4 Cerrá el mes · A.5 Por si aparece una deuda |
+| B La cuesta del perro (con deudas) | B.1 Anotá lo que tenés y lo que debés · B.2 Anotá todos tus gastos · B.3 Que no se te pasen los avisos · B.4 Lo que cuesta deber · B.5 Elegí cómo cruzar · B.6 Frená la deuda nueva · B.7 Cerrá el mes · B.8 Limpiá tus deudas |
+| 3 La vertiente | 3.0 Mirá tu patrimonio y elegí tu colchón · 3.1 Tu colchón mínimo · 3.2 ¿Cuánto es suficiente? · 3.3 ¿Dónde guardarlo? · 3.4 Pagate primero · 3.5 Usalo y rellenalo |
+| 4 El bosque de tabaquillos | 4.1 Tu plata quieta pierde valor · 4.2 La bola de nieve · 4.3 Invertí de a poco · 4.4 ¿Cuánta caída aguantás? · 4.5 Planeá 5 años adelante · 4.6 Gastá con intención |
+| 5 La cumbre | 5.1 Repartí tu plata en distintos lugares · 5.2 ¿Qué querés construir? · 5.3 Tu fondo de retiro · 5.4 Mirá cuánto avanzaste · 5.5 Que el camino siga |
 
-Full model per step (lesson, action, signal, change of course) in [map-ch1-ch2.md](map-ch1-ch2.md).
+**Open:** see "Pendientes" in [map-steps.md](map-steps.md).
+
+### Previous stage names (superseded, kept for old → new tracking)
+
+| # | In the app today | Draft of 2026-09-30 (D13) | Now |
+|---|---|---|---|
+| 1 | Conocé el camino | Al pie del camino · Sabé dónde estás parado | Casas nuevas |
+| 2 | Presupuesto | La huella · Cada peso, en su lugar | merged into Casas nuevas (the first budget is in chapter 1, D14) |
+| A / B | part of Protección | El puente / El vado · Cruzá las deudas de a una | Sendero Norte / La cuesta del perro |
+| 3 | Protección | La aguada · Llená la cantimplora | La vertiente |
+| 4 | Lo que enseña el camino | La cuesta · Despacio, pero sin parar | El bosque de tabaquillos |
+| 5 | La cima ("Libertad — La cima" in `map-context`) | La cumbre · Construí lo que dura | La cumbre |
+
+## Old → new ids, October drafts (kept for history; superseded by [map-steps.md](map-steps.md))
+
+The current record is at the end of [map-steps.md](map-steps.md). These tables map the app's old ids to the **October** drafts.
 
 | Old id | Old title | New id | New title | How |
 |---|---|---|---|---|
@@ -63,7 +77,7 @@ Full model per step (lesson, action, signal, change of course) in [map-ch1-ch2.m
 
 Steps of chapters 3–5 not listed here keep their current ids until those chapters are designed.
 
-### Old → new ids, El vado (draft 2026-10-25)
+### Old → new ids, La cuesta del perro (draft 2026-10-25)
 
 Detail and reasoning in [map-bifurcation.md](map-bifurcation.md).
 
@@ -74,7 +88,9 @@ Detail and reasoning in [map-bifurcation.md](map-bifurcation.md).
 | 3.5 | Cómo salir de la deuda | V.1, V.2, A.1 | split by its teaching concepts, commitment action and "aunque no tengas deuda" intent |
 | — | — | V.3 | new: Frená la deuda nueva (the draft's V.5 "La otra orilla" was merged into V.4, 2026-10-25) |
 
-## Steps
+## Steps in the app today (`map-context.json`), with their bugs
+
+This is what the app still shows. The new model is in [Steps by stage](#steps-by-stage).
 
 ### Capítulo 1 — Conocé el camino
 | Step | Current name | Status / proposal |
@@ -155,17 +171,26 @@ Detail and reasoning in [map-bifurcation.md](map-bifurcation.md).
 | Same, goals station | Growth goals as % (×2 revenue, +50 % reach) | OK for Apacheta's own channel metrics (internal); never as a promise to the user. |
 | `methods/README.md` | "Sources" are money methods | First non-money source. Kept in `methods/` for now; could move to a `docs/communication/marketing/` folder if more arrive. |
 
+## Conflicts found in the brand workbook (2026-10-31, not fixed)
+
+| Where | Says | Issue |
+|---|---|---|
+| [decisions.md](decisions.md) D16 vs. Córdoba's Código de Convivencia (Ord. 12468, Art. 269, 271) | Street-first: stickers, pasacalles | Advertising on public space or without a permit is fined, and the beneficiary answers too. The workbook now reads "the street" as places that say yes and stickers handed out by hand. See [brand-workbook.md](brand-workbook.md) Open item 6. |
+| `components/donations/public-donations.tsx` vs. D15 | "Cripto" card with a Binance QR | D15's effect says no crypto in current copy. Open item 10. |
+| `app/onboarding/page.tsx` | "Cuentanos sobre ti", "Cual sería tu logro ideal…" | Tú and missing accents, not vos. Open item 11. |
+| `components/camino/` landing | Never says "gratis" | The agreement in the workbook (1.6a) depends on it. Open item 11. |
+| `methods/ecodiem-marketing.md` vs. workbook 5.4 | "Not adopted" vs. honest versions of the biases | Workbook proposes true-only versions; Bruno to confirm. Open item 9. |
+| `brand-guideline.md` §1–3 vs. D21 | "Compilación de los mejores métodos", "El camino es el método" | D21: just a system, no claim of "best" or "the" method. Workbook Open item 21. |
+| `v0apacheta/CLAUDE.md` header rule vs. D20 | The header's third station is the donation button | D20 puts the portfolio where donations were. Workbook Open item 16. |
+| `lib/portfolio/profile.ts` vs. D20 | Portfolio profile is the English CV; header says "Contact" | The portfolio now sells to local business owners. Workbook Open item 14. |
+| `lib/portfolio/projects.ts` (Apacheta case) vs. D20–D21 | "Construir patrimonio"; "5 usuarios activos diarios"; "probando el modelo de monetización" | Wealth tagline (D21), an undated user count, a monetization line D20 replaced. Workbook Open item 15. |
+
 ## Naming rules
 
-1. Titles are human, in vos, max ~5 words, no jargon.
-2. A step title names the **action or the insight**, never the feature ("Dale un nombre a cada
+1. **Stages** tell the walk (D23): a real-sounding place, a phrase a hiker would say, and a plain
+   line about what you do there.
+2. **Step** titles are human, in vos, max ~5 words, no jargon.
+3. A step title names the **action or the insight**, never the feature ("Dale un nombre a cada
    peso", not "Configurar categorías").
-3. One canonical name per step; landing, app, blog and posts quote it verbatim.
-4. A step that teaches comes **before** the step that acts on it.
-
-## Decisions needed from Bruno
-
-1. Ch. 5 title: **"La cima"** or **"Libertad"**?
-2. Ch. 4 title: keep "Lo que enseña el camino" or rename?
-3. Move 3.5 before 3.4 (and the full fund after debt, as Ramsey)? This changes unlocking
-   logic, so it belongs in the method-design chat.
+4. One canonical name per step; landing, app, blog and posts quote it verbatim.
+5. A step that teaches comes **before** the step that acts on it.

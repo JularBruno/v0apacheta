@@ -23,7 +23,8 @@ import { cn } from "@/lib/utils"
 import { formatToBalance } from "@/lib/quick-spend-constants"
 import { formatDateInputForDisplay, getCurrentDateTimeInfo } from "@/lib/dateUtils"
 import { MovementFormData } from "@/lib/schemas/movement";
-import IconComponent from "./icon-component";
+import { GearStamp } from "@/components/mochila/gear-icons";
+import { mochilaPalette } from "@/components/mochila/palette";
 import { TxType } from "@/lib/schemas/definitions";
 import { DayCalendar } from "@/components/ui/day-calendar";
 import { TimePicker } from "@/components/ui/time-picker";
@@ -136,8 +137,8 @@ export function CategoryGrid({
 							)}
 							disabled={loading}
 						>
-							<span className={cn("w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0", category.color)}>
-								<IconComponent icon={category.icon} className="w-4 h-4 text-white" />
+							<span className={cn(mochilaPalette, "flex flex-shrink-0")}>
+								<GearStamp icon={category.icon} />
 							</span>
 							<span className={cn("text-sm font-medium truncate", active ? "text-coffee-bean-800" : "text-foreground")}>
 								{category.name}

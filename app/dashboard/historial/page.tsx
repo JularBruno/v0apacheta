@@ -37,6 +37,7 @@ import IconComponent from "@/components/movements/icon-component"
 import { useDashboard } from "../dashboardContext"
 import CategoryBudgetList from "@/components/history/category-budget-list"
 import CategoryDonutChart from "@/components/dashboard/category-donut-chart"
+import MonthlyFlowerChart from "@/components/history/monthly-flower-chart"
 
 import {
 	DonutChartSkeleton,
@@ -224,6 +225,9 @@ export default function HistorialPage() {
 					)}
 				</div>
 
+				{/* Monthly flower: a year of expenses by category, one slice per month */}
+				<MonthlyFlowerChart className="lg:col-span-2" />
+
 				{/* 
 				* Movements List 
 				* with integrated search and filters 
@@ -260,10 +264,11 @@ export default function HistorialPage() {
 									<Button
 										variant="outline"
 										onClick={() => setShowFilters(!showFilters)}
-										className="flex items-center gap-2"
+										aria-expanded={showFilters}
+										className="flex h-11 items-center gap-2 px-4 text-base font-medium"
 									>
-										<Filter className="w-4 h-4" />
-										<span className="hidden sm:inline">Filtros</span>
+										<Filter className="w-5 h-5" aria-hidden="true" />
+										<span>Filtros</span>
 										{activeFiltersCount > 0 && (
 											<Badge variant="secondary" className="ml-1">
 												{activeFiltersCount}

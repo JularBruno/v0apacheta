@@ -123,7 +123,6 @@ export const quickFilters = [
 	{ id: "month", label: "Últimos 30 días" },
 	{ id: "3months", label: "Últimos 3 meses" },
 	{ id: "6months", label: "Últimos 6 meses" },
-	{ id: "ever", label: "TEST: Ever" },
 ]
 
 // Cool af formated number

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Publicaciones de diciembre</title>
-<meta name="claude:search" content="A December planner for text posts on LinkedIn and X. A month grid paints each post day in its series colour, and a week-by-week list says what each post covers and what it still needs, with a button to add it to Google Calendar. It looks like a parchment wall almanac page; also called an editorial or content calendar.">
+<meta name="claude:search" content="A December planner for text posts on LinkedIn and X. A month grid paints each post day in its series colour, and a week-by-week list says what each post covers and what it still needs. It looks like a parchment wall almanac page; also called an editorial or content calendar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
 /* VOICE everyday planner: calm, clear, for Bruno to glance at and remember what goes out when
    IDEA a wall almanac page from Apacheta's world: parchment month, each post day inked in its series colour
-   PICTURE the December month grid, post days filled by series (martes animalitos, miércoles industria, jueves software, viernes justicia)
+   PICTURE the December month grid, post days filled by series (animalitos, industria, software, justicia, cielo); the week of the 14th has one a day
    COLOUR parchment ground, ink; series olive, brick, river teal, plum; ochre focus from the globe
    TYPE Manrope throughout, heavy for the title, the day numbers and topics
    LAYOUT laptop: title and legend over the full-width month, then the week-by-week list; phone: title, compact month of coloured squares, list */
@@ -47,7 +47,7 @@ h2{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
 .weeks{display:grid;gap:28px}
 .week h3{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--soft)}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.row{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:6px 18px;align-items:start;padding:16px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 18px;align-items:start;padding:16px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 .date{display:grid;justify-items:start}
 .date b{font-size:clamp(2rem,3.4vw,2.5rem);font-weight:800;line-height:1;color:var(--c)}
 .date small{font-size:14px;font-weight:700;color:var(--soft)}
@@ -56,6 +56,7 @@ h2{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
 .tag.s{background:var(--c);color:#fff}
 .tag.o{border:1px solid var(--line);color:var(--soft)}
 .tag.st{border:1.5px solid currentColor}
+.st-publicado{color:light-dark(#3f6b2a,#a9cf8a);font-weight:800}
 .st-invest{color:light-dark(#8a5a00,#f0b45a)}
 .st-blog{color:light-dark(#2f5f86,#8fc3e6)}
 .st-listo{color:light-dark(#3f6b2a,#a9cf8a);font-weight:700}
@@ -66,54 +67,48 @@ h2{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
 .row p{margin:0}
 .row .falta{margin-top:6px;font-size:15px;color:var(--soft)}
 .row .falta b{color:var(--ink)}
-.add{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
-.add:hover{border-color:var(--soft)}
-.foot{display:grid;gap:6px;margin:0;color:var(--soft);font-size:15px;max-width:70ch}
-.foot code{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
 .split{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(max-width:720px){.day .k{display:none}.day .t{font-size:13px}}
-@media(max-width:600px){.cal{gap:4px}.day{min-height:52px;padding:6px;border-radius:9px}.day .t,.day .hol,.day .pin{display:none}.today .n::after{content:""}.row{grid-template-columns:3.6em minmax(0,1fr)}.row .act{grid-column:2}}
+@media(max-width:600px){.cal{gap:4px}.day{min-height:52px;padding:6px;border-radius:9px}.day .t,.day .hol,.day .pin{display:none}.today .n::after{content:""}.row{grid-template-columns:3.6em minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
   <section class="band" aria-labelledby="t">
     <h1 id="t">Publicaciones de diciembre</h1>
-    <p class="lede" id="lede">Once posts de texto para LinkedIn y X, del martes 8 a Nochebuena. Los de martes y miércoles llevan su mapa en el blog. Del 25 al 31 no hay publicaciones.</p>
+    <p class="lede" id="lede">Posts de texto para LinkedIn y X. La corzuela salió el 8. El RIGI, el voto electrónico y los presidentes pasaron a la semana del 14, que tiene un post por día de lunes a viernes. El lunes 21 se suma el precio del combustible. Los de Animalitos e Industria argentina llevan su mapa en el blog. Del 25 al 31 no hay publicaciones.</p>
     <ul class="legend" id="legend"></ul>
     <div class="cal" id="cal" role="grid" aria-label="Diciembre 2026"></div>
   </section>
   <section class="band split" aria-labelledby="w">
     <h2 id="w">Semana por semana</h2>
     <div class="weeks" id="weeks"></div>
-    <div class="foot">
-      <p>Cada botón "Agendar" abre el post en Google Calendar como evento de todo el día.</p>
-      <p>Para cargarlos todos de una vez, importá el archivo <code>v0apacheta/docs/communication/posts/calendario-2026-12.ics</code> en Google Calendar (Configuración › Importar y exportar). Trae un aviso a las 9 del día anterior.</p>
-    </div>
   </section>
 </main>
 <script>
 {
   const SERIES = {
-    mar: { name: "Animalitos", day: "Martes", map: "con mapa", c: "var(--mar)" },
-    mie: { name: "Industria argentina", day: "Miércoles", map: "con mapa", c: "var(--mie)" },
-    jue: { name: "Software aplicado", day: "Jueves", map: "sin mapa", c: "var(--jue)" },
-    vie: { name: "Justicia", day: "Viernes", map: "mapa a definir", c: "var(--vie)" },
-    cie: { name: "Cielo", day: "Nochebuena", map: "con la carta del cielo", c: "var(--cie)" },
+    mar: { name: "Animalitos", map: "con mapa", c: "var(--mar)" },
+    mie: { name: "Industria argentina", map: "con mapa", c: "var(--mie)" },
+    jue: { name: "Software aplicado", map: "sin mapa", c: "var(--jue)" },
+    vie: { name: "Justicia", map: "mapa a definir", c: "var(--vie)" },
+    cie: { name: "Cielo", map: "con la carta del cielo", c: "var(--cie)" },
   };
-  const STATUS = { listo: "Listo para publicar", bloglisto: "Blog listo", blog: "Blog en borrador", invest: "Investigando", datos: "Datos listos", nuevo: "Por empezar" };
+  const STATUS = { publicado: "Publicado", listo: "Listo para publicar", bloglisto: "Blog listo", blog: "Blog en borrador", invest: "Investigando", datos: "Datos listos", nuevo: "Por empezar" };
+  // d: the day it goes out; "moved": the day it was planned before. Posts without d wait in "Para reubicar".
   const POSTS = [
-    { d: "2026-12-08", s: "mar", short: "Corzuela", topic: "La corzuela: el venado de las sierras centrales", text: "Qué cuenta la arqueología de las sierras, qué come, sus costumbres, su monte y dónde encontrarla hoy.", st: "listo", falta: "subir el blog (commit y deploy) y publicar. Los textos de LinkedIn, X y WhatsApp están en el plan del post." },
-    { d: "2026-12-09", s: "mie", short: "RIGI", topic: "Los proyectos del RIGI", text: "Los 31 proyectos aprobados, ubicados en el mapa, y qué industrias nuevas se le abren a una pyme, sobre todo autopartista.", st: "blog", falta: "mergear el PR a production y publicar en LinkedIn y X; los textos están en posts/2026-12-09-rigi.md." },
-    { d: "2026-12-10", s: "jue", short: "Voto electrónico", topic: "Voto electrónico y blockchain", text: "Los sistemas que existen, los que usan blockchain y qué pasó con el voto digital en Perú.", st: "invest", falta: "confirmar el caso de Perú y redactar." },
-    { d: "2026-12-11", s: "vie", short: "Presidentes y causas", topic: "Presidentes con causas judiciales", text: "En Latinoamérica y en el resto del mundo.", st: "nuevo", falta: "investigar caso por caso si está condenado, procesado o investigado." },
-    { d: "2026-12-15", s: "mar", short: "Cuis", topic: "El cuis", text: "Quién es y dónde vive.", st: "nuevo", falta: "investigar y armar los puntos del mapa." },
-    { d: "2026-12-16", s: "mie", short: "Pymes", topic: "Dónde se concentran las pymes", text: "Cuántas pymes hay en Argentina y en qué provincias se juntan.", st: "nuevo", falta: "conseguir los datos oficiales por provincia." },
-    { d: "2026-12-17", s: "jue", short: "Cámaras trampa con IA", topic: "Cámaras trampa con IA", text: "Software que reconoce fauna en miles de fotos del monte.", st: "nuevo", falta: "investigar casos reales en Argentina." },
-    { d: "2026-12-18", s: "vie", short: "Lesa humanidad", topic: "Comunidades que denuncian crímenes de lesa humanidad", text: "Afrodescendientes esclavizados en Uruguay y pueblos originarios de Latinoamérica.", st: "nuevo", falta: "investigar las causas y en qué estado están." },
+    { d: "2026-12-08", s: "mar", short: "Corzuela", topic: "La corzuela: el venado de las sierras centrales", text: "Qué cuenta la arqueología de las sierras, qué come, sus costumbres, su monte y dónde encontrarla hoy.", st: "publicado", falta: "" },
+    { d: "2026-12-14", moved: "2026-12-09", s: "mie", short: "RIGI", topic: "Los proyectos del RIGI", text: "Los 31 proyectos aprobados, ubicados en el mapa, y qué industrias nuevas se le abren a una pyme, sobre todo autopartista.", st: "bloglisto", falta: "mergear a production el PR de la rama cuadernito/2026-12-09 (en producción el post sigue oculto), mirar en el monitor si hubo aprobaciones nuevas desde el 8/12, decidir si nombrás a Fundar y al monitor, y publicar. Los textos de LinkedIn y X están en posts/2026-12-09-rigi.md." },
+    { d: "2026-12-15", s: "mar", short: "Cuis", topic: "El cuis", text: "Quién es y dónde vive.", st: "nuevo", falta: "investigar, armar los puntos del mapa y escribir el post del Cuadernito (va en Fauna) y los textos." },
+    { d: "2026-12-16", s: "mie", short: "Pymes", topic: "Dónde se concentran las pymes", text: "Cuántas pymes hay en Argentina y en qué provincias se juntan.", st: "nuevo", falta: "conseguir los datos oficiales por provincia, armar el mapa y escribir el post (va en Economía) y los textos." },
+    { d: "2026-12-17", moved: "2026-12-10", s: "jue", short: "Voto electrónico", topic: "Voto electrónico y blockchain", text: "Los sistemas que existen, los que usan blockchain y qué pasó con el voto digital en Perú.", st: "datos", falta: "elegir uno de los enfoques del plan y escribir el post del Cuadernito (va en Tecnología) y los textos de LinkedIn, X y WhatsApp. La investigación está en posts/2026-12-10-voto-electronico.md." },
+    { d: "2026-12-18", moved: "2026-12-11", s: "vie", short: "Presidentes y causas", topic: "Presidentes con causas judiciales", text: "En Latinoamérica y en el resto del mundo.", st: "nuevo", falta: "investigar caso por caso si está condenado, procesado o investigado." },
+    { d: "2026-12-21", s: "mie", short: "Combustible", topic: "El precio del combustible en el país", text: "Cuánto cuesta cargar nafta y gasoil en cada provincia, y por qué cambia de una a otra.", st: "nuevo", falta: "conseguir los precios oficiales en surtidor por provincia, armar el mapa y escribir el post del Cuadernito (va en Economía) y los textos." },
     { d: "2026-12-22", s: "mar", short: "Algarroba", topic: "La algarroba", text: "El fruto del algarrobo: dónde crece y para qué se usa.", st: "nuevo", falta: "investigar y armar los puntos del mapa." },
     { d: "2026-12-23", s: "mie", short: "Glaciares", topic: "Glaciares: la ley y lo que hoy está protegido", text: "Qué protege la ley de glaciares hoy y qué proyectos la desafían.", st: "nuevo", falta: "ver en qué quedó la reforma de la ley y el inventario de glaciares." },
     { d: "2026-12-24", s: "cie", short: "La Luna", topic: "Por dónde pasa la Luna en Nochebuena", text: "Su recorrido por el cielo esa noche, con la carta del cielo del Cuadernito.", st: "nuevo", falta: "elegir qué contar y escribirlo; la carta del cielo ya está en el blog." },
+    { moved: "2026-12-17", s: "jue", short: "Cámaras trampa con IA", topic: "Cámaras trampa con IA", text: "Software que reconoce fauna en miles de fotos del monte.", st: "nuevo", falta: "elegir un día; investigar casos reales en Argentina." },
+    { moved: "2026-12-18", s: "vie", short: "Lesa humanidad", topic: "Comunidades que denuncian crímenes de lesa humanidad", text: "Afrodescendientes esclavizados en Uruguay y pueblos originarios de Latinoamérica.", st: "nuevo", falta: "elegir un día; investigar las causas y en qué estado están." },
   ];
   const NOTES = { "2026-12-08": "Feriado", "2026-12-24": "Nochebuena", "2026-12-25": "Navidad", "2026-12-31": "Fin de año" };
   const WEEKS = [["Semana del 7 al 13", "2026-12-07", "2026-12-13"], ["Semana del 14 al 20", "2026-12-14", "2026-12-20"], ["Semana del 21 al 27", "2026-12-21", "2026-12-27"]];
@@ -123,13 +118,12 @@ h2{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
   const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const key = (dt) => dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
-  const ymd = (dt) => key(dt).replaceAll("-", "");
   const plus = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
-  const byDay = Object.fromEntries(POSTS.map((p) => [p.d, p]));
+  const byDay = Object.fromEntries(POSTS.filter((p) => p.d).map((p) => [p.d, p]));
   const PIN = '<svg class="pin" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 17.5C3 12.4 1 9.3 1 6.6a6 6 0 0 1 12 0c0 2.7-2 5.8-6 10.9Z" fill="#fff" fill-opacity=".9"/><circle cx="7" cy="6.5" r="2.3" fill="currentColor"/></svg>';
 
   document.getElementById("legend").innerHTML = Object.values(SERIES).map((s) =>
-    `<li><i style="background:${s.c}"></i>${esc(s.day)} · ${esc(s.name)} <span>${esc(s.map)}</span></li>`).join("");
+    `<li><i style="background:${s.c}"></i>${esc(s.name)} <span>${esc(s.map)}</span></li>`).join("");
 
   const today = key(new Date());
   const start = parse("2026-11-30"), cells = [];
@@ -145,32 +139,24 @@ h2{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
   }
   document.getElementById("cal").innerHTML = DOW.map((d) => `<div class="dow" role="columnheader">${d}</div>`).join("") + cells.join("");
 
-  const gcal = (p) => {
-    const s = SERIES[p.s], dt = parse(p.d);
-    const details = `${s.day}: ${s.name} (${s.map}).\n${p.text}\nFalta: ${p.falta}\nLinkedIn y X.`;
-    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-      "&text=" + encodeURIComponent("Post: " + p.topic) +
-      "&dates=" + ymd(dt) + "/" + ymd(plus(dt, 1)) +
-      "&details=" + encodeURIComponent(details) +
-      "&ctz=" + encodeURIComponent("America/Argentina/Cordoba");
-  };
-
-  document.getElementById("weeks").innerHTML = WEEKS.map(([title, from, to]) => {
-    const list = POSTS.filter((p) => p.d >= from && p.d <= to);
-    return `<section class="week"><h3>${esc(title)}</h3><ol class="rows">` + list.map((p) => {
-      const s = SERIES[p.s], dt = parse(p.d), note = NOTES[p.d];
-      return `<li class="row" style="--c:${s.c}">
-        <div class="date"><b>${dt.getDate()}</b><small>${esc(DOW_LONG[dt.getDay()].slice(0, 3))}</small></div>
+  const before = (k) => { const dt = parse(k); return `Antes: ${DOW_LONG[dt.getDay()].slice(0, 3)} ${dt.getDate()}`; };
+  const row = (p) => {
+    const s = SERIES[p.s], note = p.d && NOTES[p.d], dt = p.d && parse(p.d);
+    return `<li class="row" style="--c:${s.c}">
+        <div class="date">${dt ? `<b>${dt.getDate()}</b><small>${esc(DOW_LONG[dt.getDay()].slice(0, 3))}</small>` : `<b>?</b><small>sin día</small>`}</div>
         <div>
-          <div class="tags"><span class="tag s">${esc(s.name)}</span><span class="tag o">${esc(s.map)}</span><span class="tag st st-${p.st}">${esc(STATUS[p.st])}</span>${note ? `<span class="tag o">${esc(note)}</span>` : ""}</div>
+          <div class="tags"><span class="tag s">${esc(s.name)}</span><span class="tag o">${esc(s.map)}</span><span class="tag st st-${p.st}">${esc(STATUS[p.st])}</span>${p.moved ? `<span class="tag o">${esc(before(p.moved))}</span>` : ""}${note ? `<span class="tag o">${esc(note)}</span>` : ""}</div>
           <h4>${esc(p.topic)}</h4>
           <p>${esc(p.text)}</p>
-          <p class="falta"><b>Falta:</b> ${esc(p.falta)}</p>
+          ${p.falta ? `<p class="falta"><b>Falta:</b> ${esc(p.falta)}</p>` : ""}
         </div>
-        <div class="act"><a class="add" href="${esc(gcal(p))}" target="_blank" rel="noopener">Agendar</a></div>
       </li>`;
-    }).join("") + `</ol></section>`;
-  }).join("");
+  };
+  const pending = POSTS.filter((p) => !p.d);
+  document.getElementById("weeks").innerHTML = WEEKS.map(([title, from, to]) => {
+    const list = POSTS.filter((p) => p.d && p.d >= from && p.d <= to);
+    return `<section class="week"><h3>${esc(title)}</h3><ol class="rows">` + list.map(row).join("") + `</ol></section>`;
+  }).join("") + (pending.length ? `<section class="week"><h3>Para reubicar</h3><ol class="rows">` + pending.map(row).join("") + `</ol></section>` : "");
 }
 </script>
 </body>

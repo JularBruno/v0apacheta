@@ -1,5 +1,7 @@
 # The fork — "El vado" (draft v2, 2026-10-25)
 
+> **Superseded on 2026-12-16 by [map-steps.md](map-steps.md).** Kept as history (D2). Stage names changed: El vado is now La cuesta del perro and La aguada is La vertiente.
+
 How the trail splits for people with debts, what each side does, how they come back together, and
 what the map has to show. Same step model as [map-ch1-ch2.md](map-ch1-ch2.md): lesson, real action
 in the app, signal, when to change course. What the app and API need for it is in

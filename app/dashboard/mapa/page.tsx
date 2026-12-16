@@ -1,90 +1,58 @@
 "use client"
 
-import TrailMap, { type TrailMapStep } from "@/components/map-camino/trail-map"
-import mapContext from "./map-context.json"
+import TrailMap, { type MapNode } from "@/components/map-camino/trail-map"
 import { useProfile } from "@/lib/hooks/use-profile"
-import { resolveMapLevel } from "@/lib/hooks/use-update-map-level"
+import { FORK } from "@/lib/trail/chapters"
+import { MAP_LAYOUT, QUESTION, STEPS, type StepKind } from "@/lib/trail/map-route"
 
-type Status = TrailMapStep["status"]
-
-const EXTRA_BY_ID: Partial<
-	Record<
-		string,
-		{
-			validationButton?: string
-			validationFallback?: string
-			customComponent?: "notification-button"
-		}
-	>
-> = {
-	"1.0": { customComponent: "notification-button", validationFallback: "Continuar" },
-	"stage-2": { validationButton: "Continuar" },
-	"3.2": { validationFallback: "No tengo deudas, continuar" },
-	"3.4": { validationFallback: "Liquidé todas mis deudas" },
-	"5.1": { validationFallback: "No planeo emprender ahora, continuar" },
-}
+/** Actions and loops closed get the bigger cairns. */
+const BIG: StepKind[] = ["hacer", "cierre"]
 
 /**
- * Flatten map-context.json into an ordered node list (stage headers included —
- * they're part of the unlock sequence) and derive each node's status from the
- * user's current mapLevel: before → completed, at → unlocked, after → locked.
+ * Every node of the map by id: each stage's header (the landing's chapter: place, phrase and
+ * copy), the question at the fork, and the steps from map-context.json (map-steps.md). Where each
+ * one sits, and the user's progress, come from `lib/trail/map-route.ts`.
  */
-function buildMapSteps(currentMapLevel: string): TrailMapStep[] {
-	type Raw = { id: string; data: Omit<TrailMapStep, "status"> }
-	const raw: Raw[] = []
+function buildNodes(): Record<string, MapNode> {
+	const nodes: Record<string, MapNode> = {}
 
-	mapContext.stages.forEach((stage) => {
-		const stageExtra = EXTRA_BY_ID[stage.id] ?? {}
-		raw.push({
-			id: stage.id,
-			data: {
-				id: stage.id,
-				level: "—",
-				title: stage.chapter.replace(/^Capítulo \d+:\s*/, ""),
-				description: stage.tagline,
-				longDescription: stage.principle,
-				teachingConcepts: [],
-				validationButton: stageExtra.validationButton,
-				validationFallback: stageExtra.validationFallback,
-				type: "chapter",
-			},
-		})
+	for (const { chapter, note } of [...MAP_LAYOUT.before, MAP_LAYOUT.fork.A, MAP_LAYOUT.fork.B, ...MAP_LAYOUT.after]) {
+		nodes[chapter.id] = {
+			id: chapter.id,
+			title: chapter.place,
+			lead: chapter.title,
+			body: [chapter.tagline, chapter.desc, note].filter(Boolean).join("\n\n"),
+			type: "chapter",
+		}
+	}
 
-		stage.steps.forEach((step) => {
-			const extra = EXTRA_BY_ID[step.stepId] ?? {}
-			const v = step.validation as { button?: string } | undefined
+	nodes[QUESTION] = {
+		id: QUESTION,
+		title: FORK.question,
+		lead: "El camino sigue según lo que cargaste en Patrimonio.",
+		type: "question",
+	}
 
-			raw.push({
-				id: step.stepId,
-				data: {
-					id: step.stepId,
-					level: step.stepId,
-					title: step.title,
-					description: step.description,
-					longDescription: step.longDescription,
-					appInstruction: step.appInstruction ?? undefined,
-					teachingConcepts: (step as { teachingConcepts?: string[] }).teachingConcepts ?? [],
-					validationButton: extra.customComponent ? undefined : (v?.button ?? "Continuar"),
-					validationFallback: extra.validationFallback,
-					customComponent: extra.customComponent,
-					contentComponent: (step as { component?: string }).component,
-					type: step.type as TrailMapStep["type"],
-				},
-			})
-		})
-	})
+	for (const step of Object.values(STEPS)) {
+		nodes[step.id] = {
+			id: step.id,
+			number: step.id,
+			title: step.title,
+			lead: step.action,
+			body: step.lesson,
+			ifStuck: step.ifStuck,
+			tools: step.tools,
+			kind: step.kind,
+			confirm: step.confirm,
+			component: step.component,
+			type: BIG.includes(step.kind) ? "major" : "minor",
+		}
+	}
 
-	const unlockedIdx = raw.findIndex((r) => r.id === currentMapLevel)
-
-	return raw.map((r, i) => {
-		let status: Status
-		if (unlockedIdx === -1) status = i === 0 ? "unlocked" : "locked"
-		else if (i < unlockedIdx) status = "completed"
-		else if (i === unlockedIdx) status = "unlocked"
-		else status = "locked"
-		return { ...r.data, status }
-	})
+	return nodes
 }
+
+const NODES = buildNodes()
 
 export default function MapaPage() {
 	const { data: user, isLoading } = useProfile()
@@ -97,6 +65,12 @@ export default function MapaPage() {
 		)
 	}
 
-	const mapLevel = resolveMapLevel(user?.mapLevel)
-	return <TrailMap steps={buildMapSteps(mapLevel)} />
+	return (
+		<TrailMap
+			nodes={NODES}
+			initialLevel={user?.mapLevel ?? null}
+			initialRoute={user?.mapRoute ?? null}
+			initialVersion={user?.mapVersion ?? null}
+		/>
+	)
 }

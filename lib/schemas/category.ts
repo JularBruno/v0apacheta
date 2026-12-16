@@ -11,6 +11,8 @@ export type Category = {
 	color: string;
 	icon: string;
 	type: TxType;
+	/** expense categories: where they sit in the stone budget ("Lo que no se negocia" / "El resto"); null reads as flexible */
+	budgetGroup?: 'fixed' | 'flexible' | null;
 	updatedAt?: string;
 	deletedAt?: string;
 };
@@ -19,7 +21,9 @@ export type Category = {
 export type CategoryBudget = Category & {
 	createdAt: string;
 	budget: number,
-	totalExpenses: number
+	totalExpenses: number,
+	/** transfers' categories, created at signup; hidden from pickers */
+	isSystem?: boolean
 };
 
 /**

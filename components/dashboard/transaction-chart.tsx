@@ -16,11 +16,12 @@ export default function TransactionChart() {
 
 	const [hoveredCategory, setHoveredCategory] = useState<string | null>(null)
 
-	const expenses = budgetedCats.filter((t) => t.type === TxType.EXPENSE)
-	const incomeTotalAllCats = budgetedCats.filter((t) => t.type === TxType.INCOME).reduce((sum, t) => sum + t.totalExpenses, 0)
+	// transfers (system categories) move money between your own things: they aren't spending
+	const expenses = budgetedCats.filter((t) => t.type === TxType.EXPENSE && !t.isSystem)
+	const incomeTotalAllCats = budgetedCats.filter((t) => t.type === TxType.INCOME && !t.isSystem).reduce((sum, t) => sum + t.totalExpenses, 0)
 	const totalExpensesAllCats = expenses.reduce((sum, t) => sum + t.totalExpenses, 0)
 
-	const segments = budgetedCats
+	const segments = expenses
 		.filter(cat => cat.totalExpenses > 0)
 		.map(cat => {
 			const percentage = (cat.totalExpenses / totalExpensesAllCats) * 100

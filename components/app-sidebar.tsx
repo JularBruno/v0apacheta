@@ -1,6 +1,6 @@
 
 import type * as React from "react"
-import { Home, Settings, HelpCircle, PiggyBank, Heart, Split, FileSpreadsheet, DollarSign, Map, History, Package, Wallet, LogOut, Bot, BookOpen, ExternalLink } from "lucide-react" // Added Map, History, Package
+import { Home, Settings, HelpCircle, PiggyBank, Heart, Split, FileSpreadsheet, DollarSign, Map, History, Package, Wallet, LogOut, Bot, BookOpen, ExternalLink, Flame } from "lucide-react" // Added Map, History, Package
 import { usePathname } from "next/navigation"
 import { useTransition } from 'react';
 
@@ -19,6 +19,12 @@ import { useLogout } from "@/lib/hooks/use-logout";
 
 // Menu items for the sidebar
 const mainMenuItems = [
+	{
+		// the first page after logging in
+		title: "Fogón",
+		url: "/dashboard/fogon",
+		icon: Flame,
+	},
 	{
 		title: "Mapa",
 		url: "/dashboard/mapa",

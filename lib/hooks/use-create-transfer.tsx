@@ -14,6 +14,8 @@ export function useCreateTransfer() {
 				queryClient.invalidateQueries({ queryKey: ['user-movements'] }),
 				queryClient.invalidateQueries({ queryKey: ['financial-elements-patrimony'] }),
 				queryClient.invalidateQueries({ queryKey: ['user-profile'] }),
+				// the stone budget counts what went to the reserve, and what left to other assets
+				queryClient.invalidateQueries({ queryKey: ['budget-month'] }),
 			];
 
 			// useFinancialElementById caches each asset's own movement history under its

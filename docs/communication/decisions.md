@@ -2,6 +2,14 @@
 
 Newest first. This file overrides every other file in `docs/communication/`.
 
+## 2026-12-14
+
+| # | Decision | Effect |
+|---|---|---|
+| D23 | **The landing tells the trail as a walk, with the fork drawn.** Bruno's new places and titles (El estacionamiento / El pegue … La cumbre / Banquito IGM) replace the D13 names on the landing. Titles may tell the walk; they no longer have to state the action. Cards with a figure name its source. | Applied to `lib/trail/chapters.ts` and `components/camino/` (not committed). The app map (`map-context.json`), step docs and `trail-naming.md` still to be realigned. |
+| D24 | *(proposed, not confirmed by Bruno)* **The map is replanned for the new trail (2026-12-16).** Stage 1 (Casas nuevas) is install, avisos, bring last month, write things down, income, and the stone budget; D14 still holds (the first budget is in chapter 1). **The person answers "¿Tenés deudas?"** after the first budget; it decides the route and replaces D18's "con deudas = a recorded pasivo" (B.1 is the step that records debts). Sendero Norte starts by recording assets (dollars, other accounts, investments). La vertiente's 3.0 is a review plus choosing the colchón and creating the savings pile; 3.4 teaches saving techniques. Stage 4 centers on inflation eroding idle money and the snowball effect. Stage 5 ends with a donation request, once, at the end, never blocking. | Written in [map-steps.md](map-steps.md), which replaces `map-ch1-ch2.md` and `map-bifurcation.md`. D20: donations return as an option in 5.5. Open items in "Pendientes" there. |
+| D25 | *(proposed, not confirmed by Bruno)* **Casas nuevas is chapter 1**, with the phrase "Punto de no retorno". **The Reserva that every stone budget already has is the colchón's savings pile**; the person picks its destination asset in 3.0. **Stage 4 invests 25% of what you save** (4.3) and keeps the 25/25 principle. The portfolio goes next to the donation in 5.5. | `map-steps.md` updated. Open: the day-0 photo, the order of B.7 and B.8. |
+
 ## 2026-12-05
 
 | # | Decision | Effect |

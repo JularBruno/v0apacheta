@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
 		name: 'Apacheta',
 		short_name: 'Apacheta',
 		description: 'Tu guía financiera personal',
-		start_url: '/dashboard/mapa',
+		start_url: '/dashboard/fogon',
 		display: 'standalone',
 		background_color: '#f6f8f8', // --background in globals.css; the launcher icons sit on it too
 		theme_color: '#ffffff',

@@ -56,3 +56,12 @@ export const movementSchema = z.object({
 
 
 export type MovementFormData = z.infer<typeof movementSchema>;
+
+/** `GET /movement/monthly?year=`: a year of expenses summed per UTC month (1 = January) and category. */
+export type MonthlyExpenses = {
+	year: number;
+	/** every category that has a row in `months`, deleted ones too */
+	categories: Array<{ id: string; name: string; color: string; icon: string; deletedAt: string | null }>;
+	/** one row per month and category with expenses; months with nothing are absent */
+	months: Array<{ month: number; categoryId: string | null; total: number }>;
+};
