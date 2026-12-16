@@ -1,4 +1,4 @@
-import { SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box } from "../globo-model"
+import { DOT_RADIUS, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box } from "../globo-model"
 
 describe("decodeRing", () => {
 	it("reads the first point as absolute and the rest as differences, and closes the ring", () => {
@@ -103,6 +103,12 @@ describe("pinBox", () => {
 		expect(big[3]).toBe(53)
 	})
 
+	it("covers a dot centred on its spot, and grows with its size", () => {
+		expect(pinBox({ icon: "dot" }, 100, 50)).toEqual([100 - DOT_RADIUS, 50 - DOT_RADIUS, 100 + DOT_RADIUS, 50 + DOT_RADIUS])
+		const big = pinBox({ icon: "dot", size: 2 }, 100, 50)
+		expect(big[2] - big[0]).toBeCloseTo(4 * DOT_RADIUS)
+	})
+
 	it("covers a symbol centred on its spot", () => {
 		expect(pinBox({ icon: "gear" }, 100, 50)).toEqual([100 - SYMBOL_RADIUS, 50 - SYMBOL_RADIUS, 100 + SYMBOL_RADIUS, 50 + SYMBOL_RADIUS])
 	})
@@ -113,6 +119,7 @@ describe("symbols", () => {
 		expect(isSymbol("oil")).toBe(true)
 		expect(isSymbol("corzuela")).toBe(false)
 		expect(isSymbol("cuis")).toBe(false)
+		expect(isSymbol("dot")).toBe(false)
 		expect(isSymbol(undefined)).toBe(false)
 	})
 

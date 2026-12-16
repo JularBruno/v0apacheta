@@ -11,7 +11,7 @@
 import { geoArea, geoDistance, geoGraticule, geoOrthographic, geoPath } from "d3-geo"
 import type { Feature, MultiLineString, MultiPolygon } from "geojson"
 
-import { CORZUELA_PATH, CUIS_EYE, CUIS_PATH, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
+import { CORZUELA_PATH, CUIS_EYE, CUIS_PATH, DOT_RADIUS, SYMBOLS, SYMBOL_RADIUS, clampCenter, decodeLine, decodeRing, ease, fitView, isSymbol, pinBox, placeLabel, spreadMarks, twoLines, type Box, type Center, type EncodedPolygon, type GloboData, type GloboPin } from "./globo-model"
 
 /** The globe's radius, in heights of the window: bigger is closer. */
 const ZOOM = 1.85
@@ -111,7 +111,36 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 	const labelG = el("g", { "aria-hidden": "true" }, svg)
 	// lines from a symbol that had to move back to its spot, under the pins
 	const leaderG = el("g", { "aria-hidden": "true" }, svg)
+	// "dot" pins: made once for each list of pins and only moved on each frame, since a map can hold
+	// hundreds of them; hidden from screen readers, as the post keeps the same data in a table
+	const dotG = el("g", { "aria-hidden": "true" }, svg)
 	const pinG = el("g", {}, svg)
+	let dotSource: GloboPin[] | null = null
+	let dots: Array<{ p: GloboPin; c: Element }> = []
+	function placeDots(all: GloboPin[]) {
+		if (all !== dotSource) {
+			dotSource = all
+			dotG.replaceChildren()
+			dots = all
+				.filter((p) => p.icon === "dot")
+				.map((p) => {
+					const c = el("circle", { class: css.dot, r: (DOT_RADIUS * (p.size ?? 1)).toFixed(1), fill: p.color ?? "#8b3a2a" }, dotG)
+					// hovering a dot shows its label
+					el("title", {}, c).textContent = p.label
+					return { p, c }
+				})
+		}
+		for (const { p, c } of dots) {
+			if (!facing(p.lng, p.lat)) {
+				c.setAttribute("visibility", "hidden")
+				continue
+			}
+			const [x, y] = at(p.lng, p.lat)
+			c.setAttribute("cx", x.toFixed(1))
+			c.setAttribute("cy", y.toFixed(1))
+			c.removeAttribute("visibility")
+		}
+	}
 
 	function paintMap() {
 		if (!ctx || !paint) return
@@ -193,8 +222,11 @@ export function mountGlobe(root: HTMLElement, canvas: HTMLCanvasElement, svg: SV
 		projection.rotate([-center.lon, -center.lat])
 		paintMap()
 
-		// pins take their spots first; names go where they fit, the rest stay hidden
-		const pins = getPins().filter((p) => facing(p.lng, p.lat))
+		// dots go anywhere and leave the names their room; the other pins take their spots first,
+		// names go where they fit, the rest stay hidden
+		const all = getPins()
+		placeDots(all)
+		const pins = all.filter((p) => p.icon !== "dot" && facing(p.lng, p.lat))
 		const spots = pins.map((p) => at(p.lng, p.lat))
 		// symbols that would touch move apart (more on a small screen), so each one and its number show whole
 		const symbolAt = pins.flatMap((p, i) => (isSymbol(p.icon) ? [i] : []))
