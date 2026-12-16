@@ -11,6 +11,4 @@ export const meta: ContentMeta = {
 	category: "economia",
 	tags: ["pymes", "empresas", "provincias", "impuestos", "ingresos brutos", "coparticipación", "crédito", "mapa", "economía"],
 	pinnedRelated: ["proyectos-del-rigi"],
-	// a first look for Bruno, to decide what the post says: not listed until he does
-	hidden: true,
 }
