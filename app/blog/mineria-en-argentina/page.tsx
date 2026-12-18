@@ -25,7 +25,6 @@ const INVECQ_48: SeoSource = { name: "LM Neuquén: exportaciones mineras y la br
 const seo: ContentSeo = {
 	summary:
 		"Argentina comparte la cordillera con Chile, pero en 2025 Chile exportó US$ 63.253 millones en minería y Argentina US$ 6.037 millones. Tenemos casi el 19 % de los recursos de litio del mundo y no producimos cobre desde 2018. La reforma de la Ley de Glaciares, el RIGI y proyectos como Vicuña, Los Azules y Taca Taca pueden cambiar esa foto, con control ambiental.",
-	// pending: the closing (ask what you think, with the link to the social networks), "Cómo lo armé" and the FAQ
 	sources: [
 		MCH,
 		EXPO_AR,
@@ -560,10 +559,10 @@ export default function MineriaEnArgentinaPage() {
 					credit="Foto: kevin.j (CC BY-SA 2.0), vía Wikimedia Commons"
 					creditUrl={commons("TolarGrandeSalta.jpg")}
 				/>
-				<p>
+				<blockquote className="my-4 border-l-4 border-primary py-1 pl-5 text-xl font-semibold leading-snug text-foreground sm:text-2xl">
 					Proteger el ambiente es una obligación y una responsabilidad de todos los argentinos. Pero usar el ambiente como excusa
 					para condenar al subdesarrollo a regiones enteras es una decisión que Argentina no se puede permitir más.
-				</p>
+				</blockquote>
 			</Section>
 		</ContentShell>
 	)

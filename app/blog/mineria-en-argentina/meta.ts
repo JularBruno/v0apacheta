@@ -12,6 +12,4 @@ export const meta: ContentMeta = {
 	category: "economia",
 	tags: ["minería", "cobre", "litio", "Chile", "Ley de Glaciares", "RIGI", "agua"],
 	pinnedRelated: ["proyectos-del-rigi", "donde-estan-las-pymes"],
-	// a draft for Bruno to review: noindex and out of the Cuadernito until it is ready
-	hidden: true,
 }
