@@ -12,6 +12,7 @@ import { meta as proyectosDelRigi } from "@/app/blog/proyectos-del-rigi/meta"
 import { meta as elCuis } from "@/app/blog/el-cuis/meta"
 import { meta as precioCombustible } from "@/app/blog/precio-combustible/meta"
 import { meta as dondeEstanLasPymes } from "@/app/blog/donde-estan-las-pymes/meta"
+import { meta as mineriaEnArgentina } from "@/app/blog/mineria-en-argentina/meta"
 // [registry:imports] one import line per post/tool, appended by the generator
 
 export const entries: ContentMeta[] = [
@@ -26,6 +27,7 @@ export const entries: ContentMeta[] = [
 	elCuis,
 	precioCombustible,
 	dondeEstanLasPymes,
+	mineriaEnArgentina,
 	// [registry:entries]
 ]
 
