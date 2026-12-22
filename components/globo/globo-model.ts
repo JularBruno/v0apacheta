@@ -47,7 +47,7 @@ export const CORZUELA_PATH =
 	"M-3.6 -7L-2.7 -7L-3 -0.2L-3.9 -0.2Z"
 
 /** A symbol for the kind of place a pin marks, big enough to hold a two-digit mark. */
-export type GloboSymbol = "oil" | "mine" | "battery" | "sun" | "gear"
+export type GloboSymbol = "oil" | "mine" | "battery" | "sun" | "gear" | "tree"
 
 export type SymbolShape = {
 	/** the outline, centred on (0, 0), about 28 units across */
@@ -89,6 +89,8 @@ export const SYMBOLS: Record<GloboSymbol, SymbolShape> = {
 	},
 	// a gear with eight teeth, for industry
 	gear: { d: `M${range8.flatMap((c) => [polar(10.6, c - 14), polar(13.6, c - 8), polar(13.6, c + 8), polar(10.6, c + 14)]).join("L")}Z`, mark: [0, 3.8] },
+	// a pine with two tiers on a short trunk, for a natural place
+	tree: { d: "M0 -14L9.5 -2.5L5 -2.5L12.5 7.5L2.4 7.5L2.4 12L-2.4 12L-2.4 7.5L-12.5 7.5L-5 -2.5L-9.5 -2.5Z", mark: [0, 5.6] },
 }
 
 /** a "dot" pin's radius at size 1, in pixels */
