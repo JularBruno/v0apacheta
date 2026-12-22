@@ -85,16 +85,16 @@ const seo: ContentSeo = {
 
 const sections = [
 	{ id: "siete-bosques", label: "Los siete bosques del país" },
-	{ id: "pehuen", label: "Pehuén" },
-	{ id: "alerce", label: "Alerce" },
-	{ id: "arrayan", label: "Arrayán" },
-	{ id: "palo-rosa", label: "Palo rosa" },
-	{ id: "lapacho-rosado", label: "Lapacho rosado" },
-	{ id: "tipa", label: "Tipa" },
-	{ id: "quebracho-colorado", label: "Quebracho colorado chaqueño" },
-	{ id: "calden", label: "Caldén" },
-	{ id: "algarrobo-dulce", label: "Algarrobo dulce" },
-	{ id: "ceibo", label: "Ceibo" },
+	{ id: "pehuen", label: "10. Pehuén" },
+	{ id: "alerce", label: "9. Alerce" },
+	{ id: "arrayan", label: "8. Arrayán" },
+	{ id: "palo-rosa", label: "7. Palo rosa" },
+	{ id: "lapacho-rosado", label: "6. Lapacho rosado" },
+	{ id: "tipa", label: "5. Tipa" },
+	{ id: "quebracho-colorado", label: "4. Quebracho colorado chaqueño" },
+	{ id: "calden", label: "3. Caldén" },
+	{ id: "algarrobo-dulce", label: "2. Algarrobo dulce" },
+	{ id: "ceibo", label: "1. Ceibo" },
 	{ id: "donde-verlos", label: "Dónde verlos" },
 ]
 
@@ -127,7 +127,8 @@ const TREES: Tree[] = [
 	{ name: "Ceibo", region: "delta", where: "Delta del Paraná, en Entre Ríos", look: "Flores rojas en primavera y verano", lat: -33.6, lng: -58.85 },
 ]
 
-const NUMBERED = TREES.map((t, i) => ({ ...t, n: i + 1 }))
+// a countdown: the first tree on the page is number 10 and the last one is number 1
+const NUMBERED = TREES.map((t, i) => ({ ...t, n: TREES.length - i }))
 
 const PINS: GloboPin[] = NUMBERED.map((t) => ({
 	lat: t.lat,
@@ -273,7 +274,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 		<ContentShell meta={meta} seo={seo}>
 			<Photo photo={PHOTOS.pehuen} priority />
 			<Summary text={seo.summary} />
-			<Toc items={sections} />
+			<Toc items={sections} numbered={false} />
 
 			<Section id="siete-bosques" heading="Los siete bosques del país">
 				<p>
@@ -284,8 +285,8 @@ export default function ArbolesNativosDeArgentinaPage() {
 					<strong>Delta e islas del Paraná</strong>.
 				</p>
 				<p>
-					Elegimos diez árboles, al menos uno por región, y los ubicamos donde se los puede ver. El color dice la región y el número, el
-					puesto en la lista. Pasá el mouse por uno para ver cuál es.
+					Elegimos diez árboles, al menos uno por región, y los ubicamos donde se los puede ver. Van en cuenta regresiva, del 10 al 1.
+					El color dice la región y el número, el puesto en el top. Pasá el mouse por uno para ver cuál es.
 				</p>
 				<Globo
 					pins={PINS}
@@ -302,7 +303,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</ul>
 			</Section>
 
-			<Section id="pehuen" heading="1. Pehuén: el árbol de los piñones">
+			<Section id="pehuen" heading="10. Pehuén: el árbol de los piñones">
 				<p>
 					El <strong>pehuén</strong> o araucaria (<em>Araucaria araucana</em>) es el árbol más reconocible de la Patagonia: tronco recto,
 					ramas que salen en ronda y una copa en forma de paraguas. Sus hojas son duras, gruesas y terminan en punta, así que mejor no
@@ -323,7 +324,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="alerce" heading="2. Alerce: el abuelo del bosque">
+			<Section id="alerce" heading="9. Alerce: el abuelo del bosque">
 				<p>
 					El <strong>alerce</strong> (<em>Fitzroya cupressoides</em>) es un gigante de los bosques húmedos de la cordillera, con un tronco
 					enorme y una corteza que se desprende en tiras largas. Es uno de los árboles que más años viven en el mundo: en Argentina hay
@@ -336,7 +337,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="arrayan" heading="3. Arrayán: el del tronco color canela">
+			<Section id="arrayan" heading="8. Arrayán: el del tronco color canela">
 				<p>
 					El <strong>arrayán</strong> (<em>Luma apiculata</em>) se reconoce al toque: su tronco es liso, de color naranja rojizo, y la
 					corteza se le va pelando y deja manchas blancuzcas. El nombre de la península de Quetrihué
@@ -350,7 +351,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="palo-rosa" heading="4. Palo rosa: el gigante de la selva">
+			<Section id="palo-rosa" heading="7. Palo rosa: el gigante de la selva">
 				<p>
 					En la selva de Misiones, el <strong>palo rosa</strong> (<em>Aspidosperma polyneuron</em>) es de los árboles más altos: su copa
 					sobresale por encima del resto del bosque. Es primo del quebracho blanco del monte cordobés: los dos son del mismo género,{" "}
@@ -364,7 +365,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="lapacho-rosado" heading="5. Lapacho rosado: el que florece sin hojas">
+			<Section id="lapacho-rosado" heading="6. Lapacho rosado: el que florece sin hojas">
 				<p>
 					El <strong>lapacho rosado</strong> (<em>Handroanthus impetiginosus</em>) es el lapacho más difundido del país. Su truco: a fin
 					del invierno, antes de que le salgan las hojas nuevas, se cubre entero de flores rosadas. Por eso se lo
@@ -377,7 +378,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="tipa" heading="6. Tipa: la que «llueve» en diciembre">
+			<Section id="tipa" heading="5. Tipa: la que «llueve» en diciembre">
 				<p>
 					La <strong>tipa</strong> (<em>Tipuana tipu</em>) es nativa de las yungas de Tucumán, Salta y Jujuy, pero seguro la viste en la
 					ciudad: es muy común en las veredas de Buenos Aires y de otras ciudades. Tiene copa ancha y, en primavera y verano, flores amarillo anaranjado
@@ -391,7 +392,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="quebracho-colorado" heading="7. Quebracho colorado chaqueño: el árbol forestal nacional">
+			<Section id="quebracho-colorado" heading="4. Quebracho colorado chaqueño: el árbol forestal nacional">
 				<p>
 					El <strong>quebracho colorado chaqueño</strong> (<em>Schinopsis balansae</em>) es el Árbol Forestal Nacional desde un decreto
 					de 1956. Su madera es durísima y rojiza, y de ella se saca el tanino, que se usa para curtir cueros. Por eso se taló tanto en el
@@ -405,7 +406,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="calden" heading="8. Caldén: el árbol de La Pampa">
+			<Section id="calden" heading="3. Caldén: el árbol de La Pampa">
 				<p>
 					El <strong>caldén</strong> (<em>Neltuma caldenia</em>) es pariente de los algarrobos y tiene una copa redonda y ancha, como un
 					paraguas, que da mucha sombra en el campo. El bosque de caldén, el caldenal, solo existe en Argentina, y la mayor parte está en
@@ -418,7 +419,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="algarrobo-dulce" heading="9. Algarrobo dulce: el árbol del monte">
+			<Section id="algarrobo-dulce" heading="2. Algarrobo dulce: el árbol del monte">
 				<p>
 					El <strong>algarrobo dulce</strong> (<em>Neltuma flexuosa</em>) es el árbol de las tierras secas al este de la cordillera, por
 					ejemplo en Mendoza y San Juan. Como sus primos, el algarrobo blanco y el negro, da vainas dulces, y en invierno pierde las hojas.
@@ -432,7 +433,7 @@ export default function ArbolesNativosDeArgentinaPage() {
 				</p>
 			</Section>
 
-			<Section id="ceibo" heading="10. Ceibo: la flor nacional">
+			<Section id="ceibo" heading="1. Ceibo: la flor nacional">
 				<p>
 					El <strong>ceibo</strong> (<em>Erythrina crista-galli</em>) crece a la orilla de los ríos Paraná y Uruguay, en Entre Ríos, Santa
 					Fe y el noreste de Buenos Aires, y en las islas del delta. En primavera y verano se llena de flores rojas.
