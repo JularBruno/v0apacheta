@@ -11,6 +11,4 @@ export const meta: ContentMeta = {
 	cover: "/blog/arboles-nativos-de-argentina/portada-arboles-argentina.jpg",
 	tags: ["árboles nativos", "Argentina", "pehuén", "alerce", "quebracho colorado", "ceibo", "regiones forestales", "flora"],
 	pinnedRelated: ["arboles-nativos-del-monte-cordobes", "el-cuis"],
-	// a first look for Bruno: not listed until he says so
-	hidden: true,
 }

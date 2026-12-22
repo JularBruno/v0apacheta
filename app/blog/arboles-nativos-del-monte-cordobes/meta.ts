@@ -11,6 +11,4 @@ export const meta: ContentMeta = {
 	cover: "/blog/arboles-nativos-del-monte-cordobes/portada-arboles.jpg",
 	tags: ["árboles nativos", "Córdoba", "algarrobo", "quebracho blanco", "mistol", "monte", "flora"],
 	pinnedRelated: ["el-cuis", "la-corzuela"],
-	// a first look for Bruno: not listed until he says so
-	hidden: true,
 }

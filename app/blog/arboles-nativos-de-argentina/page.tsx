@@ -161,6 +161,22 @@ const PHOTOS = {
 		obs: 37681453,
 		height: 768,
 	},
+	pehuenHojas: {
+		file: "pehuen-hojas",
+		alt: "Ramas de pehuén vistas desde abajo, cubiertas de hojas verdes, duras y puntiagudas, superpuestas como escamas",
+		caption: "Las hojas duras y puntiagudas del pehuén, en el departamento Picunches, Neuquén",
+		credit: "Foto: Morten Ross (CC BY), vía iNaturalist",
+		obs: 332996563,
+		height: 682,
+	},
+	pehuenPinones: {
+		file: "pehuen-pina",
+		alt: "Un plantín de pehuén, una rosetita de hojas verdes y punzantes, entre piñones caídos y un cono alargado marrón, sobre suelo volcánico",
+		caption: "Un pehuén recién nacido entre piñones caídos, cerca del volcán Batea Mahuida, Neuquén",
+		credit: "Foto: Lauu (CC BY), vía iNaturalist",
+		obs: 106442808,
+		height: 678,
+	},
 	alerce: {
 		file: "alerce-los-alerces",
 		alt: "El tronco enorme de un alerce visto desde abajo, con la corteza en tiras largas y ramas cubiertas de plantas",
@@ -293,9 +309,14 @@ export default function ArbolesNativosDeArgentinaPage() {
 					tocarlas. Solo crece en el noroeste de la Patagonia y en Chile: en Neuquén, en la cordillera del centro y del norte, entre los
 					900 y los 1.800 metros de altura.
 				</p>
+				<Photo photo={PHOTOS.pehuenHojas} />
 				<p>
 					Crece muy despacio y puede pasar los 1.000 años. Su semilla es el piñón, que fue un alimento central para los pehuenches, «la
-					gente del pehuén»: lo comían hervido o tostado, y también hacían harina para pan. Hoy la Lista Roja de la UICN lo clasifica en
+					gente del pehuén»: lo comían hervido o tostado, y también hacían harina para pan.
+				</p>
+				<Photo photo={PHOTOS.pehuenPinones} />
+				<p>
+					Hoy la Lista Roja de la UICN lo clasifica en
 					peligro de extinción. En el norte del Parque Nacional Lanín, alrededor de los lagos Ñorquinco, Ruca Choroy y Quillén, hay
 					bosques de pehuén, y las comunidades mapuches de la zona trabajan con el parque para volver a plantar los que se quemaron en un
 					incendio de 2013.
