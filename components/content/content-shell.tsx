@@ -23,6 +23,8 @@ interface ContentShellProps {
 	children: ReactNode
 	/** posts only: blocks that go after the portfolio card, before the sources (for example the FAQ), when the post wants the card right after its closing */
 	afterPortfolio?: ReactNode
+	/** posts only: one big piece that spans the whole width of the page, between the bar and the title (an interactive figure, with no headings in it) */
+	hero?: ReactNode
 }
 
 /**
@@ -32,7 +34,7 @@ interface ContentShellProps {
  * The page body (children) is free-form.
  * Invalid meta/seo throws, which fails the static build.
  */
-export default function ContentShell({ meta, seo, children, afterPortfolio }: ContentShellProps) {
+export default function ContentShell({ meta, seo, children, afterPortfolio, hero }: ContentShellProps) {
 	parseMeta(meta)
 	parseSeo(seo)
 	const related = getRelated(entries, meta.slug)
@@ -42,6 +44,7 @@ export default function ContentShell({ meta, seo, children, afterPortfolio }: Co
 		<div className="min-h-screen bg-background">
 			{/* posts get the Cuadernito's own bar (back to the index from anywhere); tools keep the trail */}
 			{meta.kind === "post" ? <CuadernitoHeader /> : <ApachetaHeader variant={meta.kind} />}
+			{meta.kind === "post" && hero}
 			<div className="mx-auto max-w-5xl gap-10 px-5 pb-8 pt-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
 				<main>
 					<Breadcrumbs crumbs={breadcrumbsFor(meta)} />

@@ -15,6 +15,7 @@ import { meta as dondeEstanLasPymes } from "@/app/blog/donde-estan-las-pymes/met
 import { meta as mineriaEnArgentina } from "@/app/blog/mineria-en-argentina/meta"
 import { meta as arbolesNativosDelMonteCordobes } from "@/app/blog/arboles-nativos-del-monte-cordobes/meta"
 import { meta as arbolesNativosDeArgentina } from "@/app/blog/arboles-nativos-de-argentina/meta"
+import { meta as dondeEstaLaLunaEnNochebuena } from "@/app/blog/donde-esta-la-luna-en-nochebuena/meta"
 // [registry:imports] one import line per post/tool, appended by the generator
 
 export const entries: ContentMeta[] = [
@@ -32,6 +33,7 @@ export const entries: ContentMeta[] = [
 	mineriaEnArgentina,
 	arbolesNativosDelMonteCordobes,
 	arbolesNativosDeArgentina,
+	dondeEstaLaLunaEnNochebuena,
 	// [registry:entries]
 ]
 

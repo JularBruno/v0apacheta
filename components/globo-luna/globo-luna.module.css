@@ -1,0 +1,270 @@
+/* The GloboLuna: a wide night-sky stage, the parchment globe of the Globo floating in it, the Moon
+   going round. The globe and the sky are painted on the canvas (see luna-scene.ts); the clock,
+   Córdoba's little horizon, the story card and the controls are HTML over it. */
+
+.figure {
+	margin: 0;
+}
+.stage {
+	--ink: #f4efe2;
+	--muted: rgba(244, 239, 226, 0.66);
+	--glass: rgba(8, 12, 30, 0.62);
+	--line: rgba(255, 255, 255, 0.14);
+	--accent: #ffd98f;
+
+	position: relative;
+	width: 100%;
+	height: clamp(540px, 88svh, 920px);
+	overflow: hidden;
+	background: #03050c;
+	color: var(--ink);
+	font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+/* the clock, top left */
+.clock {
+	position: absolute;
+	top: clamp(14px, 3vw, 32px);
+	left: clamp(14px, 3vw, 40px);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	pointer-events: none;
+	text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.day {
+	font-size: clamp(13px, 1.4vw, 16px);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--muted);
+}
+.time {
+	font-size: clamp(34px, 6vw, 68px);
+	font-weight: 800;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.02em;
+}
+.phase {
+	margin-top: 4px;
+	font-size: 13px;
+	color: var(--accent);
+}
+
+/* Córdoba's horizon, top right: just the little drawing, its name on the ground */
+.horizon {
+	position: absolute;
+	top: clamp(14px, 3vw, 32px);
+	right: clamp(14px, 3vw, 40px);
+	width: clamp(104px, 13vw, 176px);
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+	pointer-events: none;
+}
+.gauge {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+/* sizes in the drawing's own units (it's 160 wide) */
+.gaugeText {
+	fill: var(--muted);
+	font-size: 11px;
+	font-weight: 700;
+	text-anchor: middle;
+}
+.gaugePlace {
+	fill: var(--ink);
+	letter-spacing: 0.02em;
+}
+
+/* the story, over the bottom of the globe */
+.beat {
+	position: absolute;
+	left: 50%;
+	bottom: 92px;
+	width: min(92%, 34rem);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px 16px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--glass);
+	backdrop-filter: blur(6px);
+	font-size: clamp(14px, 1.5vw, 16px);
+	line-height: 1.35;
+	text-align: center;
+	pointer-events: none;
+	opacity: 0;
+	transform: translate(-50%, 8px);
+	transition:
+		opacity 0.5s ease,
+		transform 0.5s ease;
+}
+.beatOn {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+.beatTitle {
+	color: var(--accent);
+	font-weight: 800;
+}
+
+/* controls and the timeline, along the bottom */
+.bottom {
+	position: absolute;
+	left: clamp(14px, 3vw, 40px);
+	right: clamp(14px, 3vw, 40px);
+	bottom: 16px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.controls {
+	display: flex;
+	gap: 8px;
+	flex-shrink: 0;
+}
+.button {
+	min-height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--glass);
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	backdrop-filter: blur(6px);
+}
+.button:hover:not(:disabled) {
+	background: rgba(30, 38, 70, 0.8);
+}
+.button:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 2px;
+}
+.button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.timeline {
+	position: relative;
+	flex: 1;
+	height: 34px;
+}
+.track {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 6px;
+	height: 4px;
+	border-radius: 2px;
+	background: rgba(255, 255, 255, 0.16);
+}
+.fill {
+	position: absolute;
+	inset: 0;
+	border-radius: 2px;
+	background: var(--accent);
+	transform: scaleX(0);
+	transform-origin: left;
+}
+.beatMark {
+	position: absolute;
+	top: -2px;
+	width: 8px;
+	height: 8px;
+	margin-left: -4px;
+	border-radius: 50%;
+	background: #fff6dc;
+	box-shadow: 0 0 0 2px #03050c;
+}
+.dayLabel {
+	position: absolute;
+	top: 16px;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--muted);
+	white-space: nowrap;
+}
+.dayTick {
+	position: absolute;
+	left: 0;
+	top: -12px;
+	width: 1px;
+	height: 10px;
+	background: rgba(255, 255, 255, 0.4);
+}
+
+.loading {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-weight: 700;
+}
+.caption {
+	max-width: 64rem;
+	margin: 10px auto 0;
+	padding: 0 20px;
+	font-size: 12px;
+	line-height: 1.4;
+	text-align: center;
+	color: hsl(var(--muted-foreground));
+}
+
+/* on a wide screen the story goes in the empty sky on the left, clear of Argentina */
+@media (min-width: 1200px) {
+	.beat {
+		left: clamp(14px, 3vw, 40px);
+		bottom: auto;
+		top: 40%;
+		width: min(22rem, 25vw);
+		padding: 14px 18px;
+		text-align: left;
+		transform: translateY(8px);
+	}
+	.beatOn {
+		transform: none;
+	}
+	.beatTitle {
+		font-size: 18px;
+	}
+}
+
+@media (max-width: 639px) {
+	.bottom {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+	}
+	.controls {
+		justify-content: center;
+	}
+	.timeline {
+		flex: none;
+	}
+	/* the window starts only a few hours before the first midnight: no room for both names */
+	.dayFirst {
+		display: none;
+	}
+	.beat {
+		bottom: 122px;
+		padding: 10px 14px;
+	}
+	/* the drawing is small here: bigger letters so they still read */
+	.gaugeText {
+		font-size: 14px;
+	}
+}
