@@ -221,7 +221,7 @@ export function nextPhase(ms: number, target: number): number {
 }
 
 /** Greenwich mean sidereal time in degrees (Meeus 12.4). */
-function gmst(ms: number): number {
+export function gmst(ms: number): number {
 	const jd = julianDay(ms)
 	const T = centuries(jd)
 	return norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000)

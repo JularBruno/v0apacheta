@@ -14,6 +14,7 @@ const SURFACE = [
 	"components/breathing",
 	"components/sky",
 	"components/globo",
+	"components/globo-luna",
 	"lib/astro",
 	"lib/breathing",
 	"lib/content",
